@@ -28,6 +28,7 @@
       <span id="ref-texto">Biblia</span>
       <svg viewBox="0 0 24 24" class="chev"><path d="M6 9l6 6 6-6"/></svg>
     </button>
+    <button id="btn-version" class="ib ver" aria-label="Versión de la Biblia">RV</button>
     <button id="btn-buscar" class="ib" aria-label="Buscar">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     </button>
@@ -115,6 +116,17 @@
 
   <!-- Ajustes: tamaño y modo -->
   <div id="velo" class="velo" hidden></div>
+  <section id="panel-version" class="hoja" hidden aria-label="Versión de la Biblia">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo">Versión</p>
+    <div class="modos versiones">
+      <button class="modo" data-ver="rv"><b>RV 1909</b><small>Sin internet</small></button>
+      <button class="modo" data-ver="ntv"><b>NTV</b><small>En línea</small></button>
+      <button class="modo" data-ver="nbla"><b>NBLA</b><small>En línea</small></button>
+    </div>
+    <p class="nota-version">La búsqueda usa siempre la RV 1909, que está guardada en tu celular.</p>
+  </section>
+
   <section id="panel-ajustes" class="hoja" hidden aria-label="Ajustes de lectura">
     <div class="hoja-asa"></div>
     <p class="hoja-titulo">Tamaño de letra</p>

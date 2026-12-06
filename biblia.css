@@ -310,3 +310,15 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .item-frase .txt { border-left: 3px solid var(--m3); padding-left: 10px; }
 
 .item-frase .txt { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- Versión (RV 1909 guardada; NTV y NBLA en línea) ---------- */
+.ib.ver { width: auto; min-width: 42px; padding: 0 10px; font-weight: 700; font-size: .78rem; font-family: var(--f-ui); letter-spacing: .02em; }
+.versiones .modo { flex-direction: column; gap: 2px; }
+.versiones .modo b { font-size: .95rem; }
+.versiones .modo small { font-size: .72rem; color: var(--r-mu); font-weight: 500; }
+.nota-version { font-size: .78rem; color: var(--r-mu); margin: 10px 2px 0; font-family: var(--f-ui); }
+.cargando-cap { color: var(--r-mu); font-family: var(--f-ui); font-size: .85em; }
+.cap-copy { font-family: var(--f-ui); font-size: .68rem; color: var(--r-mu); margin: 4px 0 18px; line-height: 1.4; }
+.cap-error { font-family: var(--f-ui); font-size: .85em; color: var(--r-mu); }
+.cap-error button { margin-left: 6px; border: 0; border-radius: 10px; background: var(--r-s1); color: var(--r-tx); padding: 6px 10px; font: inherit; font-weight: 600; }
+.capitulo.cargando { min-height: 85vh; }

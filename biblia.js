@@ -34,7 +34,42 @@ const ALIAS = { EZE:"EZK", JOE:"JOL", NAH:"NAM", SOL:"SNG", SON:"SNG", PHI:"PHP"
 const $ = (id) => document.getElementById(id);
 const NOMBRE = Object.fromEntries(LIBROS);
 
-let biblia = null;      // { GEN: [ , [ , "v1", "v2" ...], ... ], ... }
+let biblia = null;      // { GEN: [ , [ , "v1", "v2" ...], ... ], ... }  (RV 1909, guardada en el celular)
+
+// ---------- Versiones en línea (NTV, NBLA) vía tu script de Google y API.Bible ----------
+const VERSIONES = { rv: "RV 1909", ntv: "NTV", nbla: "NBLA" };
+const CORTO = { rv: "RV", ntv: "NTV", nbla: "NBLA" };
+let version = localStorage.getItem("miDiario.biblia.version") || "rv";
+if (!VERSIONES[version]) version = "rv";
+const capsEnLinea = {};   // "ntv:JHN.3" → { vs, copyright } (solo mientras la página está abierta)
+function capEnLinea(ver, b, c) {
+  const k = ver + ":" + b + "." + c;
+  if (!capsEnLinea[k]) {
+    capsEnLinea[k] = Nube.llamar("biblia.capitulo", { v: ver, cap: b + "." + c })
+      .then(d => { contarLectura(d.fums); return d; })
+      .catch(e => { delete capsEnLinea[k]; throw e; });
+  }
+  return capsEnLinea[k];
+}
+// Fair Use de API.Bible: avisa qué se leyó (lo piden para informar a las editoriales)
+let fumsListo = false;
+function contarLectura(token) {
+  if (!token) return;
+  if (!fumsListo) {
+    fumsListo = true;
+    window.fums = window.fums || function () { (window.fums.q = window.fums.q || []).push(arguments); };
+    const sc = document.createElement("script");
+    sc.src = "https://pkg.api.bible/fumsV3.min.js"; sc.async = true;
+    document.body.appendChild(sc);
+  }
+  try { window.fums("trackView", token); } catch (e) {}
+}
+// Texto de un versículo en la versión que estás leyendo
+function textoVerso(b, c, v) {
+  if (version === "rv") return (biblia[b] && biblia[b][c] && biblia[b][c][v]) || "";
+  const d = capsEnLinea[version + ":" + b + "." + c + ":datos"];
+  return d && d.vs[v] || "";
+}
 let orden = [];         // ids de libros presentes, en orden
 
 // ---------- Sesión: si no hay sesión en este dispositivo, volver al inicio ----------
@@ -188,20 +223,98 @@ function crearCapitulo(b, c) {
   num.className = "cap-num";
   num.textContent = c;
   p.appendChild(num);
+  sec.appendChild(p);
 
-  const versos = biblia[b][c] || [];
-  versos.forEach((t, v) => {
-    if (!t) return;
+  if (version === "rv") {
+    llenarVersos(p, b, c, (biblia[b][c] || []).map((t, v) => [v, t]).filter(x => x[1]));
+    return sec;
+  }
+  // NTV o NBLA: se trae del script
+  const ver = version;
+  sec.classList.add("cargando");   // alto de reserva: así la página no salta cuando llega el texto
+  const carga = document.createElement("span");
+  carga.className = "cargando-cap";
+  carga.textContent = "Cargando " + VERSIONES[ver] + "…";
+  p.appendChild(carga);
+  capEnLinea(ver, b, c).then(d => {
+    if (ver !== version || !sec.isConnected) return;
+    capsEnLinea[ver + ":" + b + "." + c + ":datos"] = d;
+    const arriba = sec.getBoundingClientRect().top < 0, alto = sec.offsetHeight;
+    carga.remove();
+    sec.classList.remove("cargando");
+    const lista = Object.keys(d.vs).filter(k => /^\d+$/.test(k)).map(Number).sort((x, y) => x - y).map(v => [v, d.vs[v], d.vs[v + "-"]]);
+    llenarVersos(p, b, c, lista);
+    if (d.copyright) {
+      const cp = document.createElement("p");
+      cp.className = "cap-copy";
+      cp.textContent = d.copyright;
+      sec.appendChild(cp);
+    }
+    if (arriba) window.scrollBy(0, sec.offsetHeight - alto);   // que no salte lo que estás leyendo
+    if (destinoPendiente && destinoPendiente[0] === b && destinoPendiente[1] === c) {
+      const v = destinoPendiente[2]; destinoPendiente = null;
+      irAlVerso(b, c, v);
+    }
+  }).catch(e => {
+    if (!sec.isConnected) return;
+    const msg = String(e && e.message || e);
+    if (/clave|plan|consultas/i.test(msg) || !Nube.activa()) {
+      mostrarAviso(!Nube.activa() ? "Para la NTV y la NBLA hace falta tu script de Google" : msg, 4000);
+      cambiarVersion("rv", true);
+      return;
+    }
+    if (!navigator.onLine) { mostrarAviso("Sin internet: te muestro la RV 1909", 3000); cambiarVersion("rv", false); return; }
+    carga.className = "cap-error";
+    carga.textContent = "No se pudo cargar este capítulo.";
+    const r = document.createElement("button");
+    r.textContent = "Reintentar";
+    r.addEventListener("click", () => sec.replaceWith(crearCapitulo(b, c)));
+    carga.appendChild(r);
+  });
+  return sec;
+}
+function llenarVersos(p, b, c, lista) {
+  lista.forEach(([v, t, hasta]) => {
     const s = document.createElement("span");
     s.className = "vs";
     s.id = `v-${b}-${c}-${v}`;
     s.dataset.b = b; s.dataset.c = c; s.dataset.v = v;
+    if (hasta) s.dataset.hasta = hasta;
     construirVerso(s);
     p.appendChild(s);
   });
-  sec.appendChild(p);
-  return sec;
 }
+let destinoPendiente = null;
+function irAlVerso(b, c, v) {
+  const destino = document.getElementById(`v-${b}-${c}-${v}`) ||
+    [...document.querySelectorAll(`.vs[data-b="${b}"][data-c="${c}"][data-hasta]`)].find(x => +x.dataset.v <= v && +x.dataset.hasta >= v);
+  if (!destino) return false;
+  destino.scrollIntoView({ block: "start" });
+  destino.classList.add("destello");
+  setTimeout(() => destino.classList.remove("destello"), 1600);
+  return true;
+}
+function cambiarVersion(v, guardar) {
+  version = v;
+  if (guardar) try { localStorage.setItem("miDiario.biblia.version", v); } catch (e) {}
+  $("btn-version").textContent = CORTO[v];
+  document.querySelectorAll("[data-ver]").forEach(x => x.classList.toggle("activo", x.dataset.ver === v));
+  // vuelve a abrir donde estabas
+  const vis = versiculoVisible();
+  const sec = vis ? vis[0] : null;
+  if (sec) irA(sec.dataset.b, +sec.dataset.c, +sec.dataset.v);
+  else if (primero) irA(primero[0], primero[1]);
+}
+if (!Nube.activa() && version !== "rv") version = "rv";
+$("btn-version").textContent = CORTO[version];
+$("btn-version").addEventListener("click", () => {
+  document.querySelectorAll("[data-ver]").forEach(x => x.classList.toggle("activo", x.dataset.ver === version));
+  $("velo").hidden = false; $("panel-version").hidden = false;
+});
+document.querySelectorAll("[data-ver]").forEach(x => x.addEventListener("click", () => {
+  cerrarPaneles();
+  if (x.dataset.ver !== version) cambiarVersion(x.dataset.ver, true);
+}));
 
 function irA(b, c, v) {
   if (!biblia[b] || !biblia[b][c]) return;
@@ -217,13 +330,10 @@ function irA(b, c, v) {
   // agrega el siguiente capítulo para que se pueda seguir leyendo de inmediato
   agregarAbajo();
 
-  const destino = v && v > 1 ? document.getElementById(`v-${b}-${c}-${v}`) : null;
-  if (destino) {
-    destino.scrollIntoView({ block: "start" });
-    destino.classList.add("destello");
-    setTimeout(() => destino.classList.remove("destello"), 1600);
-  } else {
+  destinoPendiente = null;
+  if (!(v && v > 1 && irAlVerso(b, c, v))) {
     window.scrollTo(0, 0);
+    if (v && v > 1 && version !== "rv") destinoPendiente = [b, c, v];   // se va ahí cuando llegue el texto
   }
   actualizarReferencia(b, c);
 
@@ -321,14 +431,14 @@ const claveVerso = (b, c, v) => `${b}.${c}.${v}`;
 
 function construirVerso(s) {
   const { b, c, v } = s.dataset;
-  const t = biblia[b][c][v];
+  const t = textoVerso(b, c, v);
   const m = marcas[claveVerso(b, c, v)];
   const abierto = s.querySelector(".globo.abierto") !== null;
   s.className = "vs" + (m && m.c != null ? " m" + m.c : "") + (s.classList.contains("elegido") ? " elegido" : "");
   s.textContent = "";
   if (+v !== 1) {   // el versículo 1 va junto al número grande del capítulo
     const sup = document.createElement("sup");
-    sup.textContent = v;
+    sup.textContent = v + (s.dataset.hasta ? "-" + s.dataset.hasta : "");
     s.appendChild(sup);
   }
   s.appendChild(document.createTextNode(t + " "));
@@ -372,7 +482,7 @@ let sel = null;
 function versosSel() {
   const r = [];
   if (!sel) return r;
-  for (let v = sel.desde; v <= sel.hasta; v++) if (biblia[sel.b][sel.c][v]) r.push(v);
+  for (let v = sel.desde; v <= sel.hasta; v++) if (document.getElementById(`v-${sel.b}-${sel.c}-${v}`)) r.push(v);
   return r;
 }
 function marcarElegidos(activo) {
@@ -471,9 +581,9 @@ $("marca-copiar").addEventListener("click", async () => {
   if (!sel) return;
   const vs = versosSel();
   const cuerpo = vs.length > 1
-    ? vs.map(v => `${v} ${biblia[sel.b][sel.c][v]}`).join(" ")
-    : biblia[sel.b][sel.c][vs[0]];
-  const texto = `“${cuerpo}” ${refSel()} (RV 1909)`;
+    ? vs.map(v => `${v} ${textoVerso(sel.b, sel.c, v)}`).join(" ")
+    : textoVerso(sel.b, sel.c, vs[0]);
+  const texto = `“${cuerpo}” ${refSel()} (${VERSIONES[version]})`;
   try { await navigator.clipboard.writeText(texto); mostrarAviso(vs.length > 1 ? "Versículos copiados" : "Versículo copiado"); }
   catch (e) { mostrarAviso("No se pudo copiar"); }
 });
@@ -495,12 +605,12 @@ function cerrarHojaMarca() {
 $("marca-listo").addEventListener("click", cerrarPaneles);
 
 let temporizadorAviso;
-function mostrarAviso(texto) {
+function mostrarAviso(texto, ms) {
   const t = $("toast");
   t.textContent = texto;
   t.classList.add("show");
   clearTimeout(temporizadorAviso);
-  temporizadorAviso = setTimeout(() => t.classList.remove("show"), 1600);
+  temporizadorAviso = setTimeout(() => t.classList.remove("show"), ms || 1600);
 }
 
 // ---------- Respaldo en Google (si el script está configurado) ----------
@@ -709,7 +819,7 @@ $("btn-marcas").addEventListener("click", () => {
 function abrirPanel(id) { $(id).hidden = false; document.body.style.overflow = "hidden"; }
 function cerrarPaneles() {
   cerrarHojaMarca();
-  ["panel-selector", "panel-buscar", "panel-ajustes", "panel-marcas", "panel-marca", "velo"].forEach(id => $(id).hidden = true);
+  ["panel-selector", "panel-buscar", "panel-ajustes", "panel-version", "panel-marcas", "panel-marca", "velo"].forEach(id => $(id).hidden = true);
   document.body.style.overflow = "";
 }
 document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", cerrarPaneles));

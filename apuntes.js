@@ -1117,7 +1117,7 @@ function irAMarcaLibro(txt) {
 }
 
 // ---------- Citas bíblicas colapsables ----------
-let citaRango = null, citaTexto = "", bibliaRV = null, citaListaTexto = "";
+let citaRango = null, citaTexto = "", bibliaRV = null, citaListaTexto = "", citaPedida = "";
 async function textoBiblia(refs) {
   if (!bibliaRV) { try { bibliaRV = await dbLeer("rv1909-v1"); } catch (e) {} }
   if (!bibliaRV) return null;
@@ -1157,9 +1157,13 @@ function abrirHojaCita(editarAutor) {
   $("hci-ref").value = "";
   $("hci-ayuda").textContent = citaTexto
     ? "El texto que seleccionaste quedará escondido en la cita. Escribe su referencia y la versión."
-    : "Escribe la referencia y se traerá el texto de la Reina-Valera 1909. Para usar otra versión, pega el versículo, selecciónalo y toca este botón.";
+    : "Escribe la referencia y elige la versión: la app trae el texto. Para usar otra versión, pega el versículo, selecciónalo y toca este botón.";
   $("hci-ver").value = citaTexto ? (localStorage.getItem("miDiario.apuntes.version") || "NTV") : "RV 1909";
-  $("hci-ver").disabled = !citaTexto;
+  // sin texto seleccionado, la app trae el versículo: RV 1909 (guardada) o NTV / NBLA (en línea, con tu script)
+  $("hci-ver").hidden = !citaTexto;
+  $("hci-vsel").hidden = !!citaTexto;
+  const vGuardada = localStorage.getItem("miDiario.biblia.version") || "rv";
+  $("hci-vsel").value = Nube.activa() && ["ntv", "nbla"].includes(vGuardada) ? vGuardada : "rv";
   $("hci-estado").textContent = "";
   $("hci-previa").hidden = true;
   citaListaTexto = "";
@@ -1173,7 +1177,46 @@ function abrirHojaCita(editarAutor) {
   setTimeout(() => (modoCita === "a" ? $("hci-nombre") : $("hci-ref")).focus(), 60);
 }
 let tRef;
-$("hci-ref").addEventListener("input", () => { clearTimeout(tRef); tRef = setTimeout(revisarRef, 250); });
+$("hci-ref").addEventListener("input", () => { clearTimeout(tRef); tRef = setTimeout(revisarRef, 450); });
+$("hci-vsel").addEventListener("change", () => {
+  if ($("hci-vsel").value !== "rv" && !Nube.activa()) { aviso("Para la NTV y la NBLA hace falta tu script de Google"); $("hci-vsel").value = "rv"; }
+  try { localStorage.setItem("miDiario.biblia.version", $("hci-vsel").value); } catch (e) {}
+  revisarRef();
+});
+// NTV y NBLA: se piden a tu script (que usa API.Bible); se guarda lo ya traído mientras la página está abierta
+const VERSION_NOMBRE = { rv: "RV 1909", ntv: "NTV", nbla: "NBLA" };
+const pasajesEnLinea = {};
+let fumsListo = false;
+function contarLectura(tokens) {
+  (tokens || []).forEach(tk => {
+    if (!fumsListo) {
+      fumsListo = true;
+      window.fums = window.fums || function () { (window.fums.q = window.fums.q || []).push(arguments); };
+      const sc = document.createElement("script"); sc.src = "https://pkg.api.bible/fumsV3.min.js"; sc.async = true; document.body.appendChild(sc);
+    }
+    try { window.fums("trackView", tk); } catch (e) {}
+  });
+}
+function idsPasaje(refs) {
+  const ultimo = (b, c) => (bibliaRV && bibliaRV[b] && bibliaRV[b][c] ? bibliaRV[b][c].length - 1 : 176);
+  return refs.map(r => {
+    const c2 = r.c2 || r.c1;
+    if (r.v1 == null) return c2 !== r.c1 ? `${r.b}.${r.c1}.1-${r.b}.${c2}.${ultimo(r.b, c2)}` : `${r.b}.${r.c1}`;
+    const v2 = r.v2 == null ? ultimo(r.b, c2) : r.v2;
+    return c2 === r.c1 && v2 === r.v1 ? `${r.b}.${r.c1}.${r.v1}` : `${r.b}.${r.c1}.${r.v1}-${r.b}.${c2}.${v2}`;
+  });
+}
+async function textoEnLinea(ver, refs) {
+  if (!bibliaRV) { try { bibliaRV = await dbLeer("rv1909-v1"); } catch (e) {} }
+  const ids = idsPasaje(refs), k = ver + ":" + ids.join(";");
+  if (!pasajesEnLinea[k]) {
+    pasajesEnLinea[k] = Nube.llamar("biblia.pasaje", { v: ver, ids }).catch(e => { delete pasajesEnLinea[k]; throw e; });
+  }
+  const d = await pasajesEnLinea[k];
+  contarLectura(d.fums);
+  const varios = d.partes.length > 1;
+  return d.partes.map(([c, v, t]) => (varios ? v + " " : "") + t).join(" ");
+}
 async function revisarRef() {
   const txt = $("hci-ref").value.trim();
   citaListaTexto = "";
@@ -1183,8 +1226,24 @@ async function revisarRef() {
   if (!p.refs.length || p.errores.length) { $("hci-estado").textContent = "No entiendo esa cita. Escríbela así: Mt 11:28 o Juan 3:16-18"; return; }
   $("hci-estado").textContent = "✓ " + p.refs.map(Refs.formato).join("; ");
   if (citaTexto) return;
-  const t = await textoBiblia(p.refs);
-  if (t == null) { $("hci-estado").textContent += " · Abre la Biblia una vez para descargar el texto"; return; }
+  const ver = $("hci-vsel").value;
+  let t;
+  if (ver === "rv") {
+    t = await textoBiblia(p.refs);
+    if (t == null) { $("hci-estado").textContent += " · Abre la Biblia una vez para descargar el texto"; return; }
+  } else {
+    const pedido = txt + "|" + ver;
+    citaPedida = pedido;
+    $("hci-estado").textContent += " · trayendo la " + VERSION_NOMBRE[ver] + "…";
+    try { t = await textoEnLinea(ver, p.refs); }
+    catch (e) {
+      if (citaPedida !== pedido) return;
+      $("hci-estado").textContent = "No pude traer la " + VERSION_NOMBRE[ver] + ": " + (navigator.onLine ? (e && e.message || e) : "no hay internet");
+      return;
+    }
+    if (citaPedida !== pedido) return;   // ya escribiste otra cita
+    $("hci-estado").textContent = "✓ " + p.refs.map(Refs.formato).join("; ");
+  }
   citaListaTexto = t;
   $("hci-previa").textContent = t || "No encontré esos versículos.";
   $("hci-previa").hidden = false;
@@ -1256,7 +1315,7 @@ $("hci-insertar").addEventListener("click", async () => {
   const texto = citaTexto || citaListaTexto;
   if (!texto) { aviso("No tengo el texto de esa cita todavía"); return; }
   const ref = p.refs.map(Refs.formato).join("; ");
-  const ver = citaTexto ? $("hci-ver").value.trim().toUpperCase() : "RV 1909";
+  const ver = citaTexto ? $("hci-ver").value.trim().toUpperCase() : VERSION_NOMBRE[$("hci-vsel").value];
   if (citaTexto && ver) try { localStorage.setItem("miDiario.apuntes.version", ver); } catch (e) {}
   cerrarHojas();
   tomarFoto();

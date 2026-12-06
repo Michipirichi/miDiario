@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 22;
+const VERSION_API = 23;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -89,6 +89,8 @@ function doPost(e) {
       'apuntes.importar': (d) => importarApunte_(d),
       'calendario.calendarios': () => listarCalendarios_(),
       'cumpleanos.hoy': (d) => cumpleanosHoy_(d),
+      'biblia.capitulo': (d) => capituloEnLinea_(d),
+      'biblia.pasaje': (d) => pasajeEnLinea_(d),
       'calendario.eventos': (d) => eventosCalendario_(d),
       'calendario.guardar': (d) => guardarEvento_(d),
       'calendario.borrar': (d) => borrarEvento_(d),
@@ -1589,4 +1591,67 @@ function crearClave_() {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ==========================================================
+//  BIBLIA EN LÍNEA (NTV, NBLA) — API.Bible, plan gratuito no comercial
+//  La clave se guarda en Propiedades del script como APIBIBLE_KEY (nunca en la página).
+// ==========================================================
+const BIBLIAS_EN_LINEA_ = { ntv: '826f63861180e056-01', nbla: 'ce11b813f9a27e20-01' };
+
+function llamarApiBible_(ruta) {
+  const clave = PROPS.getProperty('APIBIBLE_KEY');
+  if (!clave) throw new Error('Falta la clave de API.Bible: guárdala en Propiedades del script como APIBIBLE_KEY');
+  const r = UrlFetchApp.fetch('https://rest.api.bible/v1' + ruta, { headers: { 'api-key': clave }, muteHttpExceptions: true });
+  const cod = r.getResponseCode();
+  if (cod === 401 || cod === 403) throw new Error('API.Bible no aceptó la clave o esa versión no está en tu plan');
+  if (cod === 404) throw new Error('API.Bible no encontró ese pasaje');
+  if (cod === 429) throw new Error('Se acabaron las consultas de API.Bible de este mes');
+  if (cod >= 300) throw new Error('API.Bible respondió ' + cod);
+  return JSON.parse(r.getContentText());
+}
+
+// El texto llega como «[1] En el principio… [2] La tierra…»: se separa por versículo.
+// Si la traducción une versículos («[4-5]»), el texto queda en el primero.
+function versosDeTexto_(texto) {
+  const out = [];
+  const partes = String(texto || '').split(/\[(\d+)(?:\s*[-–]\s*(\d+))?\]/);
+  let cap = 0, ultimo = 0;
+  for (let i = 1; i < partes.length; i += 3) {
+    const v = Number(partes[i]), t = String(partes[i + 2] || '').replace(/\s+/g, ' ').trim();
+    if (v <= ultimo) cap++;   // el número volvió a empezar: capítulo siguiente
+    ultimo = Number(partes[i + 1]) || v;
+    out.push([cap, v, t, Number(partes[i + 1]) || 0]);
+  }
+  return out;
+}
+const PARAMS_TEXTO_ = '?content-type=text&include-notes=false&include-titles=false&include-chapter-numbers=false&include-verse-numbers=true';
+
+function capituloEnLinea_(d) {
+  const id = BIBLIAS_EN_LINEA_[String(d.v || '')];
+  if (!id) throw new Error('Versión desconocida');
+  const cap = String(d.cap || '');
+  if (!/^[1-3A-Z]{3}\.\d{1,3}$/.test(cap)) throw new Error('Capítulo inválido');
+  const j = llamarApiBible_('/bibles/' + id + '/chapters/' + cap + PARAMS_TEXTO_);
+  const vs = {};
+  versosDeTexto_(j.data && j.data.content).forEach(([, v, t, hasta]) => { vs[v] = t; if (hasta > v) vs[v + '-'] = hasta; });
+  return { vs: vs, copyright: (j.data && j.data.copyright) || '', fums: (j.meta && j.meta.fumsToken) || '' };
+}
+
+function pasajeEnLinea_(d) {
+  const id = BIBLIAS_EN_LINEA_[String(d.v || '')];
+  if (!id) throw new Error('Versión desconocida');
+  const partes = [], fums = [];
+  let copyright = '';
+  (d.ids || []).slice(0, 10).forEach(pid => {
+    pid = String(pid);
+    if (!/^[1-3A-Z]{3}\.\d{1,3}(\.\d{1,3})?(-[1-3A-Z]{3}\.\d{1,3}(\.\d{1,3})?)?$/.test(pid)) throw new Error('Cita inválida');
+    const j = llamarApiBible_('/bibles/' + id + '/passages/' + pid + PARAMS_TEXTO_);
+    const c0 = Number(pid.split('.')[1]);
+    versosDeTexto_(j.data && j.data.content).forEach(([dc, v, t]) => partes.push([c0 + dc, v, t]));
+    copyright = (j.data && j.data.copyright) || copyright;
+    if (j.meta && j.meta.fumsToken) fums.push(j.meta.fumsToken);
+  });
+  return { partes: partes, copyright: copyright, fums: fums };
 }

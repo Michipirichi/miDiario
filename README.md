@@ -65,3 +65,13 @@ Todo pasa por un solo proyecto de Apps Script (`apps-script/Codigo.gs`), impleme
 - Guarda los subrayados en la pestaña *Subrayados* y puede agregar una cita de libro al final de un apunte.
 - Guarda las notas de cada ramo en la pestaña *Universidad* (y el ramo de la malla de cada ramo del horario en *Ramos*).
 - Respalda las frases destacadas de los estudios en la pestaña *Frases*, las destaca en el Doc de origen y publica sus comentarios en el panel de comentarios del Doc (con la frase citada).
+
+## Biblia en NTV y NBLA (opcional)
+
+La RV 1909 se descarga una vez y funciona sin internet. La NTV y la NBLA se leen en línea a través de tu script de Google, con [API.Bible](https://api.bible) (plan Starter, gratis y no comercial):
+
+1. Crea una cuenta en api.bible y agrega la NTV y la NBLA a tu aplicación.
+2. En tu proyecto de Apps Script: ⚙️ Configuración del proyecto → Propiedades del script → agrega `APIBIBLE_KEY` con tu clave.
+3. Publica una nueva versión del script.
+
+La clave queda solo en tu script; la página nunca la ve. Cada persona que use una copia de la app necesita su propia clave.
