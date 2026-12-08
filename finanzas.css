@@ -110,3 +110,5 @@
 .pp .tx small.venc { color: #b3405e; font-weight: 600; }
 .pp .m { font-weight: 700; font-size: .92rem; white-space: nowrap; }
 .pp.hecho .tx b, .pp.hecho .m { color: var(--r-mu); text-decoration: line-through; }
+
+.btn-mover { display: block; width: 100%; border: 0; border-radius: 14px; background: color-mix(in srgb, #bfdccf 55%, var(--r-bg)); color: var(--r-tx); font: inherit; font-weight: 700; padding: 13px; margin: 4px 0 14px; }

@@ -493,12 +493,19 @@ function abrirCuenta(k) {
   cuentaSel = k;
   $("hc-tit").textContent = CUENTAS[k] + " · " + plata(saldos()[k]);
   $("hc-saldo").value = miles(saldos()[k]);
+  // atajo para mover plata entre el banco y la alcancía
+  $("hc-mover").hidden = k === "beca";
+  $("hc-mover").textContent = k === "alcancia" ? "↩️ Sacar de la alcancía al banco" : "🐷 Pasar plata a la alcancía";
   abrirHoja("hoja-cuenta");
 }
 $("c-banco").addEventListener("click", () => abrirCuenta("banco"));
 $("c-alcancia").addEventListener("click", () => abrirCuenta("alcancia"));
 $("c-beca").addEventListener("click", () => abrirCuenta("beca"));
 $("hc-cancelar").addEventListener("click", cerrarHoja);
+$("hc-mover").addEventListener("click", () => {
+  const desde = cuentaSel === "alcancia" ? "alcancia" : "banco";
+  abrirMov(null, { tipo: "transf", cuenta: desde, hacia: desde === "alcancia" ? "banco" : "alcancia" });
+});
 $("hc-guardar").addEventListener("click", () => {
   const real = aNumero($("hc-saldo").value) * (String($("hc-saldo").value).trim().startsWith("-") ? -1 : 1);
   const dif = real - saldos()[cuentaSel];
