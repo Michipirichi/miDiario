@@ -1,6 +1,13 @@
 // ===== Mi Diario — conexión con el script de Google =====
 const Nube = {
-  url() { return ((window.MI_DIARIO_CONFIG || {}).scriptUrl || "").trim(); },
+  // La dirección de fábrica está en config.js. Quien usa su propio Google la pega al entrar
+  // y queda guardada en su celular (miDiario.script).
+  url() {
+    let propia = "";
+    try { propia = localStorage.getItem("miDiario.script") || ""; } catch (e) {}
+    return (propia || (window.MI_DIARIO_CONFIG || {}).scriptUrl || "").trim();
+  },
+  propia() { try { return !!localStorage.getItem("miDiario.script"); } catch (e) { return false; } },
   activa() { return !!this.url(); },
   claveGuardada() {
     try { return (JSON.parse(localStorage.getItem("miDiario.sesion")) || {}).clave || ""; }

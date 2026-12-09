@@ -54,10 +54,15 @@ if (!Object.keys(config).some(k => k.startsWith("cat:"))) {
     config["cat:" + id] = { n, e, c, tipo, tope: 0, sinDA: id === "beca-alim", cuenta: id === "beca-alim" ? "beca" : "", t: 1 };
     pend.config.push("cat:" + id);
   });
-  if (!config.ajustes) { config.ajustes = { diezmo: 10, ahorro: 20, t: 1 }; pend.config.push("ajustes"); }
+  // con tu propio Google se parte sin diezmo, ahorro ni beca (se activan en ⚙️)
+  if (!config.ajustes) { config.ajustes = Nube.propia() ? { diezmo: 10, ahorro: 20, da: false, beca: false, t: 1 } : { diezmo: 10, ahorro: 20, t: 1 }; pend.config.push("ajustes"); }
   guardarTodo();
 }
-const ajustes = () => Object.assign({ diezmo: 10, ahorro: 20 }, config.ajustes && !config.ajustes.borrado ? config.ajustes : {});
+const ajustes = () => Object.assign({ diezmo: 10, ahorro: 20, da: true, beca: true }, config.ajustes && !config.ajustes.borrado ? config.ajustes : {});
+const usaDA = () => ajustes().da !== false;
+const usaBeca = () => ajustes().beca !== false;
+// las cuentas que se ofrecen (la beca, solo si la usas o ya tiene movimientos)
+const cuentasVisibles = () => ["banco", "alcancia"].concat(usaBeca() || saldos().beca ? ["beca"] : []);
 const cats = (tipo) => Object.entries(config).filter(([k, c]) => k.startsWith("cat:") && c && !c.borrado && (!tipo || c.tipo === tipo))
   .map(([k, c]) => Object.assign({ id: k.slice(4) }, c));
 const cat = (id) => { const c = config["cat:" + id]; return c && !c.borrado ? Object.assign({ id }, c) : null; };
@@ -101,7 +106,7 @@ function saldos() {
 // diezmo y ahorro que le tocan a un ingreso (el ahorro es sobre lo que queda después del diezmo)
 function reparto(m) {
   const c = cat(m.cat);
-  if (m.tipo !== "ingreso" || m.cuenta !== "banco" || m.sinDA || (c && c.sinDA)) return null;
+  if (!usaDA() || m.tipo !== "ingreso" || m.cuenta !== "banco" || m.sinDA || (c && c.sinDA)) return null;
   const a = ajustes();
   const diezmo = Math.round(m.monto * a.diezmo / 100);
   const ahorro = Math.round((m.monto - diezmo) * a.ahorro / 100);
@@ -207,6 +212,7 @@ function pintar() {
   $("s-banco").textContent = plata(s.banco);
   $("s-alcancia").textContent = plata(s.alcancia);
   $("s-beca").textContent = plata(s.beca);
+  $("c-beca").hidden = !usaBeca() && !s.beca;
   const r = resumenMes(mesSel);
   $("m-ing").textContent = plata(r.ing);
   $("m-gas").textContent = plata(r.gas);
@@ -301,18 +307,18 @@ function pintarTipo() {
   $("hm-cats").hidden = tr;
   $("hm-lbl-hacia").hidden = !tr;
   $("hm-lbl-cuenta").firstChild.textContent = tr ? "Desde" : "Cuenta";
-  $("hm-fila-sinda").hidden = tipoSel !== "ingreso";
+  $("hm-fila-sinda").hidden = tipoSel !== "ingreso" || !usaDA();
   if (tr) {
     opcionesCuenta($("hm-cuenta"), ["banco", "alcancia"], $("hm-cuenta").value);
     opcionesCuenta($("hm-hacia"), ["alcancia", "banco"].filter(k => k !== $("hm-cuenta").value), $("hm-hacia").value);
-  } else opcionesCuenta($("hm-cuenta"), ["banco", "alcancia", "beca"], $("hm-cuenta").value);
+  } else opcionesCuenta($("hm-cuenta"), cuentasVisibles(), $("hm-cuenta").value);
   pintarCats();
   pintarReparto();
 }
 function pintarCats() {
   const cont = $("hm-cats");
   cont.innerHTML = "";
-  let lista = cats(tipoSel);
+  let lista = cats(tipoSel).filter(c => usaBeca() || c.cuenta !== "beca" || c.id === catSel);
   if (tipoSel === "gasto" && $("hm-cuenta").value === "beca") lista = lista.filter(c => c.id === "comida" || c.id === catSel);
   if (!lista.some(c => c.id === catSel)) catSel = (lista.find(c => c.id === ultimaCat[tipoSel]) || lista[0] || {}).id || "";
   lista.forEach(c => {
@@ -350,7 +356,7 @@ function abrirMov(id, pre) {
   const f = m.fijo && config["fijo:" + m.fijo];
   $("hm-fijo").checked = !!(f && !f.borrado);
   $("hm-cuenta").innerHTML = ""; $("hm-hacia").innerHTML = "";
-  opcionesCuenta($("hm-cuenta"), ["banco", "alcancia", "beca"], m.cuenta);
+  opcionesCuenta($("hm-cuenta"), m.cuenta === "beca" ? ["banco", "alcancia", "beca"] : cuentasVisibles(), m.cuenta);
   opcionesCuenta($("hm-hacia"), ["alcancia", "banco"], m.hacia);
   $("hm-error").hidden = true;
   $("hm-borrar").style.visibility = id ? "visible" : "hidden";
@@ -542,6 +548,9 @@ function pintarAjustes() {
   const a = ajustes();
   $("aj-diezmo").value = a.diezmo;
   $("aj-ahorro").value = a.ahorro;
+  $("aj-da").checked = usaDA();
+  $("aj-fila-da").hidden = !usaDA();
+  $("aj-beca").checked = usaBeca();
   const fs = fijos();
   $("aj-fijos").innerHTML = fs.length ? "" : '<p class="vacio-mini">Al anotar un movimiento, marca «Se repite cada mes» y aparecerá aquí.</p>';
   fs.forEach(f => {
@@ -568,8 +577,10 @@ $("aj-listo").addEventListener("click", cerrarHoja);
 ["aj-diezmo", "aj-ahorro"].forEach(id => $(id).addEventListener("change", () => {
   const d = Number($("aj-diezmo").value), a = Number($("aj-ahorro").value);
   if (!(d >= 0 && d <= 100 && a >= 0 && a <= 100)) { aviso("Los porcentajes van de 0 a 100"); return; }
-  cambiarConfig("ajustes", { diezmo: d, ahorro: a });
+  cambiarConfig("ajustes", Object.assign({}, ajustes(), { diezmo: d, ahorro: a }));
 }));
+$("aj-da").addEventListener("change", () => { cambiarConfig("ajustes", Object.assign({}, ajustes(), { da: $("aj-da").checked })); pintarAjustes(); });
+$("aj-beca").addEventListener("change", () => { cambiarConfig("ajustes", Object.assign({}, ajustes(), { beca: $("aj-beca").checked })); pintarAjustes(); });
 
 // ---------- Categoría ----------
 let catEditada = null, colorCat = 0, tipoCat = "gasto";

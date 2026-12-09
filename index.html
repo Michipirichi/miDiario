@@ -36,6 +36,12 @@
         <div id="campo-clave" hidden>
           <label for="login-clave">Clave de Mi Diario</label>
           <input id="login-clave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx">
+          <button type="button" id="btn-propio" class="link-propio">¿Usas tu propio Google?</button>
+          <div id="campo-script" hidden>
+            <label for="login-script">Dirección de tu script (termina en /exec)</label>
+            <input id="login-script" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+            <button type="button" id="btn-fabrica" class="link-propio" hidden>Volver a la dirección de fábrica</button>
+          </div>
         </div>
         <p id="login-error" class="login-error" hidden></p>
         <button type="submit" class="btn">Entrar</button>

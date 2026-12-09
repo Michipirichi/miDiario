@@ -75,3 +75,15 @@ La RV 1909 se descarga una vez y funciona sin internet. La NTV y la NBLA se leen
 3. Publica una nueva versión del script.
 
 La clave queda solo en tu script; la página nunca la ve. Cada persona que use una copia de la app necesita su propia clave.
+
+## Usar Mi Diario con tu propio Google
+
+La misma página sirve para varias personas: cada una con su propio script, sus propias hojas y su carpeta en Drive.
+
+1. En [script.google.com](https://script.google.com) crea un proyecto nuevo y pega `apps-script/Codigo.gs`.
+2. Ejecuta `configurar` y acepta los permisos: crea la hoja y la carpeta *Mi Diario* y muestra la **clave**.
+3. Implementar → Nueva implementación → Aplicación web (ejecutar como «yo», acceso «cualquier persona»). Copia la dirección que termina en `/exec`.
+4. (Opcional) Para la NTV y la NBLA: Propiedades del script → `APIBIBLE_KEY` con tu clave de API.Bible.
+5. Abre la página, toca **«¿Usas tu propio Google?»**, pega la dirección y la clave.
+
+Con un Google propio, Universidad parte sin la malla de Biomédica (se puede activar abajo en su inicio) y Finanzas parte sin diezmo, ahorro ni beca de alimentación (se activan en ⚙️). Si un celular se cambia de cuenta, se borra lo que tenía guardado de la anterior (menos la Biblia descargada). Cuando `Codigo.gs` cambie, hay que pegar la versión nueva en cada script.

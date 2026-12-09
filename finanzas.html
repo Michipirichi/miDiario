@@ -145,10 +145,13 @@
   <section id="hoja-ajustes" class="hoja hoja-alta" hidden aria-label="Ajustes">
     <div class="hoja-asa"></div>
     <p class="hoja-titulo">Diezmo y ahorro</p>
-    <div class="fila-2">
+    <label class="interruptor"><input type="checkbox" id="aj-da"> <span>Apartar diezmo y ahorro de mis ingresos</span></label>
+    <div class="fila-2" id="aj-fila-da">
       <label class="etq">Diezmo (% del ingreso)<input id="aj-diezmo" class="campo" type="number" min="0" max="100" step="1"></label>
       <label class="etq">Ahorro (% de lo que queda)<input id="aj-ahorro" class="campo" type="number" min="0" max="100" step="1"></label>
     </div>
+    <p class="hoja-titulo">Cuentas</p>
+    <label class="interruptor"><input type="checkbox" id="aj-beca"> <span>Tengo beca de alimentación (tarjeta solo para comida)</span></label>
     <p class="hoja-titulo">Gastos e ingresos fijos</p>
     <div id="aj-fijos" class="lista-aj"></div>
     <p class="hoja-titulo">Categorías <button id="aj-nueva-cat" class="mini-btn">+ Nueva</button></p>

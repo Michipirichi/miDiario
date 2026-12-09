@@ -82,8 +82,16 @@ const Uni = (() => {
   const guardarLS = () => { try { localStorage.setItem(CLAVE, JSON.stringify(reg)); } catch (e) {} };
   const ahoraT = (p) => Math.max(Date.now(), ((p && p.t) || 0) + 1);
 
+  // ¿Se usa la malla de Ing. Civil Biomédica UV? Por defecto sí con el script de fábrica,
+  // y no con un Google propio (se puede cambiar en Universidad).
+  function usaMalla() {
+    const v = localStorage.getItem("miDiario.uni.malla");
+    if (v) return v === "bme";
+    return !localStorage.getItem("miDiario.script");
+  }
+  function ponerMalla(si) { try { localStorage.setItem("miDiario.uni.malla", si ? "bme" : "no"); } catch (e) {} }
   // primer año aprobado (con fecha antigua: si en Google hay algo más nuevo, gana eso)
-  if (!localStorage.getItem("miDiario.uni.semilla")) {
+  if (usaMalla() && !localStorage.getItem("miDiario.uni.semilla")) {
     PRIMER_ANO.forEach(c => { if (!reg[c]) reg[c] = { estado: "aprobado", t: 1 }; });
     guardarLS();
     try { localStorage.setItem("miDiario.uni.semilla", "1"); } catch (e) {}
@@ -287,7 +295,7 @@ const Uni = (() => {
   }
 
   return {
-    MALLA, porCodigo, leerNota, creditos, registro, guardar, sincronizar, programarSync, get todos() { return reg; },
+    MALLA, porCodigo, leerNota, creditos, usaMalla, ponerMalla, registro, guardar, sincronizar, programarSync, get todos() { return reg; },
     calcular, notaFinal, requisitos, aprobado, estadoMalla, abre, periodoActual, promedios, avanceMalla,
     ramosDelHorario, claveRamo, nombre, vincularEvento, desvincularEvento, notaDeEvento, fmt, numero, r1
   };

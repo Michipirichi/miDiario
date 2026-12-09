@@ -216,6 +216,39 @@ function sesionValida() {
   return !!(s && (!Nube.activa() || s.clave));
 }
 
+// Borra lo guardado en este celular de otra cuenta (menos la Biblia descargada y la sesión nueva)
+async function borrarDatosLocales() {
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("miDiario.") && k !== "miDiario.script" && k !== CLAVE_SESION) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  try {
+    await new Promise((ok) => {
+      const r = indexedDB.open("miDiario", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("datos");
+      r.onerror = () => ok();
+      r.onsuccess = () => {
+        const db = r.result, t = db.transaction("datos", "readwrite"), st = t.objectStore("datos");
+        const c = st.openCursor();
+        c.onsuccess = () => { const cur = c.result; if (!cur) return; if (!String(cur.key).startsWith("rv1909")) cur.delete(); cur.continue(); };
+        t.oncomplete = () => ok(); t.onerror = () => ok();
+      };
+    });
+  } catch (e) {}
+  if (window.MiTema) MiTema.aplicar();
+}
+document.getElementById("btn-propio").addEventListener("click", () => {
+  const c = document.getElementById("campo-script");
+  c.hidden = !c.hidden;
+  document.getElementById("login-script").value = localStorage.getItem("miDiario.script") || "";
+  document.getElementById("btn-fabrica").hidden = !localStorage.getItem("miDiario.script");
+  if (!c.hidden) document.getElementById("login-script").focus();
+});
+document.getElementById("btn-fabrica").addEventListener("click", () => {
+  document.getElementById("login-script").value = "";
+});
+
 // ---------- Eventos ----------
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -230,14 +263,22 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     // Con el script de Google: la clave se comprueba una vez y queda guardada en este dispositivo
     const clave = document.getElementById("login-clave").value.trim();
     if (!clave) return fallar("Escribe la clave que te dio el script.");
+    // ¿otra dirección de script? (tu propio Google)
+    const urlAntes = Nube.url(), propiaAntes = localStorage.getItem("miDiario.script");
+    let nueva = document.getElementById("campo-script").hidden ? (propiaAntes || "") : document.getElementById("login-script").value.trim();
+    if (nueva && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(nueva)) return fallar("La dirección del script debe verse así: https://script.google.com/macros/s/…/exec");
+    try { if (nueva) localStorage.setItem("miDiario.script", nueva); else localStorage.removeItem("miDiario.script"); } catch (x) {}
     boton.disabled = true; boton.textContent = "Comprobando…";
     try {
       await Nube.llamar("ping", {}, clave);
     } catch (err) {
+      try { if (propiaAntes) localStorage.setItem("miDiario.script", propiaAntes); else localStorage.removeItem("miDiario.script"); } catch (x) {}
       return fallar(err.message);
     } finally {
       boton.disabled = false; boton.textContent = "Entrar";
     }
+    // otra cuenta: lo guardado en este celular era de la anterior y no se debe mezclar
+    if (Nube.url() !== urlAntes) await borrarDatosLocales();
     guardarSesion({ nombre, clave, desde: new Date().toISOString() });
   } else {
     const pin = document.getElementById("login-pin").value.trim();

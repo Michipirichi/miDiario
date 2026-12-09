@@ -726,6 +726,7 @@ function abrirRamo(id, despues) {
   const sc = $("hr-cod");
   sc.innerHTML = '<option value="">Sin vincular</option>' + Uni.MALLA.map(m => '<option value="' + m.c + '">' + m.c + " · " + esc(m.n) + "</option>").join("");
   sc.value = r && r.cod ? r.cod : "";
+  sc.parentElement.hidden = !Uni.usaMalla() && !sc.value;   // sin malla, los ramos se escriben a mano
   // el color nuevo es el primero que no se esté usando
   const usados = ramosVivos().map(([, x]) => x.c || 0);
   colorRamo = r ? r.c || 0 : ([0, 1, 2, 3, 4, 5].find(c => !usados.includes(c)) ?? usados.length % 6);

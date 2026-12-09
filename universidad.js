@@ -60,7 +60,7 @@ let vista = "inicio", ramoAbierto = null, diaSel = hoy0(), anoSel = null;
 function ruta() {
   const h = location.hash.slice(1);
   if (h.startsWith("ramo=")) { vista = "ramo"; ramoAbierto = decodeURIComponent(h.slice(5)); }
-  else vista = ["malla", "notas", "horario"].includes(h) ? h : "inicio";
+  else vista = (Uni.usaMalla() ? ["malla", "notas", "horario"] : ["notas", "horario"]).includes(h) ? h : "inicio";
   pintar();
 }
 window.addEventListener("hashchange", ruta);
@@ -125,7 +125,7 @@ function pintarInicio() {
   $("t-cl-n").textContent = clases.length;
   const p = Uni.promedios();
   $("t-pr-n").textContent = (p.global == null ? "—" : fmt2(p.global));
-  $("t-pr-s").textContent = p.n ? p.n + (p.n === 1 ? " ramo con nota" : " ramos con nota") : "Pon tus notas en Malla";
+  $("t-pr-s").textContent = p.n ? p.n + (p.n === 1 ? " ramo con nota" : " ramos con nota") : (Uni.usaMalla() ? "Pon tus notas en Malla" : "Pon tus notas en Notas");
   const av = Uni.avanceMalla();
   $("t-ma-n").textContent = Math.round(av.cr / av.totalCr * 100) + "%";
   $("t-ma-b").style.width = (av.cr / av.totalCr * 100) + "%";
@@ -142,6 +142,19 @@ $("t-examenes").addEventListener("click", () => { location.href = "calendario.ht
 $("t-clases").addEventListener("click", () => { location.hash = "horario"; });
 $("t-promedio").addEventListener("click", () => { location.hash = "notas"; });
 $("t-malla").addEventListener("click", () => { location.hash = "malla"; });
+// Sin malla (por ejemplo, quien no estudia Biomédica): se usan el horario y las notas por ramo
+if (!Uni.usaMalla()) {
+  $("t-malla").hidden = true;
+  document.querySelector('.tabbar [data-v="malla"]').hidden = true;
+}
+$("btn-malla-opcion").textContent = Uni.usaMalla() ? "Malla: Ing. Civil Biomédica UV · quitar" : "Usar la malla de Ing. Civil Biomédica UV";
+$("btn-malla-opcion").addEventListener("click", () => {
+  const si = !Uni.usaMalla();
+  if (!si && !confirm("¿Quitar la malla? Tus notas y tu horario se mantienen; solo se esconden la malla y el avance.")) return;
+  Uni.ponerMalla(si);
+  location.hash = "inicio";
+  location.reload();
+});
 
 // ==========================================================
 //  MALLA
