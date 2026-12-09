@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>¿Cómo se usa? · Mi Diario</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="biblia.css">
+  <script src="tema.js"></script>
+  <style>
+    .ay { max-width: 640px; margin: 0 auto; padding: 14px 16px calc(40px + env(safe-area-inset-bottom)); }
+    .ay-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .ay-top h1 { font-size: 1.25rem; font-weight: 700; }
+    .ay-volver { width: 42px; height: 42px; border-radius: 14px; border: 0; background: var(--r-s1); color: var(--r-tx); display: grid; place-items: center; text-decoration: none; }
+    .ay-volver svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ay-intro { color: var(--r-mu); font-size: .92rem; line-height: 1.5; margin: 4px 2px 14px; }
+    details { background: var(--r-s2); border-radius: 16px; margin-bottom: 10px; overflow: hidden; }
+    summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary .pt { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+    summary::after { content: "›"; margin-left: auto; color: var(--r-mu); font-size: 1.3rem; transition: transform .2s; }
+    details[open] summary::after { transform: rotate(90deg); }
+    .cuerpo { padding: 0 16px 14px 42px; font-size: .92rem; line-height: 1.55; }
+    .cuerpo p { margin: 0 0 8px; }
+    .cuerpo ul { margin: 0 0 8px 18px; }
+    .cuerpo li { margin-bottom: 5px; }
+    .cuerpo b { font-weight: 700; }
+    .truco { background: color-mix(in srgb, var(--r-sel) 22%, transparent); border-radius: 10px; padding: 8px 10px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <main class="ay">
+    <div class="ay-top">
+      <a class="ay-volver" href="index.html" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <h1>¿Cómo se usa?</h1>
+    </div>
+    <p class="ay-intro">Lo básico de cada sección y los trucos que no se ven a primera vista. Toca una sección para abrirla.</p>
+
+    <details>
+      <summary><span class="pt" style="background:var(--c-cotton, #ffd3dd)"></span>Inicio y tu cuenta</summary>
+      <div class="cuerpo">
+        <ul>
+          <li>Cada día aparece un versículo distinto. Si alguien de tu Google Calendar está de cumpleaños, lo verás bajo el saludo.</li>
+          <li>En el menú <b>☰</b> están todas las secciones y el <b>Tema</b>: elige una paleta y toda la app cambia de colores, también en tus otros aparatos.</li>
+          <li>Todo se guarda en tu Google (hojas, Docs y una carpeta <i>Mi Diario</i> en Drive). Si no hay internet, la app guarda lo tuyo y lo sube cuando vuelve la conexión: en Finanzas, un puntito amarillo arriba significa «falta subir».</li>
+          <li>El modo oscuro sigue al de tu celular. Puedes cambiarlo en la Biblia, en <b>Aa</b>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="pt" style="background:var(--c-denim, #92a1c3)"></span>Finanzas</summary>
+      <div class="cuerpo">
+        <ul>
+          <li>Con <b>+</b> anotas un gasto, un ingreso o una transferencia. La app recuerda la última categoría que usaste.</li>
+          <li>Toca una cuenta para <b>ajustar el saldo</b> (escribes el que dice tu banco y la app corrige la diferencia) o para mover plata entre el banco y la alcancía.</li>
+          <li>Si marcas <b>«Se repite cada mes»</b>, el movimiento se anota solo cada mes en la misma fecha.</li>
+          <li><b>Por pagar</b>: anota lo que debes (por ejemplo, algo que alguien pagó por ti), con fecha si quieres. Al marcar la casilla puedes pagarlo todo o abonar una parte, y queda como gasto.</li>
+          <li>En <b>⚙️</b> activas el diezmo y el ahorro, la beca de alimentación, y editas las categorías: emoji, nombre, color y un tope mensual que te avisa cuando te acercas.</li>
+        </ul>
+        <p class="truco">Con diezmo y ahorro activados, cada ingreso del banco muestra cuánto apartar, y lo pendiente se acumula en «Por pagar» hasta que lo marques.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="pt" style="background:var(--c-polar, #bed1e3)"></span>Universidad</summary>
+      <div class="cuerpo">
+        <ul>
+          <li>El inicio muestra la semana, tus clases de hoy, las próximas evaluaciones y tu promedio.</li>
+          <li>Los ramos y el horario se arman en <b>Calendario → Horario</b>; aparecen solos aquí.</li>
+          <li>En <b>Notas</b>, cada ramo tiene sus evaluaciones con porcentajes que puedes cambiar. La app calcula tu nota y te dice cuánto te falta para eximirte o para aprobar el examen.</li>
+          <li>Las notas se escriben como quieras: <b>66</b>, <b>6,6</b> o <b>6.6</b> valen lo mismo.</li>
+          <li>Si usas la malla de tu carrera, en <b>Malla</b> se desbloquean los ramos a medida que apruebas sus requisitos.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="pt" style="background:var(--c-mauve, #f3a0ad)"></span>Biblia</summary>
+      <div class="cuerpo">
+        <ul>
+          <li>Toca el nombre del pasaje arriba para elegir libro, capítulo y versículo. Al bajar, la lectura sigue sola con el capítulo siguiente.</li>
+          <li>El botón <b>RV / NTV / NBLA</b> cambia la versión. La RV 1909 funciona sin internet; la NTV y la NBLA necesitan conexión.</li>
+          <li>Toca un versículo para <b>destacarlo</b> con un color o agregarle un comentario. Con la hoja abierta, toca otro versículo para elegir un tramo completo.</li>
+          <li><b>🔖</b> muestra todos tus destacados, y <b>🔍</b> busca frases de tres palabras o más.</li>
+          <li><b>Aa</b> cambia el tamaño de letra y el modo claro u oscuro.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="pt" style="background:var(--c-lilac, #cca1c9)"></span>Apuntes</summary>
+      <div class="cuerpo">
+        <ul>
+          <li>Ordena tus apuntes en <b>carpetas</b>. Cada carpeta se guarda en Google Docs: un Doc por apunte o un solo Doc con pestañas.</li>
+          <li>La barra del editor tiene negrita, cursiva, <b>colores y tamaños</b>, títulos, <b>alineación</b> y listas. Si te equivocas, usa ↶.</li>
+          <li><b>Citas</b>: el botón de cita inserta un versículo dentro de tu frase (la app trae el texto en la versión que elijas) o una cita de un autor. Toca la referencia o el nombre para abrir y cerrar la cita.</li>
+          <li>El <b>índice</b> lista los títulos de los apuntes largos para saltar entre ellos.</li>
+          <li>En <b>Más opciones</b> puedes dejar un video o un libro arriba del apunte, en pantalla dividida. Así marcas el minuto o la página donde vas, y al tocar la marca saltas ahí.</li>
+          <li>Con <b>Importar</b> traes notas desde un .docx, un .txt o el link de un Google Doc.</li>
+        </ul>
+        <p class="truco">Si en una cita bíblica seleccionas primero el texto que pegaste, puedes usar cualquier versión, aunque no esté en la app.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="pt" style="background:var(--c-libros, #ffd3dd)"></span>Libros</summary>
+      <div class="cuerpo">
+        <ul>
+          <li>Pon tus PDF y EPUB en la carpeta <i>Mi Diario/Libros</i> de tu Drive. Cada subcarpeta aparece como un estante.</li>
+          <li>Al abrir un libro, se descarga al celular para leerlo sin internet. Puedes quitarlo después para liberar espacio. La app recuerda dónde ibas, también entre aparatos.</li>
+          <li>Selecciona un texto para <b>subrayarlo</b>, comentarlo o enviarlo a un apunte como cita. En <b>Subrayados</b> los ves todos juntos.</li>
+          <li>Los libros pasan solos a «Leyendo», «Por leer» y «Leídos». Si quieres, puedes ponerles una portada propia.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="pt" style="background:var(--c-menta, #bfdccf)"></span>Calendario</summary>
+      <div class="cuerpo">
+        <ul>
+          <li>Tiene vistas <b>Mes</b>, <b>Semana</b> y <b>Horario</b>, conectadas con tu Google Calendar: lo que creas o cambias aquí aparece allá.</li>
+          <li>En <b>Horario</b> agregas tus ramos (profesor, sala y color), sus bloques de clase y las fechas del semestre.</li>
+          <li>Si marcas un evento como <b>Evaluación</b> de un ramo, llega solo a sus notas en Universidad. Cuando ya pasó, puedes ponerle la nota desde el mismo evento.</li>
+          <li>Los eventos que se repiten se ven aquí, pero se cambian en Google Calendar.</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
