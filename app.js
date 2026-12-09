@@ -124,7 +124,7 @@ const NOMBRES = {
 };
 
 // Accesos directos a carpetas de Apuntes marcadas con «Mostrar en el menú lateral»
-const COLORES_CARPETA = ["#f3a0ad", "#bed1e3", "#92a1c3", "#cca1c9", "#ffd3dd"];
+const COLORES_CARPETA = ["var(--c-mauve, #f3a0ad)", "var(--c-polar, #bed1e3)", "var(--c-denim, #92a1c3)", "var(--c-lilac, #cca1c9)", "var(--c-cotton, #ffd3dd)"];
 function pintarAccesosCarpetas() {
   document.querySelectorAll(".nav-item.acceso").forEach(e => e.closest("li").remove());
   let carpetas = {};
@@ -159,11 +159,44 @@ function irArea(area) {
   mostrarAviso(`${NOMBRES[area] || "Esta sección"}: próximamente`);
 }
 
+// ---------- Tema: paleta de colores (se guarda en tu cuenta) ----------
+function pintarTemas() {
+  const cont = document.getElementById("temas");
+  if (!cont || !window.MiTema) return;
+  const actual = MiTema.actual();
+  cont.innerHTML = "";
+  Object.keys(MiTema.PALETAS).forEach(id => {
+    const p = MiTema.PALETAS[id];
+    const b = document.createElement("button");
+    b.className = "tema" + (id === actual ? " activo" : "");
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", id === actual ? "true" : "false");
+    b.innerHTML = '<span class="sw">' + p.c.map(c => '<i style="background:' + c + '"></i>').join("") + "</span>";
+    b.appendChild(document.createTextNode(p.n));
+    b.addEventListener("click", () => {
+      if (id === MiTema.actual()) return;
+      MiTema.elegir(id);
+      pintarTemas();
+      if (Nube.activa() && Nube.claveGuardada()) Nube.llamar("tema.guardar", { tema: id }).catch(() => {});
+    });
+    cont.appendChild(b);
+  });
+}
+async function cargarTema() {
+  pintarTemas();
+  if (!Nube.activa() || !Nube.claveGuardada()) return;
+  try {
+    const r = await Nube.llamar("tema.leer", {});
+    if (r && r.tema && r.tema !== MiTema.actual() && MiTema.PALETAS[r.tema]) { MiTema.elegir(r.tema); pintarTemas(); }
+  } catch (e) {}   // script sin actualizar: queda el de este celular
+}
+
 // ---------- Mostrar la pantalla correcta ----------
 function mostrarApp() {
   document.getElementById("login").hidden = true;
   document.getElementById("app").hidden = false;
   actualizarInicio();
+  cargarTema();
 }
 
 function mostrarLogin() {

@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script src="tema.js"></script>
 </head>
 <body>
 
@@ -56,24 +57,26 @@
       </div>
       <ul class="nav-list">
         <li><a href="#" class="nav-item active" data-area="inicio">
-          <span class="dot" style="background:#ffd3dd"></span>Inicio</a></li>
+          <span class="dot" style="background:var(--c-cotton, #ffd3dd)"></span>Inicio</a></li>
         <li><a href="#" class="nav-item" data-area="finanzas">
-          <span class="dot" style="background:#92a1c3"></span>Finanzas</a></li>
+          <span class="dot" style="background:var(--c-denim, #92a1c3)"></span>Finanzas</a></li>
         <li><a href="#" class="nav-item" data-area="universidad">
-          <span class="dot" style="background:#bed1e3"></span>Universidad</a></li>
+          <span class="dot" style="background:var(--c-polar, #bed1e3)"></span>Universidad</a></li>
         <li><a href="#" class="nav-item" data-area="biblia">
-          <span class="dot" style="background:#f3a0ad"></span>Biblia</a></li>
+          <span class="dot" style="background:var(--c-mauve, #f3a0ad)"></span>Biblia</a></li>
       </ul>
       <ul class="nav-list">
         <li><a href="#" class="nav-item" data-area="calendario">
-          <span class="dot" style="background:#bfdccf"></span>Calendario</a></li>
+          <span class="dot" style="background:var(--c-menta, #bfdccf)"></span>Calendario</a></li>
         <li><a href="#" class="nav-item" data-area="libros">
-          <span class="dot" style="background:#ffd3dd"></span>Libros</a></li>
+          <span class="dot" style="background:var(--c-libros, #ffd3dd)"></span>Libros</a></li>
         <li id="li-apuntes"><a href="#" class="nav-item" data-area="apuntes">
-          <span class="dot" style="background:#cca1c9"></span>Apuntes</a></li>
+          <span class="dot" style="background:var(--c-lilac, #cca1c9)"></span>Apuntes</a></li>
         <li><a href="#" class="nav-item sub" data-area="planes">
           <span class="dot" style="background:#e5d0e3"></span>Planes de estudio</a></li>
       </ul>
+      <p class="nav-section">Tema</p>
+      <div id="temas" class="temas" role="radiogroup" aria-label="Paleta de colores"></div>
       <button id="logout" class="logout">Cerrar sesión en este dispositivo</button>
     </nav>
 

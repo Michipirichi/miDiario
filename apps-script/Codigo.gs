@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 23;
+const VERSION_API = 24;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -90,6 +90,8 @@ function doPost(e) {
       'calendario.calendarios': () => listarCalendarios_(),
       'cumpleanos.hoy': (d) => cumpleanosHoy_(d),
       'biblia.capitulo': (d) => capituloEnLinea_(d),
+      'tema.leer': () => ({ tema: PROPS.getProperty('TEMA') || '' }),
+      'tema.guardar': (d) => { const t = String(d.tema || '').slice(0, 20); if (!/^[a-z]+$/.test(t)) throw new Error('Tema inválido'); PROPS.setProperty('TEMA', t); return { tema: t }; },
       'biblia.pasaje': (d) => pasajeEnLinea_(d),
       'calendario.eventos': (d) => eventosCalendario_(d),
       'calendario.guardar': (d) => guardarEvento_(d),

@@ -44,8 +44,8 @@
 .leyendo .txt { flex: 1; min-width: 0; }
 .leyendo b { display: block; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .leyendo small { display: block; color: var(--r-mu); font-size: .78rem; margin: 1px 0 5px; }
-.avance { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--k1, #f3a0ad) 25%, var(--r-s1)); overflow: hidden; }
-.avance i { display: block; height: 100%; background: #f3a0ad; border-radius: 3px; }
+.avance { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--k1, var(--c-mauve, #f3a0ad)) 25%, var(--r-s1)); overflow: hidden; }
+.avance i { display: block; height: 100%; background: var(--c-mauve, #f3a0ad); border-radius: 3px; }
 .icono-desc { width: 18px; height: 18px; flex: none; }
 .icono-desc.si { color: #4e9a7b; }
 .icono-desc.no { color: var(--r-mu); opacity: .7; }

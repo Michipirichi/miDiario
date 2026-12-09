@@ -4,7 +4,7 @@
 const Libros = (() => {
   const CLAVE = "miDiario.libros";
   const CLAVE_DESC = "miDiario.libros.descargados";
-  const PALETA = ["#92a1c3", "#f3a0ad", "#cca1c9", "#bed1e3", "#bfdccf", "#ffd3dd"];
+  const PALETA = ["var(--c-denim, #92a1c3)", "var(--c-mauve, #f3a0ad)", "var(--c-lilac, #cca1c9)", "var(--c-polar, #bed1e3)", "var(--c-menta, #bfdccf)", "var(--c-cotton, #ffd3dd)"];
 
   // ---------- IndexedDB (la misma base que usan los apuntes) ----------
   let dbP = null;
@@ -249,7 +249,7 @@ const Libros = (() => {
 
   // ---------- Subrayados ----------
   const CLAVE_SB = "miDiario.subrayados";
-  const COLORES_SB = ["#f3a0ad", "#bed1e3", "#92a1c3", "#cca1c9", "#bfdccf"];   // los mismos de la Biblia
+  const COLORES_SB = ["var(--c-mauve, #f3a0ad)", "var(--c-polar, #bed1e3)", "var(--c-denim, #92a1c3)", "var(--c-lilac, #cca1c9)", "var(--c-menta, #bfdccf)"];   // los mismos de la Biblia
   const NOMBRES_SB = ["Promesas", "Oración", "Enseñanza", "Me encanta", "Menta"];
   let sb = leerLS(CLAVE_SB, {});
   const guardarSb = () => { try { localStorage.setItem(CLAVE_SB, JSON.stringify(sb)); } catch (e) {} };

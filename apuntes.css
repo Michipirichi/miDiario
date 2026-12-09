@@ -1,11 +1,11 @@
 /* ===== Apuntes — usa las variables de biblia.css ===== */
 :root {
-  --k0: #f3a0ad; --k1: #bed1e3; --k2: #92a1c3; --k3: #cca1c9; --k4: #ffd3dd; --k5: #bfdccf;   /* colores de carpetas */
+  --k0: var(--c-mauve, #f3a0ad); --k1: var(--c-polar, #bed1e3); --k2: var(--c-denim, #92a1c3); --k3: var(--c-lilac, #cca1c9); --k4: var(--c-cotton, #ffd3dd); --k5: var(--c-menta, #bfdccf);   /* colores de carpetas */
   /* colores de letra (más oscuros que la paleta para que se lean) */
   --tc-f: #d8487a; --tc-r: #d9727f; --tc-l: #a66aa2; --tc-d: #5f73a8; --tc-p: #5b8fb8; --tc-m: #4e9a7b;
   --fucsia: var(--tc-f);
 }
-:root[data-modo="oscuro"] { --tc-f: #f27aa6; --tc-r: #f3a0ad; --tc-l: #cca1c9; --tc-d: #a9b6d6; --tc-p: #bed1e3; --tc-m: #bfdccf; }
+:root[data-modo="oscuro"] { --tc-f: #f27aa6; --tc-r: var(--c-mauve, #f3a0ad); --tc-l: var(--c-lilac, #cca1c9); --tc-d: #a9b6d6; --tc-p: var(--c-polar, #bed1e3); --tc-m: var(--c-menta, #bfdccf); }
 .tc-f, .fuc { color: var(--tc-f); } .tc-r { color: var(--tc-r); } .tc-l { color: var(--tc-l); }
 .tc-d { color: var(--tc-d); } .tc-p { color: var(--tc-p); } .tc-m { color: var(--tc-m); }
 .ed-texto .tz-s { font-size: calc(var(--ed-fs) * .85); }
@@ -17,7 +17,7 @@
 .estado-sync { width: 10px; height: 10px; border-radius: 50%; flex: none; background: transparent; transition: background .3s; }
 .estado-sync.pendiente { background: #f2c46d; }
 .estado-sync.ok { background: #9cc49c; }
-.estado-sync.error { background: #e0798f; }
+.estado-sync.error { background: var(--c-acc-claro, #e0798f); }
 
 /* Lista */
 .titulo-script { font-family: "Great Vibes", cursive; font-weight: 400; font-size: 2.6rem; margin: 6px 4px 6px; }
@@ -144,7 +144,7 @@ body.con-indice #v-editor { margin-left: min(46vw, 280px); padding-left: 8px; pa
 .colores-carpeta { display: flex; gap: 12px; justify-content: center; margin: 6px 0 4px; }
 .colores-carpeta button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; }
 .colores-carpeta button.activo { border-color: var(--r-tx); }
-.acciones .peligro { background: color-mix(in srgb, #e0798f 25%, var(--r-s2)); color: #93384f; }
+.acciones .peligro { background: color-mix(in srgb, var(--c-acc-claro, #e0798f) 25%, var(--r-s2)); color: var(--c-acc-osc, #93384f); }
 .enlace-doc { display: block; margin: 4px 2px 4px; color: var(--r-acc); font-weight: 700; text-decoration: none; }
 #hoja-carpeta .hoja-titulo, #hoja-apunte .hoja-titulo, #hoja-cita .hoja-titulo { text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--r-tx); }
 .barra-formato button:disabled { opacity: .35; }
@@ -213,7 +213,7 @@ body.con-indice #v-editor { margin-left: min(46vw, 280px); padding-left: 8px; pa
 .libro-asa:active i { background: var(--r-sel); }
 
 /* Cita de un libro (desde un subrayado) */
-.cita-libro { margin: 4px 0 6px 4px; padding: 2px 0 2px 12px; border-left: 2px solid var(--cl, #f3a0ad); user-select: none; -webkit-user-select: none; font-weight: 400; }
+.cita-libro { margin: 4px 0 6px 4px; padding: 2px 0 2px 12px; border-left: 2px solid var(--cl, var(--c-mauve, #f3a0ad)); user-select: none; -webkit-user-select: none; font-weight: 400; }
 .cita-libro .cl-txt { font-family: Georgia, serif; font-style: italic; color: var(--r-tx); line-height: 1.55; }
 .cita-libro .cl-src { font-size: .78rem; color: var(--r-mu); margin-top: 2px; }
 .cita-libro .cl-libro { font-style: italic; color: var(--tc-r); text-decoration: underline dotted 1.5px; text-underline-offset: 3px; cursor: pointer; }
@@ -226,12 +226,12 @@ body.con-indice #v-editor { margin-left: min(46vw, 280px); padding-left: 8px; pa
 .ci .ver { font-size: .7em; color: var(--r-mu); margin-left: 3px; vertical-align: 1px; }
 .ci .cx, .ci .quitar { display: none; }
 .ci.abierta .cx { display: inline; font-family: Georgia, serif; font-style: italic; color: var(--r-tx); line-height: 1.6;
-  background: color-mix(in srgb, var(--k0, #f3a0ad) 22%, transparent); border-radius: 6px; padding: 1px 4px; margin-left: 4px;
+  background: color-mix(in srgb, var(--k0, var(--c-mauve, #f3a0ad)) 22%, transparent); border-radius: 6px; padding: 1px 4px; margin-left: 4px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; user-select: text; -webkit-user-select: text; }
 .ci.abierta .quitar { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 3px; border-radius: 6px;
   background: var(--r-s1); color: var(--r-mu); font-size: .8rem; vertical-align: 1px; }
 /* De un autor: solo el nombre; al tocarlo, la cita se abre debajo del párrafo */
-.ca-abierta { margin: 2px 0 8px 4px; padding: 2px 0 2px 12px; border-left: 2px solid var(--cl, #f3a0ad); user-select: none; -webkit-user-select: none;
+.ca-abierta { margin: 2px 0 8px 4px; padding: 2px 0 2px 12px; border-left: 2px solid var(--cl, var(--c-mauve, #f3a0ad)); user-select: none; -webkit-user-select: none;
   font-weight: 400; font-size: var(--ed-fs, 1rem); cursor: pointer; }
 .ca-abierta .cl-txt { font-family: Georgia, serif; font-style: italic; color: var(--r-tx); line-height: 1.55; user-select: text; -webkit-user-select: text; }
 .ca-abierta .cl-src { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--r-mu); margin-top: 3px; }
@@ -258,5 +258,5 @@ body.con-indice #v-editor { margin-left: min(46vw, 280px); padding-left: 8px; pa
 .imp-lista li { display: flex; justify-content: space-between; gap: 8px; font-size: .88rem; padding: 6px 2px; border-bottom: 1px solid var(--r-s1); }
 .imp-lista li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .imp-lista .ok { color: #4f8a4f; font-weight: 700; flex: none; }
-.imp-lista .mal { color: #b3475f; font-weight: 700; flex: none; text-align: right; }
+.imp-lista .mal { color: var(--c-acc-osc2, #b3475f); font-weight: 700; flex: none; text-align: right; }
 .imp-lista .va { color: var(--r-mu); flex: none; }

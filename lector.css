@@ -48,7 +48,7 @@ body.inmersivo .pie { transform: translateY(110%); }
   font-size: .78rem; color: var(--r-mu); text-align: center; font-weight: 600;
 }
 .pie-avance { height: 3px; border-radius: 2px; background: var(--r-s1); margin-top: 5px; overflow: hidden; }
-.pie-avance i { display: block; height: 100%; width: 0; background: #f3a0ad; }
+.pie-avance i { display: block; height: 100%; width: 0; background: var(--c-mauve, #f3a0ad); }
 
 /* Hojas */
 .hoja-alta { max-height: 80dvh; overflow-y: auto; }
@@ -57,7 +57,7 @@ body.inmersivo .pie { transform: translateY(110%); }
   font: inherit; font-size: .95rem; font-weight: 600; padding: 9px 8px; border-radius: 10px;
 }
 .lista-indice button.sub { padding-left: 24px; font-weight: 500; font-size: .88rem; color: var(--r-mu); }
-.lista-indice button.activo { background: color-mix(in srgb, #f3a0ad 28%, var(--r-s2)); color: #c25c6c; }
+.lista-indice button.activo { background: color-mix(in srgb, var(--c-mauve, #f3a0ad) 28%, var(--r-s2)); color: #c25c6c; }
 .fila-botones { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .fila-botones button { min-width: 46px; height: 42px; border: 0; border-radius: 12px; background: var(--r-s1); color: var(--r-tx); font-weight: 700; font-size: 1.2rem; }
 .fila-botones button.ancho { flex: 1; font-size: .9rem; }
@@ -88,7 +88,7 @@ mark.sb { background: color-mix(in srgb, var(--sb) 55%, transparent); color: inh
 }
 .barra-sb button[data-c] { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); }
 .barra-sb .sb-txt { border: 0; background: transparent; color: #fff; font: inherit; font-weight: 700; font-size: .88rem; padding: 4px 4px 4px 10px; border-left: 1px solid #6b6478; border-radius: 0; }
-.sb-cita { font-family: Georgia, serif; font-style: italic; font-size: 1.02rem; line-height: 1.55; margin: 2px 0 4px; max-height: 30vh; overflow-y: auto; padding-left: 12px; border-left: 3px solid var(--sb, #f3a0ad); }
+.sb-cita { font-family: Georgia, serif; font-style: italic; font-size: 1.02rem; line-height: 1.55; margin: 2px 0 4px; max-height: 30vh; overflow-y: auto; padding-left: 12px; border-left: 3px solid var(--sb, var(--c-mauve, #f3a0ad)); }
 .sb-lugar { font-size: .8rem; color: var(--r-mu); margin: 0 0 10px; }
 .sb-colores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
 .sb-colores button { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--r-tx); font: inherit; font-size: .68rem; font-weight: 600; }
@@ -98,7 +98,7 @@ mark.sb { background: color-mix(in srgb, var(--sb) 55%, transparent); color: inh
 .sb-buscar { margin-bottom: 8px; }
 .sb-botones { display: flex; gap: 8px; margin: 10px 0 0; }
 .sb-botones button { flex: 1; border: 0; border-radius: 12px; padding: 10px; background: var(--r-s1); color: var(--r-tx); font-weight: 700; font-size: .9rem; }
-.sb-botones .peligro { flex: none; background: color-mix(in srgb, #e0798f 25%, var(--r-s2)); color: #93384f; }
+.sb-botones .peligro { flex: none; background: color-mix(in srgb, var(--c-acc-claro, #e0798f) 25%, var(--r-s2)); color: var(--c-acc-osc, #93384f); }
 .ap-lista { display: grid; gap: 6px; max-height: 50vh; overflow-y: auto; margin-bottom: 8px; }
 .ap-lista button { border: 0; border-radius: 12px; background: var(--r-bg); color: var(--r-tx); text-align: left; padding: 10px 12px; font: inherit; font-weight: 700; }
 .ap-lista small { display: block; font-weight: 500; color: var(--r-mu); font-size: .78rem; }

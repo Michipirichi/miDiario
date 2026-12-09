@@ -79,7 +79,7 @@ function runsHTML(r) {
 //   de un autor: ["C. S. Lewis", "a", { x: "texto", l: libro, id, lu: lugar, c: color, p: posición }]  → se abre debajo del párrafo
 const escAttr = (x) => esc(String(x || "")).replace(/"/g, "&quot;");
 const escA = escAttr;
-const COLORES_SUBRAYADO = ["#f3a0ad", "#bed1e3", "#92a1c3", "#cca1c9", "#bfdccf"];
+const COLORES_SUBRAYADO = ["var(--c-mauve, #f3a0ad)", "var(--c-polar, #bed1e3)", "var(--c-denim, #92a1c3)", "var(--c-lilac, #cca1c9)", "var(--c-menta, #bfdccf)"];
 function datosCita(o) { const d = {}; if (o.v) d.v = String(o.v); d.x = String(o.x || ""); return d; }
 function datosAutor(o) {
   const d = { x: String(o.x || "") };

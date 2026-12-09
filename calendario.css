@@ -1,7 +1,7 @@
 /* ===== Calendario — usa las variables de biblia.css ===== */
 [hidden] { display: none !important; }
 :root {
-  --k0: #92a1c3; --k1: #f3a0ad; --k2: #cca1c9; --k3: #bed1e3; --k4: #bfdccf; --k5: #ffd3dd;
+  --k0: var(--c-denim, #92a1c3); --k1: var(--c-mauve, #f3a0ad); --k2: var(--c-lilac, #cca1c9); --k3: var(--c-polar, #bed1e3); --k4: var(--c-menta, #bfdccf); --k5: var(--c-cotton, #ffd3dd);
 }
 .ib.chico { width: 34px; height: 34px; }
 .cal-titulo { flex: 1; min-width: 0; border: 0; background: transparent; font-weight: 700; font-size: 1.05rem; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -81,9 +81,9 @@
 .segmento button { border: 0; border-radius: 9px; padding: 7px; background: transparent; font-weight: 700; color: var(--r-mu); }
 .segmento button.activo { background: var(--r-s2); color: var(--r-tx); }
 .campo-nota { font-size: 1.3rem; font-weight: 700; text-align: center; }
-.error-hoja { color: #b3475f; font-size: .88rem; margin: -4px 2px 8px; }
+.error-hoja { color: var(--c-acc-osc2, #b3475f); font-size: .88rem; margin: -4px 2px 8px; }
 #hoja-evento .hoja-titulo, #hoja-bloque .hoja-titulo, #hoja-ramo .hoja-titulo { text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--r-tx); }
-.acciones .peligro { background: color-mix(in srgb, #e0798f 25%, var(--r-s2)); color: #93384f; }
+.acciones .peligro { background: color-mix(in srgb, var(--c-acc-claro, #e0798f) 25%, var(--r-s2)); color: var(--c-acc-osc, #93384f); }
 .colores-6 { display: flex; gap: 10px; justify-content: center; margin: 2px 0 6px; }
 .colores-6 button { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; }
 .colores-6 button.activo { border-color: var(--r-tx); }

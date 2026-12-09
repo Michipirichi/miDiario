@@ -1,7 +1,7 @@
 :root {
-  --fondo: #fff5f7; --tarjeta: #ffffff; --suave: #ffe3ea; --borde: #f6d3dc;
-  --tx: #3f3a4d; --mu: #6b6478; --acc: #c9607a;
-  --denim: #92a1c3; --polar: #bed1e3; --mauv: #f3a0ad; --lilac: #cca1c9;
+  --fondo: var(--c-base, #fff5f7); --tarjeta: #ffffff; --suave: var(--c-s1, #ffe3ea); --borde: var(--c-claro, #f6d3dc);
+  --tx: #3f3a4d; --mu: #6b6478; --acc: var(--c-acc, #c9607a);
+  --denim: var(--c-denim, #92a1c3); --polar: var(--c-polar, #bed1e3); --mauv: var(--c-mauve, #f3a0ad); --lilac: var(--c-lilac, #cca1c9);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
@@ -16,7 +16,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .tarjeta h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
 .suave { color: var(--mu); font-size: .92rem; line-height: 1.5; }
 .chica { font-size: .8rem; margin-top: 4px; }
-.error { color: #b3475f; font-size: .9rem; margin-top: 8px; }
+.error { color: var(--c-acc-osc2, #b3475f); font-size: .9rem; margin-top: 8px; }
 .fila { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
 .fila.entre { justify-content: space-between; margin-top: 0; }
 .fila input { flex: 1; }
@@ -28,7 +28,7 @@ input:focus, textarea:focus { border-color: var(--denim); }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn.ghost { background: var(--suave); }
 .btn.mini { padding: 5px 10px; font-size: .82rem; font-weight: 600; background: var(--suave); }
-.btn.peligro { background: #f7d4da; color: #93384f; }
+.btn.peligro { background: #f7d4da; color: var(--c-acc-osc, #93384f); }
 .pildora { background: var(--suave); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 600; }
 
 .lista-planes { margin-top: 10px; display: grid; gap: 8px; }
@@ -50,7 +50,7 @@ input:focus, textarea:focus { border-color: var(--denim); }
 .grupo-cab input { width: 100%; }
 .lect-estado { font-size: .78rem; margin-top: 3px; }
 .lect-estado.ok { color: #4f6b4f; }
-.lect-estado.mal { color: #b3475f; }
+.lect-estado.mal { color: var(--c-acc-osc2, #b3475f); }
 .flecha { color: var(--mu); transition: transform .2s; }
 .grupo.abierto .flecha { transform: rotate(90deg); }
 .dias { display: none; padding: 4px 14px 12px; }

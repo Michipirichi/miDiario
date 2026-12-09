@@ -5,7 +5,7 @@ try {
   if (!ses || (Nube.activa() && !ses.clave)) location.replace("index.html");
 } catch (e) {}
 
-const PALETA = ["#92a1c3", "#f3a0ad", "#cca1c9", "#bed1e3", "#bfdccf", "#ffd3dd"];
+const PALETA = ["var(--c-denim, #92a1c3)", "var(--c-mauve, #f3a0ad)", "var(--c-lilac, #cca1c9)", "var(--c-polar, #bed1e3)", "var(--c-menta, #bfdccf)", "var(--c-cotton, #ffd3dd)"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const CUENTAS = { banco: "Banco", alcancia: "Alcancía", beca: "Beca alimentación" };
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -232,7 +232,7 @@ function pintar() {
   // metas
   const ms = metas();
   $("metas").innerHTML = ms.map(m => `<button class="meta" data-id="${m.id}"><span class="fila"><span>${esc(m.n)}</span><span>${plata(m.lleva || 0)} / ${plata(m.obj || 0)}${(m.lleva || 0) >= (m.obj || 0) && m.obj ? " ✓" : ""}</span></span>` +
-    `<span class="barra-av"><i style="width:${m.obj ? Math.min(100, (m.lleva || 0) / m.obj * 100) : 0}%;background:#bfdccf"></i></span></button>`).join("") ||
+    `<span class="barra-av"><i style="width:${m.obj ? Math.min(100, (m.lleva || 0) / m.obj * 100) : 0}%;background:var(--c-menta, #bfdccf)"></i></span></button>`).join("") ||
     '<p class="vacio-mini">Tu ahorro es general. Si quieres juntar para algo en especial, crea una meta.</p>';
   $("metas").querySelectorAll(".meta").forEach(b => b.addEventListener("click", () => abrirMeta(b.dataset.id)));
   // movimientos del mes
@@ -253,11 +253,11 @@ function pintar() {
     let ic = c ? c.e : "•", col = c ? PALETA[c.c || 0] : PALETA[0], tit = m.desc || (c ? c.n : ""), sub = c ? c.n : "", cls = m.tipo === "ingreso" ? "ing" : "";
     let monto = (m.tipo === "ingreso" ? "+ " : m.tipo === "gasto" ? "− " : "") + "$ " + miles(m.monto);
     if (m.tipo === "transf") {
-      ic = m.hacia === "alcancia" ? "🐷" : "↩️"; col = "#bfdccf"; cls = "tr";
+      ic = m.hacia === "alcancia" ? "🐷" : "↩️"; col = "var(--c-menta, #bfdccf)"; cls = "tr";
       tit = m.desc || (m.hacia === "alcancia" ? "A la alcancía" : "Desde la " + CUENTAS[m.cuenta].toLowerCase());
       sub = CUENTAS[m.cuenta] + " → " + CUENTAS[m.hacia];
     } else if (m.tipo === "ajuste") {
-      ic = "⚖️"; col = "#bed1e3"; cls = "tr"; tit = "Ajuste de saldo"; sub = CUENTAS[m.cuenta];
+      ic = "⚖️"; col = "var(--c-polar, #bed1e3)"; cls = "tr"; tit = "Ajuste de saldo"; sub = CUENTAS[m.cuenta];
       monto = (m.monto >= 0 ? "+ " : "− ") + "$ " + miles(m.monto);
     } else if (m.cuenta !== "banco" && !(c && c.cuenta === m.cuenta)) sub += " · " + CUENTAS[m.cuenta];
     if (m.fijo) sub += " · fijo";

@@ -5,7 +5,7 @@ try {
   if (!ses || (Nube.activa() && !ses.clave)) location.replace("index.html");
 } catch (e) {}
 
-const PALETA = ["#92a1c3", "#f3a0ad", "#cca1c9", "#bed1e3", "#bfdccf", "#ffd3dd"];
+const PALETA = ["var(--c-denim, #92a1c3)", "var(--c-mauve, #f3a0ad)", "var(--c-lilac, #cca1c9)", "var(--c-polar, #bed1e3)", "var(--c-menta, #bfdccf)", "var(--c-cotton, #ffd3dd)"];
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DIAS_C = ["D", "L", "M", "X", "J", "V", "S"];
 const MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -91,7 +91,7 @@ function itemClase(c) {
 function itemEval(e, conDia) {
   const r = ramoDeEvento(e), d = new Date(e.ini);
   const nota = Uni.notaDeEvento(e.cal + "|" + e.id) || e.nota;
-  return `<div class="item eval"><span class="hora">${conDia ? fechaCorta(d) + "<br>" : ""}${e.todo ? "" : hhmm(d)}</span><span class="barra" style="background:${r ? PALETA[r.c || 0] : "#f3a0ad"}"></span>` +
+  return `<div class="item eval"><span class="hora">${conDia ? fechaCorta(d) + "<br>" : ""}${e.todo ? "" : hhmm(d)}</span><span class="barra" style="background:${r ? PALETA[r.c || 0] : "var(--c-mauve, #f3a0ad)"}"></span>` +
     `<span><b>📝 ${esc(e.ti || "Evaluación")}</b><small>${esc([r && r.n, nota ? "" : enDias(d)].filter(Boolean).join(" · "))}</small></span>` +
     (nota ? `<span class="dcha">${fmt(num(nota))}</span>` : "") + "</div>";
 }
@@ -300,7 +300,7 @@ function pintarNotas() {
   const del = Uni.ramosDelHorario();
   const claves = new Set(del.map(x => x.k));
   Object.keys(Uni.todos).forEach(k => { const r = Uni.registro(k); if (r.estado === "cursando") claves.add(k); });
-  const colorDe = (k) => { const x = del.find(y => y.k === k); return x ? PALETA[x.r.c || 0] : "#cca1c9"; };
+  const colorDe = (k) => { const x = del.find(y => y.k === k); return x ? PALETA[x.r.c || 0] : "var(--c-lilac, #cca1c9)"; };
   $("lista-actual").innerHTML = [...claves].map(k => filaRamo(k, colorDe(k))).join("") ||
     '<p class="vacio">No tienes ramos este semestre. Agrégalos en Calendario › Horario (y elige su ramo de la malla), o márcalos «Cursando» en la Malla.</p>';
   // historial por semestre de la malla (Año 1 · Semestre 1, …), como en la app de la U

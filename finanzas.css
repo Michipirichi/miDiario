@@ -1,7 +1,7 @@
 /* ===== Finanzas — usa las variables de biblia.css ===== */
 [hidden] { display: none !important; }
 :root { --f-osc: #3f3a4d; --verde: #4e9a7b; }
-:root[data-modo="oscuro"] { --f-osc: #2c2836; --verde: #8fcdb1; }
+:root[data-modo="oscuro"] { --f-osc: var(--c-ds3, #2c2836); --verde: #8fcdb1; }
 .ib.chico { width: 34px; height: 34px; }
 .f-titulo { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 1.02rem; color: var(--r-tx); text-transform: capitalize; }
 .estado-sync { width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -22,7 +22,7 @@
 .mes-res { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; }
 .mes-res div { background: var(--r-s2); border-radius: 14px; padding: 9px 10px; }
 .mes-res b { font-size: 1rem; white-space: nowrap; }
-.nota-alcancia { font-size: .8rem; color: #93384f; margin: 6px 4px 0; }
+.nota-alcancia { font-size: .8rem; color: var(--c-acc-osc, #93384f); margin: 6px 4px 0; }
 
 /* Cajas */
 .caja { background: var(--r-s2); border-radius: 18px; padding: 12px 14px; margin-top: 12px; }
@@ -39,7 +39,7 @@
 .cat-fila .m { text-align: right; font-weight: 700; }
 .cat-fila .barra-av { grid-column: 1 / -1; margin-top: 0; }
 .cat-fila .tope { grid-column: 1 / -1; font-size: .74rem; color: var(--r-mu); margin-top: -3px; }
-.cat-fila .tope.alerta { color: #b3475f; font-weight: 700; }
+.cat-fila .tope.alerta { color: var(--c-acc-osc2, #b3475f); font-weight: 700; }
 .meta { margin: 6px 0 10px; border: 0; background: transparent; width: 100%; text-align: left; padding: 0; color: var(--r-tx); font: inherit; }
 .meta .fila { display: flex; justify-content: space-between; font-size: .88rem; }
 .meta .fila span:last-child { color: var(--r-mu); font-size: .8rem; }
@@ -86,8 +86,8 @@
 .reparto div:last-child { border-bottom: 0; font-weight: 700; }
 .interruptor { display: flex; align-items: center; gap: 10px; margin: 6px 2px; font-weight: 600; font-size: .88rem; }
 .interruptor input { width: 20px; height: 20px; accent-color: var(--r-sel); flex: none; }
-.error-hoja { color: #b3475f; font-size: .88rem; margin: 4px 2px; }
-.acciones .peligro { background: color-mix(in srgb, #e0798f 25%, var(--r-s2)); color: #93384f; }
+.error-hoja { color: var(--c-acc-osc2, #b3475f); font-size: .88rem; margin: 4px 2px; }
+.acciones .peligro { background: color-mix(in srgb, var(--c-acc-claro, #e0798f) 25%, var(--r-s2)); color: var(--c-acc-osc, #93384f); }
 .lista-aj { display: grid; gap: 6px; margin-bottom: 8px; }
 .lista-aj button { display: flex; align-items: center; gap: 10px; border: 0; background: var(--r-bg); border-radius: 12px; padding: 9px 12px; color: var(--r-tx); font: inherit; text-align: left; font-weight: 600; }
 .lista-aj small { margin-left: auto; color: var(--r-mu); font-weight: 500; font-size: .78rem; text-align: right; }
@@ -102,8 +102,8 @@
 .s-despues { margin: 8px 0 0; font-size: .8rem; background: rgba(255, 255, 255, .12); border-radius: 10px; padding: 6px 10px; }
 .pp { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--r-s1); }
 .pp:last-child { border-bottom: 0; }
-.pp .ck { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid #f3a0ad; background: transparent; color: #2f5b47; font: inherit; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center; }
-.pp .ck.on { background: #bfdccf; border-color: #bfdccf; }
+.pp .ck { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid var(--c-mauve, #f3a0ad); background: transparent; color: #2f5b47; font: inherit; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center; }
+.pp .ck.on { background: var(--c-menta, #bfdccf); border-color: var(--c-menta, #bfdccf); }
 .pp .tx { flex: 1; min-width: 0; border: 0; background: none; color: var(--r-tx); font: inherit; text-align: left; padding: 0; }
 .pp .tx b { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp .tx small { display: block; font-size: .78rem; color: var(--r-mu); }
@@ -111,4 +111,4 @@
 .pp .m { font-weight: 700; font-size: .92rem; white-space: nowrap; }
 .pp.hecho .tx b, .pp.hecho .m { color: var(--r-mu); text-decoration: line-through; }
 
-.btn-mover { display: block; width: 100%; border: 0; border-radius: 14px; background: color-mix(in srgb, #bfdccf 55%, var(--r-bg)); color: var(--r-tx); font: inherit; font-weight: 700; padding: 13px; margin: 4px 0 14px; }
+.btn-mover { display: block; width: 100%; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--c-menta, #bfdccf) 55%, var(--r-bg)); color: var(--r-tx); font: inherit; font-weight: 700; padding: 13px; margin: 4px 0 14px; }

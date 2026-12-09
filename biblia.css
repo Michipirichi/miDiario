@@ -1,28 +1,28 @@
 /* ===== Lector de la Biblia ===== */
 :root {
-  --r-bg: #fff5f7;       /* fondo modo claro (rosado casi blanco) */
-  --r-s1: #ffe3ea;       /* botones y superficies */
+  --r-bg: var(--c-base, #fff5f7);       /* fondo modo claro (rosado casi blanco) */
+  --r-s1: var(--c-s1, #ffe3ea);       /* botones y superficies */
   --r-s2: #ffffff;       /* paneles */
   --r-tx: #3f3a4d;
   --r-mu: #6b6478;
-  --r-acc: #c9607a;      /* números de versículo */
-  --r-hl: #ffd3dd;       /* resaltado de búsqueda */
-  --r-sel: #f3a0ad;
+  --r-acc: var(--c-acc, #c9607a);      /* números de versículo */
+  --r-hl: var(--c-cotton, #ffd3dd);       /* resaltado de búsqueda */
+  --r-sel: var(--c-mauve, #f3a0ad);
   --r-tam: 18px;
-  --m0: #f3a0ad; --m1: #bed1e3; --m2: #92a1c3; --m3: #cca1c9; --m4: #bfdccf;   /* colores para destacar */
+  --m0: var(--c-mauve, #f3a0ad); --m1: var(--c-polar, #bed1e3); --m2: var(--c-denim, #92a1c3); --m3: var(--c-lilac, #cca1c9); --m4: var(--c-menta, #bfdccf);   /* colores para destacar */
   --m-fuerza: 100%;
   --f-ui: "Quicksand", system-ui, sans-serif;
   --f-biblia: Georgia, "Times New Roman", serif;
 }
 :root[data-modo="oscuro"] {
-  --r-bg: #34303d;       /* gris violáceo medio, no negro */
-  --r-s1: #433e4e;
-  --r-s2: #3b3746;
+  --r-bg: var(--c-dbg, #34303d);       /* gris violáceo medio, no negro */
+  --r-s1: var(--c-ds1, #433e4e);
+  --r-s2: var(--c-ds2, #3b3746);
   --r-tx: #ebe5ef;
   --r-mu: #b3aabd;
-  --r-acc: #f3a0ad;
-  --r-hl: #6b4a5a;
-  --r-sel: #92a1c3;
+  --r-acc: var(--c-mauve, #f3a0ad);
+  --r-hl: var(--c-hl-osc, #6b4a5a);
+  --r-sel: var(--c-denim, #92a1c3);
   --m-fuerza: 42%;
 }
 
@@ -204,9 +204,9 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 }
 .modo.activo { border-color: var(--r-sel); }
 .muestra { width: 26px; height: 26px; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,.1); }
-.muestra.claro { background: #fff5f7; }
-.muestra.oscuro { background: #34303d; }
-.muestra.sistema { background: linear-gradient(135deg, #fff5f7 50%, #34303d 50%); }
+.muestra.claro { background: var(--c-base, #fff5f7); }
+.muestra.oscuro { background: var(--c-dbg, #34303d); }
+.muestra.sistema { background: linear-gradient(135deg, var(--c-base, #fff5f7) 50%, var(--c-dbg, #34303d) 50%); }
 .modo { font-size: .9rem; padding: 10px 8px; gap: 8px; }
 
 /* ---------- Destacados y comentarios ---------- */

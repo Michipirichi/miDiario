@@ -1,12 +1,12 @@
 /* ===== Paleta ===== */
 :root {
-  --base: #fff0f3;          /* fondo general */
-  --cotton: #ffd3dd;        /* Cotton Candy: fondo del versículo */
-  --denim: #92a1c3;         /* Finanzas */
-  --polar: #bed1e3;         /* Universidad */
-  --mauvelous: #f3a0ad;     /* Biblia / acentos */
-  --lilac: #cca1c9;         /* Apuntes */
-  --menta: #bfdccf;         /* Calendario (sexto color) */
+  --base: var(--c-base0, #fff0f3);          /* fondo general */
+  --cotton: var(--c-cotton, #ffd3dd);        /* Cotton Candy: fondo del versículo */
+  --denim: var(--c-denim, #92a1c3);         /* Finanzas */
+  --polar: var(--c-polar, #bed1e3);         /* Universidad */
+  --mauvelous: var(--c-mauve, #f3a0ad);     /* Biblia / acentos */
+  --lilac: var(--c-lilac, #cca1c9);         /* Apuntes */
+  --menta: var(--c-menta, #bfdccf);         /* Calendario (sexto color) */
   --texto: #3f3a4d;
   --texto-suave: #6b6478;
   --f-saludo: "Great Vibes", "Snell Roundhand", cursive;
@@ -61,7 +61,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   outline: none;
 }
 .login-card input:focus { border-color: var(--denim); }
-.login-error { color: #b3475f; font-size: .85rem; }
+.login-error { color: var(--c-acc-osc2, #b3475f); font-size: .85rem; }
 .btn {
   margin-top: 18px;
   font: inherit; font-weight: 600; font-size: 1rem;
@@ -172,7 +172,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .t-universidad{ background: var(--polar); }
 .t-biblia     { background: var(--mauvelous); }
 .t-apuntes    { background: var(--lilac); }
-.t-libros     { background: var(--cotton); }
+.t-libros     { background: var(--c-libros, var(--cotton)); }
 .t-calendario { background: var(--menta); }
 
 /* ===== Barra lateral ===== */
@@ -216,6 +216,11 @@ body.menu-open .scrim { opacity: 1; pointer-events: auto; }
   color: var(--texto-suave);
 }
 .nav-list.muted .nav-item { color: var(--texto-suave); }
+.temas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 6px 16px; }
+.tema { border: 1.5px solid transparent; border-radius: 12px; background: #ffffff; padding: 8px; font: inherit; font-size: .8rem; font-weight: 600; color: var(--texto); text-align: left; cursor: pointer; }
+.tema.activo { border-color: var(--texto); }
+.tema .sw { display: flex; gap: 3px; margin-bottom: 5px; }
+.tema .sw i { flex: 1; height: 13px; border-radius: 4px; }
 .logout {
   margin-top: auto;
   font: inherit; font-size: .88rem;
@@ -254,7 +259,7 @@ body.menu-open .scrim { opacity: 1; pointer-events: auto; }
 .cumples {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
   margin: -4px 0 10px; padding: 4px 12px; border-radius: 999px;
-  background: #bfdccf; color: #2f4a3e; font-size: .85rem; font-weight: 600;
+  background: var(--c-menta, #bfdccf); color: #2f4a3e; font-size: .85rem; font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .cumples[hidden] { display: none; }
