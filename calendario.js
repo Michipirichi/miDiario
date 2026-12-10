@@ -76,9 +76,12 @@ function colorCal(id) {
 }
 const ramosVivos = () => Object.entries(horario.ramos).filter(([, r]) => !r.borrado).sort((a, b) => a[1].n.localeCompare(b[1].n, "es"));
 const bloquesVivos = () => Object.entries(horario.bloques).filter(([, b]) => !b.borrado && horario.ramos[b.ramo] && !horario.ramos[b.ramo].borrado);
+// Tipos de evento: «evaluacion» (Universidad) o «reunion» / «entrega» (Trabajo)
+const esEval = (e) => !!(e && e.tipo && e.tipo !== "reunion" && e.tipo !== "entrega");
+const SECCION = window.MiSeccion ? MiSeccion.actual() : "uni";
 function colorEvento(e) {
   const r = e.ramo && horario.ramos[e.ramo];
-  if (r && !r.borrado && e.tipo) return PALETA[r.c || 0];
+  if (r && !r.borrado && esEval(e)) return PALETA[r.c || 0];
   return colorCal(e.cal);
 }
 const visible = (e) => !ajustes.ocultos.includes(e.cal);
@@ -140,7 +143,7 @@ function pintarDia() {
       const e = it.e;
       btn.innerHTML = '<span class="barra" style="background:' + colorEvento(e) + '"></span><span>' +
         "<b>" + (e.cumple ? "🎂 " : "") + etiquetaTipo(e) + esc(e.ti || "Sin título") + "</b><small>" + esc(textoHora(e)) +
-        (e.lugar ? " · " + esc(e.lugar) : "") + (e.tipo && notaDe(e) ? " · Nota " + esc(notaTexto(notaDe(e))) : "") + "</small></span>";
+        (e.lugar ? " · " + esc(e.lugar) : "") + (esEval(e) && notaDe(e) ? " · Nota " + esc(notaTexto(notaDe(e))) : "") + "</small></span>";
       btn.addEventListener("click", () => abrirEvento(e));
     } else {
       const b = it.b, r = horario.ramos[b.ramo];
@@ -154,6 +157,8 @@ function pintarDia() {
 
 function etiquetaTipo(e) {
   if (!e.tipo) return "";
+  if (e.tipo === "reunion") return '<span class="etiqueta" style="background:' + PALETA[0] + '">Reunión</span>';
+  if (e.tipo === "entrega") return '<span class="etiqueta" style="background:' + PALETA[1] + '">Entrega</span>';
   const r = e.ramo && horario.ramos[e.ramo];
   const color = r && !r.borrado ? PALETA[r.c || 0] : PALETA[1];
   return '<span class="etiqueta" style="background:' + color + '">Evaluación</span>';
@@ -281,7 +286,7 @@ function pintarSemana() {
     items.forEach(it => {
       if (it.e) {
         const e = it.e;
-        ponerBarra(cols[i], it, h0, (e.tipo ? "📝 " : "") + esc(e.ti || "Sin título") +
+        ponerBarra(cols[i], it, h0, (e.tipo === "reunion" ? "👥 " : e.tipo === "entrega" ? "📌 " : e.tipo ? "📝 " : "") + esc(e.ti || "Sin título") +
           (it.b - it.a >= 45 ? "<small>" + hhmm(new Date(e.ini)) + "</small>" : ""), colorEvento(e), "", () => abrirEvento(e));
       } else {
         const r = horario.ramos[it.bl.ramo];
@@ -439,7 +444,7 @@ function cargarPruebasPasadas() {
 const notaDe = (e) => (window.Uni ? Uni.notaDeEvento(e.cal + "|" + e.id) : null) || e.nota;
 function pruebasSinNota() {
   const ahora = Date.now(), lim = Date.now() - 240 * DIA_MS;
-  return eventos.filter(e => visible(e) && e.tipo && !notaDe(e) && e.fin <= ahora && e.fin > lim).sort((a, b) => a.ini - b.ini);
+  return eventos.filter(e => visible(e) && esEval(e) && !notaDe(e) && e.fin <= ahora && e.fin > lim).sort((a, b) => a.ini - b.ini);
 }
 function pintarAvisoNotas() {
   const p = pruebasSinNota(), b = $("aviso-notas");
@@ -487,13 +492,13 @@ let evEditado = null, tipoSel = "";
 function marcarTipo(t) {
   tipoSel = t;
   document.querySelectorAll("#he-tipo button").forEach(b => b.classList.toggle("activo", b.dataset.t === t));
-  $("he-fila-ramo").hidden = !t;
+  $("he-fila-ramo").hidden = t !== "evaluacion";
   actualizarFilaNota();
 }
 function actualizarFilaNota() {
   // la nota aparece en pruebas que ya terminaron
   const fin = fechasDelEditor();
-  $("he-fila-nota").hidden = !(tipoSel && fin && fin.fin <= Date.now());
+  $("he-fila-nota").hidden = !(tipoSel === "evaluacion" && fin && fin.fin <= Date.now());
 }
 function actualizarTodoDia() {
   const todo = $("he-todo").checked;
@@ -501,10 +506,18 @@ function actualizarTodoDia() {
   document.querySelector("#hoja-evento .he-dia").hidden = !todo;
   actualizarFilaNota();
 }
+(function () {
+  const tipos = SECCION === "trabajo" ? [["", "Evento"], ["reunion", "Reunión"], ["entrega", "Entrega"]]
+    : SECCION === "no" ? [] : [["", "Evento"], ["evaluacion", "Evaluación"]];
+  $("he-tipo").innerHTML = tipos.map(([t, n]) => `<button data-t="${t}">${n}</button>`).join("");
+  $("he-tipo").hidden = !tipos.length;
+  $("he-tipo").style.gridTemplateColumns = "repeat(" + (tipos.length || 1) + ", 1fr)";
+  if (SECCION !== "uni") { const h = document.querySelector('[data-v="hor"]'); if (h) h.hidden = true; }
+})();
 document.querySelectorAll("#he-tipo button").forEach(b => b.addEventListener("click", () => {
   if (evEditado && evEditado.rec) return;
   marcarTipo(b.dataset.t);
-  if (b.dataset.t && !$("he-ramo").value && ramosVivos().length === 1) $("he-ramo").value = ramosVivos()[0][0];
+  if (b.dataset.t === "evaluacion" && !$("he-ramo").value && ramosVivos().length === 1) $("he-ramo").value = ramosVivos()[0][0];
 }));
 $("he-todo").addEventListener("change", actualizarTodoDia);
 ["he-fecha", "he-ini", "he-fin", "he-fecha-fin"].forEach(id => $(id).addEventListener("change", () => {
@@ -591,7 +604,7 @@ function abrirEvento(e, enfocarNota, sinReiniciar) {
     $("he-cal").value = e.cal;
     llenarRamos($("he-ramo"), e.ramo || "", true, true);
     if (e.ramo && !horario.ramos[e.ramo]) $("he-ramo").value = "";
-    marcarTipo(e.tipo ? "evaluacion" : "");
+    marcarTipo(e.tipo === "reunion" || e.tipo === "entrega" ? e.tipo : e.tipo ? "evaluacion" : "");
   }
   actualizarTodoDia();
   ["he-ti", "he-todo", "he-fecha", "he-ini", "he-fin", "he-fecha-fin", "he-cal", "he-lugar", "he-nota", "he-ramo"].forEach(id => $(id).disabled = soloLectura);
@@ -625,7 +638,7 @@ $("he-guardar").addEventListener("click", async () => {
   const datos = {
     cal: $("he-cal").value, ti: $("he-ti").value.trim() || "Sin título", ini: f.ini, fin: f.fin, todo: $("he-todo").checked,
     lugar: $("he-lugar").value.trim(), desc: e ? e.desc || "" : "",
-    tipo: tipoSel, ramo: tipoSel ? $("he-ramo").value : "", nota: tipoSel ? (nota.v || (e && $("he-fila-nota").hidden ? notaDe(e) || "" : "")) : ""
+    tipo: tipoSel, ramo: tipoSel === "evaluacion" ? $("he-ramo").value : "", nota: tipoSel === "evaluacion" ? (nota.v || (e && $("he-fila-nota").hidden ? notaDe(e) || "" : "")) : ""
   };
   if (e) { datos.id = e.id; datos.calAnterior = e.cal; }
   const btn = $("he-guardar");
@@ -636,8 +649,8 @@ $("he-guardar").addEventListener("click", async () => {
     eventos.push(r.evento);
     // la evaluación queda en las notas de su ramo (Universidad)
     try {
-      if (e && (e.cal !== r.evento.cal || e.id !== r.evento.id || !r.evento.tipo)) Uni.desvincularEvento(e.cal + "|" + e.id);
-      if (r.evento.tipo && r.evento.ramo) Uni.vincularEvento(r.evento);
+      if (e && (e.cal !== r.evento.cal || e.id !== r.evento.id || !esEval(r.evento))) Uni.desvincularEvento(e.cal + "|" + e.id);
+      if (esEval(r.evento) && r.evento.ramo) Uni.vincularEvento(r.evento);
     } catch (x) {}
     guardarEventos();
     cerrarHoja();
@@ -887,7 +900,7 @@ $("btn-nuevo").addEventListener("click", () => {
 // ==========================================================
 (async function iniciar() {
   const h = location.hash.replace("#", "");
-  if (["mes", "sem", "hor"].includes(h)) vista = h;
+  if ((SECCION === "uni" ? ["mes", "sem", "hor"] : ["mes", "sem"]).includes(h)) vista = h;
   pintar();
   if (!Nube.activa()) { estado("Modo local: conecta el script de Google para ver tu calendario."); return; }
   if (!conectado()) return;

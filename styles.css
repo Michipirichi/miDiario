@@ -266,3 +266,8 @@ body.menu-open .scrim { opacity: 1; pointer-events: auto; }
 
 .link-propio { display: block; margin: 8px 0 4px; padding: 0; border: 0; background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--texto-suave); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 #campo-script { margin-top: 6px; }
+
+.secciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 6px 16px; }
+.secciones button { border: 1.5px solid transparent; border-radius: 12px; background: #ffffff; padding: 9px 4px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--texto); cursor: pointer; }
+.secciones button.activo { border-color: var(--texto); }
+.tiles.sin-seccion .t-calendario { grid-column: 1 / -1; }

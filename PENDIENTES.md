@@ -31,6 +31,8 @@
 - [x] Inicio con 6 cuadros (Libros y Calendario) y sexto color de la paleta: menta suave
 - [x] Apuntes, etapa 4: «Importar notas…» (.docx, .doc, .txt o link de un Google Doc) en cualquier carpeta; el texto de color pasa a fucsia
 - [x] Apuntes: citas dentro del texto, sin flechita. Bíblicas: se abren en la misma frase. De un autor (a mano o desde Libros): solo el nombre en la frase y la cita se abre debajo del párrafo (en Docs, un párrafo aparte con «— Nombre»)
+- [x] Trabajo (en vez de Universidad, se elige en ☰ › Tu sección): horario fijo y turnos, pendientes por proyecto, reuniones y entregas desde el Calendario, sueldo que se anota en Finanzas
+- [ ] Trabajo: mostrar la jornada y los turnos también en la vista Semana del Calendario (idea)
 - [x] Página «¿Cómo se usa?» (ayuda.html) en el menú, con lo básico y los trucos de cada sección
 - [x] Compartir la app: «¿Usas tu propio Google?» al entrar; Universidad sin malla y Finanzas sin diezmo/ahorro/beca para cuentas propias (activables)
 - [x] Tema: 6 paletas (Algodón, Lavanda, Menta, Durazno, Océano, Arena) en el menú del inicio; cambia toda la app, con modo oscuro, y se guarda en tu cuenta

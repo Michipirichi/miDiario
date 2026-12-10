@@ -58,6 +58,11 @@
     try { localStorage.setItem(CLAVE_TEMA, id); } catch (e) {}
     aplicar();
   }
+  // Sección de estudio o trabajo del inicio: "uni" (Universidad), "trabajo" o "no" (ninguna)
+  window.MiSeccion = {
+    actual: function () { var v = ""; try { v = localStorage.getItem("miDiario.seccion") || ""; } catch (e) {} return ["uni", "trabajo", "no"].indexOf(v) >= 0 ? v : "uni"; },
+    elegir: function (v) { try { localStorage.setItem("miDiario.seccion", v); } catch (e) {} }
+  };
   window.MiTema = { aplicar: aplicar, elegir: elegir, actual: temaActual, PALETAS: PALETAS };
   aplicar();
   // si el sistema cambia de modo (por ejemplo, al anochecer), la página cambia sola

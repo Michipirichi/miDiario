@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 24;
+const VERSION_API = 25;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -90,7 +90,9 @@ function doPost(e) {
       'calendario.calendarios': () => listarCalendarios_(),
       'cumpleanos.hoy': (d) => cumpleanosHoy_(d),
       'biblia.capitulo': (d) => capituloEnLinea_(d),
-      'tema.leer': () => ({ tema: PROPS.getProperty('TEMA') || '' }),
+      'tema.leer': () => ({ tema: PROPS.getProperty('TEMA') || '', seccion: PROPS.getProperty('SECCION') || '' }),
+      'seccion.guardar': (d) => { const v = String(d.seccion || ''); if (!['uni', 'trabajo', 'no'].includes(v)) throw new Error('Sección inválida'); PROPS.setProperty('SECCION', v); return { seccion: v }; },
+      'trabajo.sincronizar': (d) => sincronizarTrabajo_(d),
       'tema.guardar': (d) => { const t = String(d.tema || '').slice(0, 20); if (!/^[a-z]+$/.test(t)) throw new Error('Tema inválido'); PROPS.setProperty('TEMA', t); return { tema: t }; },
       'biblia.pasaje': (d) => pasajeEnLinea_(d),
       'calendario.eventos': (d) => eventosCalendario_(d),
@@ -1656,4 +1658,19 @@ function pasajeEnLinea_(d) {
     if (j.meta && j.meta.fumsToken) fums.push(j.meta.fumsToken);
   });
   return { partes: partes, copyright: copyright, fums: fums };
+}
+
+
+/* ---------- Trabajo ----------
+ * Horario fijo (bloques por día de la semana), turnos por fecha, pendientes y ajustes (sueldo).
+ * Un registro por fila, con sus datos en JSON: «fijo:…», «turno:…», «pend:…», «ajustes». */
+const COLUMNAS_TRABAJO = ['Id', 'Datos', 'Actualizado', 'Borrado'];
+function sincronizarTrabajo_(d) {
+  const libro = abrirLibro_();
+  const h = asegurarHoja_(libro, 'Trabajo', COLUMNAS_TRABAJO, [160, 520, 130, 70]);
+  const regs = mezclarTabla_(h, COLUMNAS_TRABAJO, d.regs,
+    f => { if (esVerdad_(f[3])) return { borrado: true, t: Number(f[2]) || 0 }; let x = {}; try { x = JSON.parse(f[1] || '{}'); } catch (e) {} x.t = Number(f[2]) || 0; return x; },
+    (id, x) => { const datos = Object.assign({}, x); delete datos.t; delete datos.borrado; return [id, x.borrado ? '' : JSON.stringify(datos), x.t || 0, !!x.borrado]; },
+    x => { const l = JSON.parse(JSON.stringify(x)); l.t = Number(x.t) || Date.now(); return l; });
+  return { regs: regs };
 }

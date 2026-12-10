@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mi Diario">
+  <title>Trabajo · Mi Diario</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="biblia.css">
+  <link rel="stylesheet" href="universidad.css">
+  <link rel="stylesheet" href="trabajo.css">
+  <script src="tema.js"></script>
+</head>
+<body>
+  <header class="rbar">
+    <a href="index.html" class="ib" aria-label="Volver al inicio">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+    </a>
+    <div class="u-titulo">Trabajo</div>
+    <span id="estado-sync" class="estado-sync"></span>
+    <button id="btn-sueldo" class="ib" aria-label="Sueldo">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg>
+    </button>
+  </header>
+
+  <main class="u-main">
+    <!-- INICIO -->
+    <section id="v-inicio" class="vista">
+      <div id="semana" class="semana"></div>
+      <div class="tarjetas">
+        <button id="t-hoy" class="tarjeta oscura"><span class="t-l" id="t-hoy-l">Hoy</span><span id="t-hoy-n" class="t-n t-n-chico">Libre</span><span id="t-hoy-s" class="t-s"></span></button>
+        <button id="t-pend" class="tarjeta"><span class="t-l">Pendientes</span><span id="t-pend-n" class="t-n">0</span><span id="t-pend-s" class="t-s"></span></button>
+        <button id="t-reu" class="tarjeta"><span class="t-l">Reuniones y entregas</span><span id="t-reu-n" class="t-n">0</span><span class="t-s">Próximos 7 días</span></button>
+        <button id="t-sueldo" class="tarjeta"><span class="t-l">Sueldo</span><span id="t-sue-n" class="t-n t-n-chico">—</span><span id="t-sue-s" class="t-s">Cargar sueldo ›</span></button>
+      </div>
+      <div class="cab-lista"><h2 id="dia-tit">Hoy</h2><a href="calendario.html" class="chip-link">Ver calendario ›</a></div>
+      <div id="lista-dia"></div>
+      <h2 class="h-sec">Próximas reuniones y entregas</h2>
+      <div id="lista-reu"></div>
+    </section>
+
+    <!-- HORARIO -->
+    <section id="v-horario" class="vista" hidden>
+      <div id="hor-modo" class="seg t-seg"><button data-m="fijo" class="activo">Fijo</button><button data-m="turnos">Turnos</button></div>
+      <div id="hor-fijo">
+        <p class="u-sub">Tu horario de todas las semanas. Si un día cambia, agrega un turno para esa fecha.</p>
+        <div id="lista-fijo"></div>
+        <button id="btn-bloque" class="btn-linea">+ Agregar horario</button>
+      </div>
+      <div id="hor-turnos" hidden>
+        <p class="u-sub">Turnos por fecha, para cuando el horario cambia de semana en semana.</p>
+        <div id="lista-turnos"></div>
+        <button id="btn-turno" class="btn-linea">+ Agregar turno</button>
+      </div>
+    </section>
+
+    <!-- PENDIENTES -->
+    <section id="v-pend" class="vista" hidden>
+      <button id="btn-pend" class="btn-linea">+ Nuevo pendiente</button>
+      <div id="lista-pend"></div>
+      <button id="btn-hechos" class="chip-link ver-hechos"></button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-v="inicio" class="activo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Inicio</button>
+    <button data-v="horario"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Horario</button>
+    <button data-v="pend"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Pendientes</button>
+  </nav>
+
+  <div id="velo" class="velo" hidden></div>
+
+  <!-- Hoja: bloque del horario fijo -->
+  <section id="hoja-bloque" class="hoja" hidden aria-label="Horario fijo">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo" id="hb-tit">Horario fijo</p>
+    <p class="etq">Días</p>
+    <div id="hb-dias" class="dias-sel">
+      <button data-d="1">L</button><button data-d="2">M</button><button data-d="3">X</button><button data-d="4">J</button><button data-d="5">V</button><button data-d="6">S</button><button data-d="0">D</button>
+    </div>
+    <div class="fila-2">
+      <label class="etq">Desde<input id="hb-ini" class="t-campo" type="time" value="09:00"></label>
+      <label class="etq">Hasta<input id="hb-fin" class="t-campo" type="time" value="18:00"></label>
+    </div>
+    <label class="etq">Lugar o nota (opcional)<input id="hb-nota" class="t-campo" type="text" maxlength="60" placeholder="Oficina, colegio…"></label>
+    <div class="acciones"><button id="hb-borrar" class="peligro">Eliminar</button><button id="hb-cancelar">Cancelar</button><button id="hb-guardar" class="principal">Guardar</button></div>
+  </section>
+
+  <!-- Hoja: turno -->
+  <section id="hoja-turno" class="hoja" hidden aria-label="Turno">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo" id="ht-tit">Turno</p>
+    <label class="etq">Fecha<input id="ht-fecha" class="t-campo" type="date"></label>
+    <div class="fila-2">
+      <label class="etq">Desde<input id="ht-ini" class="t-campo" type="time" value="08:00"></label>
+      <label class="etq">Hasta<input id="ht-fin" class="t-campo" type="time" value="20:00"></label>
+    </div>
+    <label class="etq">Nota (opcional)<input id="ht-nota" class="t-campo" type="text" maxlength="60" placeholder="Reemplazo, turno largo…"></label>
+    <div class="acciones"><button id="ht-borrar" class="peligro">Eliminar</button><button id="ht-cancelar">Cancelar</button><button id="ht-guardar" class="principal">Guardar</button></div>
+  </section>
+
+  <!-- Hoja: pendiente -->
+  <section id="hoja-pend" class="hoja" hidden aria-label="Pendiente">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo" id="hp-tit">Pendiente</p>
+    <input id="hp-n" class="t-campo" type="text" maxlength="120" placeholder="Qué hay que hacer">
+    <label class="etq">Proyecto (opcional)<input id="hp-proy" class="t-campo" type="text" maxlength="40" list="proyectos" placeholder="General"></label>
+    <datalist id="proyectos"></datalist>
+    <label class="etq">Para cuándo (opcional)<input id="hp-fecha" class="t-campo" type="date"></label>
+    <div class="acciones"><button id="hp-borrar" class="peligro">Eliminar</button><button id="hp-cancelar">Cancelar</button><button id="hp-guardar" class="principal">Guardar</button></div>
+  </section>
+
+  <!-- Hoja: sueldo -->
+  <section id="hoja-sueldo" class="hoja" hidden aria-label="Sueldo">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo">Sueldo</p>
+    <p class="u-sub">Se anota solo cada mes como ingreso del banco en Finanzas, el día que te pagan. Si un mes llega distinto, corrígelo ahí.</p>
+    <div class="monto-t"><span>$</span><input id="hs-monto" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+    <label class="etq">Día de pago<input id="hs-dia" class="t-campo" type="number" min="1" max="31" inputmode="numeric" placeholder="Ej.: 30"></label>
+    <div class="acciones"><button id="hs-quitar" class="peligro">Quitar</button><button id="hs-cancelar">Cancelar</button><button id="hs-guardar" class="principal">Guardar</button></div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="nube.js"></script>
+  <script src="trabajo.js"></script>
+</body>
+</html>

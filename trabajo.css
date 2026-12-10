@@ -1,0 +1,36 @@
+/* ===== Mi Diario — Trabajo (usa la base de Universidad) ===== */
+.t-n-chico { font-size: 1.35rem; }
+.t-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--r-s1); border-radius: 14px; padding: 4px; margin: 4px 0 12px; }
+.t-seg button { border: 0; border-radius: 10px; background: transparent; color: var(--r-tx); font: inherit; font-weight: 700; padding: 8px; }
+.t-seg button.activo { background: var(--r-s2); }
+.t-campo { display: block; width: 100%; border: 1.5px solid var(--r-s1); border-radius: 12px; background: var(--r-bg); color: var(--r-tx); font: inherit; font-size: 1rem; padding: 9px 11px; outline: none; margin: 4px 0 10px; }
+.t-campo:focus { border-color: var(--r-sel); }
+.etq { display: block; font-size: .8rem; font-weight: 700; color: var(--r-mu); }
+.fila-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.dias-sel { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 6px 0 12px; }
+.dias-sel button { border: 0; border-radius: 10px; background: var(--r-s1); color: var(--r-tx); font: inherit; font-weight: 700; padding: 9px 0; }
+.dias-sel button.activo { background: var(--u-osc); color: var(--r-bg); }
+.acciones .peligro { color: var(--c-acc-osc, #93384f); }
+.monto-t { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 12px; }
+.monto-t span { font-size: 1.8rem; font-weight: 700; color: var(--r-mu); }
+.monto-t input { width: 70%; border: 0; border-bottom: 2px solid var(--r-s1); background: transparent; color: var(--r-tx); font: inherit; font-size: 2.1rem; font-weight: 700; text-align: center; outline: none; }
+
+/* horario */
+.dia-bloques { margin-bottom: 6px; }
+.dia-bloques .h-dia { font-size: .78rem; font-weight: 700; color: var(--r-mu); margin: 12px 2px 6px; text-transform: uppercase; letter-spacing: .5px; }
+.item.libre { opacity: .55; }
+.item.reu { background: color-mix(in srgb, var(--c-polar, #bed1e3) 35%, var(--r-s2)); }
+.item.ent { background: color-mix(in srgb, var(--c-mauve, #f3a0ad) 25%, var(--r-s2)); }
+
+/* pendientes */
+.proy { font-size: .78rem; font-weight: 700; color: var(--r-mu); margin: 16px 2px 6px; text-transform: uppercase; letter-spacing: .5px; display: flex; justify-content: space-between; }
+.pe { display: flex; align-items: center; gap: 10px; background: var(--r-s2); border-radius: 14px; padding: 9px 12px; margin-bottom: 7px; }
+.pe .ck { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid var(--c-mauve, #f3a0ad); background: transparent; color: #2f5b47; font: inherit; font-weight: 700; padding: 0; display: grid; place-items: center; }
+.pe .ck.on { background: var(--c-menta, #bfdccf); border-color: var(--c-menta, #bfdccf); }
+.pe .tx { flex: 1; min-width: 0; border: 0; background: none; color: var(--r-tx); font: inherit; text-align: left; padding: 0; }
+.pe .tx b { display: block; font-size: .93rem; font-weight: 600; }
+.pe .tx small { display: block; font-size: .78rem; color: var(--r-mu); }
+.pe .tx small.venc { color: var(--c-acc-osc2, #b3475f); font-weight: 700; }
+.pe.hecho .tx b { color: var(--r-mu); text-decoration: line-through; }
+.ver-hechos { display: block; margin: 14px auto 0; background: none; cursor: pointer; }
+a.item { text-decoration: none; color: var(--r-tx); }

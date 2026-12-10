@@ -154,10 +154,40 @@ function irArea(area) {
   if (area === "calendario") { location.href = "calendario.html"; return; }
   if (area === "libros") { location.href = "libros.html"; return; }
   if (area === "universidad") { location.href = "universidad.html"; return; }
+  if (area === "trabajo") { location.href = "trabajo.html"; return; }
   if (area === "finanzas") { location.href = "finanzas.html"; return; }
   abrirMenu(false);
   mostrarAviso(`${NOMBRES[area] || "Esta sección"}: próximamente`);
 }
+
+// ---------- Tu sección: Universidad, Trabajo o ninguna (se guarda en tu cuenta) ----------
+const ICONO_SECCION = {
+  uni: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v5"/>',
+  trabajo: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3 12.5h18"/><path d="M11 12.5v2h2v-2"/>'
+};
+function pintarSeccion() {
+  if (!window.MiSeccion) return;
+  const sec = MiSeccion.actual();
+  const tile = document.getElementById("tile-seccion"), li = document.getElementById("li-seccion");
+  document.querySelector(".tiles").classList.toggle("sin-seccion", sec === "no");
+  tile.hidden = sec === "no";
+  li.hidden = sec === "no";
+  if (sec !== "no") {
+    const area = sec === "trabajo" ? "trabajo" : "universidad", nombre = sec === "trabajo" ? "Trabajo" : "Universidad";
+    tile.dataset.area = area;
+    tile.querySelector("svg").innerHTML = ICONO_SECCION[sec];
+    tile.querySelector("span").textContent = nombre;
+    document.getElementById("nav-seccion").dataset.area = area;
+    li.querySelector(".nav-seccion-n").textContent = nombre;
+  }
+  document.querySelectorAll("#secciones button").forEach(b => b.classList.toggle("activo", b.dataset.s === sec));
+}
+document.querySelectorAll("#secciones button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.s === MiSeccion.actual()) return;
+  MiSeccion.elegir(b.dataset.s);
+  pintarSeccion();
+  if (Nube.activa() && Nube.claveGuardada()) Nube.llamar("seccion.guardar", { seccion: b.dataset.s }).catch(() => {});
+}));
 
 // ---------- Tema: paleta de colores (se guarda en tu cuenta) ----------
 function pintarTemas() {
@@ -184,10 +214,12 @@ function pintarTemas() {
 }
 async function cargarTema() {
   pintarTemas();
+  pintarSeccion();
   if (!Nube.activa() || !Nube.claveGuardada()) return;
   try {
     const r = await Nube.llamar("tema.leer", {});
     if (r && r.tema && r.tema !== MiTema.actual() && MiTema.PALETAS[r.tema]) { MiTema.elegir(r.tema); pintarTemas(); }
+    if (r && r.seccion && r.seccion !== MiSeccion.actual()) { MiSeccion.elegir(r.seccion); pintarSeccion(); }
   } catch (e) {}   // script sin actualizar: queda el de este celular
 }
 

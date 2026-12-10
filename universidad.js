@@ -46,7 +46,8 @@ function clasesDel(d) {
 // evaluaciones: las del calendario (Evaluación) que ya conoce el celular
 let evaluaciones = leer("miDiario.uni.evals", []);
 function juntarEvaluaciones() {
-  const delCal = leer("miDiario.cal.eventos", []).filter(e => e.tipo);
+  const esEval = (e) => e.tipo && e.tipo !== "reunion" && e.tipo !== "entrega";
+  const delCal = leer("miDiario.cal.eventos", []).filter(esEval);
   const mapa = {};
   evaluaciones.concat(delCal).forEach(e => { mapa[e.cal + "|" + e.id + "|" + e.ini] = e; });
   evaluaciones = Object.values(mapa).filter(e => e.fin > Date.now() - 400 * 864e5).sort((a, b) => a.ini - b.ini);
@@ -492,7 +493,7 @@ async function traerHorario() {
 async function traerEvaluaciones() {
   const desde = sumarDias(hoy0(), -120).getTime(), hasta = sumarDias(hoy0(), 90).getTime();
   const r = await Nube.llamar("calendario.eventos", { desde, hasta, calendarios: [] });
-  const nuevas = (r.eventos || []).filter(e => e.tipo);
+  const nuevas = (r.eventos || []).filter(e => e.tipo && e.tipo !== "reunion" && e.tipo !== "entrega");
   evaluaciones = evaluaciones.filter(e => !(e.ini < hasta && e.fin > desde)).concat(nuevas);
   try { localStorage.setItem("miDiario.uni.evals", JSON.stringify(evaluaciones)); } catch (e) {}
   // las evaluaciones del calendario quedan en las notas de su ramo
