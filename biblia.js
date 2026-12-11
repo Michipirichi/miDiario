@@ -482,7 +482,12 @@ lector.addEventListener("click", (e) => {
     globo.classList.toggle("abierto", !com.hidden);
     return;
   }
-  if (e.target.closest(".comentario")) return;
+  const comTocado = e.target.closest(".comentario");
+  if (comTocado) {   // tocar un comentario abre la hoja para editarlo
+    const vs = comTocado.closest(".vs");
+    if (vs) editarComentario(vs.dataset.b, +vs.dataset.c, +vs.dataset.v, +vs.dataset.v, 0, comTocado.classList.contains("estudio") ? "e" : "n");
+    return;
+  }
   const s = e.target.closest(".vs");
   if (!s || (window.getSelection && String(window.getSelection()).length)) return;
   tocarVerso(s);
@@ -514,6 +519,17 @@ function tocarVerso(s) {
   } else {
     if (sel) { guardarNotaPendiente(); marcarElegidos(false); }
     sel = { b, c, ancla: v, desde: v, hasta: v };
+    // si el versículo es parte de un tramo destacado que tiene comentario (se guarda en su último versículo),
+    // se elige el tramo completo para poder ver y editar ese comentario
+    const m0 = marcas[claveVerso(b, c, v)];
+    if (m0 && m0.c != null && !m0.n && !m0.e) {
+      let ini = v, fin = v;
+      const mismo = (x) => { const m = marcas[claveVerso(b, c, x)]; return m && !m.borrado && m.c === m0.c; };
+      while (mismo(ini - 1)) ini--;
+      while (mismo(fin + 1)) fin++;
+      const mf = marcas[claveVerso(b, c, fin)];
+      if (fin > v && mf && (mf.n || mf.e)) sel = { b, c, ancla: ini, desde: ini, hasta: fin };
+    }
   }
   marcarElegidos(true);
   pintarHojaMarca();
@@ -825,13 +841,14 @@ function pintarListaMarcas() {
   lista.appendChild(frag);
 }
 // Abre la hoja del versículo con el comentario listo para editar (desde Mis destacados)
-function editarComentario(b, c, desde, hasta, intentos) {
+function editarComentario(b, c, desde, hasta, intentos, tipo) {
   const el = document.getElementById(`v-${b}-${c}-${hasta}`);
-  if (!el) { if ((intentos || 0) < 20) setTimeout(() => editarComentario(b, c, desde, hasta, (intentos || 0) + 1), 150); return; }
+  if (!el) { if ((intentos || 0) < 20) setTimeout(() => editarComentario(b, c, desde, hasta, (intentos || 0) + 1, tipo), 150); return; }
+  if (sel) { guardarNotaPendiente(); marcarElegidos(false); }
   sel = { b, c, ancla: desde, desde, hasta };
   marcarElegidos(true);
   pintarHojaMarca();
-  tipoNota = "n"; pintarTipoNota();
+  tipoNota = tipo || "n"; pintarTipoNota();
   $("panel-marca").hidden = false;
   $("velo").hidden = true;
   $("marca-com").hidden = false;
