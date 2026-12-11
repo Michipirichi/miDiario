@@ -32,11 +32,24 @@
     <button id="btn-buscar" class="ib" aria-label="Buscar">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     </button>
+    <button id="btn-estudio" class="ib" aria-label="Comentarios de estudio en pantalla dividida" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 12.5h16"/><path d="M8 16h8"/></svg>
+    </button>
     <button id="btn-marcas" class="ib" aria-label="Mis destacados">
       <svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>
     </button>
     <button id="btn-ajustes" class="ib aa" aria-label="Tamaño de letra y modo">Aa</button>
   </header>
+
+  <!-- Pantalla dividida: comentarios de estudio del capítulo, siguen la lectura -->
+  <section id="panel-estudio" class="panel-estudio" hidden aria-label="Comentarios de estudio">
+    <div id="pe-asa" class="pe-asa" role="separator" aria-label="Arrastra para cambiar el tamaño"><i></i></div>
+    <div class="pe-cab">
+      <b id="pe-tit">Comentarios de estudio</b>
+      <label class="pe-sw"><input type="checkbox" id="pe-personales"> Personales también</label>
+    </div>
+    <div id="pe-lista" class="pe-lista"></div>
+  </section>
 
   <!-- Estado de carga -->
   <div id="estado" class="estado">

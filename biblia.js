@@ -346,6 +346,7 @@ function irA(b, c, v) {
   }, { rootMargin: "600px 0px" });
   // espera un momento antes de cargar hacia arriba, para no mover el texto al llegar
   setTimeout(() => { observador.observe(centAbajo); observador.observe(centArriba); }, 400);
+  if (estudioAbierto) { capEstudio = ""; setTimeout(seguirLectura, 60); }
 }
 
 function agregarAbajo() {
@@ -393,6 +394,7 @@ window.addEventListener("scroll", () => {
     }
     actual = actual || lector.querySelector(".capitulo");
     if (actual) actualizarReferencia(actual.dataset.b, +actual.dataset.c);
+    if (estudioAbierto) seguirLectura();
   });
 }, { passive: true });
 
@@ -421,6 +423,7 @@ if (categorias[4] === "Menta") {
 }
 function guardarMarcas(sinSubir) {
   try { localStorage.setItem(CLAVE_MARCAS, JSON.stringify(marcas)); } catch (e) {}
+  if (estudioAbierto) { capEstudio = ""; seguirLectura(); }
   if (!sinSubir) programarSync();
 }
 function guardarCategorias(sinSubir) {
@@ -1038,6 +1041,93 @@ function aplicarAjustes(a) {
 let ajustes = leerAjustes();
 aplicarAjustes(ajustes);
 // Al cambiar el tamaño, mantiene a la vista el versículo que estabas leyendo
+// ---------- Pantalla dividida: comentarios de estudio del capítulo que lees ----------
+const CLAVE_ESTUDIO = "miDiario.biblia.panelEstudio";
+var estudioAbierto = false, capEstudio = "", versoEstudio = "";
+const estudioAj = leerJSON(CLAVE_ESTUDIO, { alto: 0, personales: false });
+function altoEstudio() { return estudioAj.alto || Math.round(innerHeight * 0.4); }
+function ponerEstudio(si) {
+  estudioAbierto = si;
+  $("panel-estudio").hidden = !si;
+  document.body.classList.toggle("con-estudio", si);
+  document.documentElement.style.setProperty("--pe-alto", altoEstudio() + "px");
+  $("btn-estudio").setAttribute("aria-pressed", String(si));
+  try { localStorage.setItem(CLAVE_ESTUDIO, JSON.stringify(Object.assign(estudioAj, { abierto: si }))); } catch (e) {}
+  capEstudio = ""; versoEstudio = "";
+  if (si) seguirLectura();
+}
+// el versículo que estás leyendo: el primero que se ve bajo la barra
+function versoLeyendo() {
+  for (const v of lector.querySelectorAll(".vs")) { if (v.getBoundingClientRect().bottom > 95) return v; }
+  return null;
+}
+function pintarEstudio(b, c) {
+  const pers = estudioAj.personales;
+  const vs = Object.keys(marcas).filter(k => k.startsWith(b + "." + c + ".") && marcaViva(marcas[k]) && (marcas[k].e || (pers && marcas[k].n)))
+    .map(k => +k.split(".")[2]).sort((x, y) => x - y);
+  $("pe-tit").textContent = (pers ? "Comentarios · " : "Estudio · ") + NOMBRE[b] + " " + c;
+  const lista = $("pe-lista");
+  lista.innerHTML = "";
+  vs.forEach(v => {
+    const m = marcas[claveVerso(b, c, v)];
+    const it = document.createElement("div");
+    it.className = "pe-item";
+    it.dataset.v = v;
+    const ref = document.createElement("button");
+    ref.className = "pe-ref";
+    ref.textContent = NOMBRE[b] + " " + c + ":" + v;
+    ref.addEventListener("click", () => irA(b, c, v));
+    it.appendChild(ref);
+    [["e", ""], ["n", "personal"]].forEach(([k, cls]) => {
+      if (!m[k] || (k === "n" && !pers)) return;
+      const p = document.createElement("p");
+      p.className = "pe-txt " + cls;
+      p.textContent = m[k];
+      it.appendChild(p);
+    });
+    lista.appendChild(it);
+  });
+  if (!vs.length) lista.innerHTML = `<p class="pe-vacio">Sin comentarios ${pers ? "" : "de estudio "}en ${NOMBRE[b]} ${c}.<br>Toca un versículo → Comentar → «De estudio».</p>`;
+}
+function seguirLectura() {
+  const v = versoLeyendo();
+  if (!v) return;
+  const b = v.dataset.b, c = +v.dataset.c, n = +v.dataset.v;
+  const cap = b + "." + c;
+  if (cap !== capEstudio) { capEstudio = cap; versoEstudio = ""; pintarEstudio(b, c); }
+  // el comentario del versículo que lees (o el anterior más cercano)
+  const items = [...$("pe-lista").querySelectorAll(".pe-item")];
+  let actual = null;
+  items.forEach(it => { if (+it.dataset.v <= n) actual = it; });
+  if (!actual) actual = items[0];
+  const clave = actual ? actual.dataset.v : "";
+  if (clave === versoEstudio) return;
+  versoEstudio = clave;
+  items.forEach(it => it.classList.toggle("actual", it === actual));
+  if (actual) $("pe-lista").scrollTo({ top: actual.offsetTop - $("pe-lista").offsetTop - 4, behavior: "smooth" });
+}
+$("btn-estudio").addEventListener("click", () => ponerEstudio(!estudioAbierto));
+if (estudioAj.abierto) ponerEstudio(true);   // queda como lo dejaste
+$("pe-personales").checked = !!estudioAj.personales;
+$("pe-personales").addEventListener("change", () => {
+  estudioAj.personales = $("pe-personales").checked;
+  try { localStorage.setItem(CLAVE_ESTUDIO, JSON.stringify(estudioAj)); } catch (e) {}
+  capEstudio = ""; seguirLectura();
+});
+// la rayita de arriba cambia el tamaño del panel
+(() => {
+  let y0 = null, h0 = 0;
+  const asa = $("pe-asa");
+  asa.addEventListener("pointerdown", (e) => { y0 = e.clientY; h0 = $("panel-estudio").offsetHeight; asa.setPointerCapture(e.pointerId); });
+  asa.addEventListener("pointermove", (e) => {
+    if (y0 == null) return;
+    estudioAj.alto = Math.round(Math.max(120, Math.min(innerHeight * 0.75, h0 - (e.clientY - y0))));
+    document.documentElement.style.setProperty("--pe-alto", estudioAj.alto + "px");
+  });
+  const soltar = () => { if (y0 == null) return; y0 = null; try { localStorage.setItem(CLAVE_ESTUDIO, JSON.stringify(estudioAj)); } catch (e) {} };
+  asa.addEventListener("pointerup", soltar);
+  asa.addEventListener("pointercancel", soltar);
+})();
 function versiculoVisible() {
   for (const v of lector.querySelectorAll(".vs")) {
     const r = v.getBoundingClientRect();

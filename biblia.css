@@ -44,7 +44,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* ---------- Barra superior ---------- */
 .rbar {
   position: sticky; top: 0; z-index: 5;
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 6px;
   padding: max(10px, env(safe-area-inset-top)) 12px 10px;
   background: var(--r-bg);
   max-width: 720px; margin: 0 auto;
@@ -332,3 +332,37 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .cap-error { font-family: var(--f-ui); font-size: .85em; color: var(--r-mu); }
 .cap-error button { margin-left: 6px; border: 0; border-radius: 10px; background: var(--r-s1); color: var(--r-tx); padding: 6px 10px; font: inherit; font-weight: 600; }
 .capitulo.cargando { min-height: 85vh; }
+
+/* ---------- Pantalla dividida: comentarios de estudio ---------- */
+#btn-estudio[aria-pressed="true"] { background: var(--r-sel); color: #3f3a4d; }
+body.con-estudio .lector { padding-bottom: calc(var(--pe-alto, 40vh) + 40px); }
+.panel-estudio {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
+  height: var(--pe-alto, 40vh);
+  max-width: 720px; margin: 0 auto;
+  background: var(--r-s2); border-radius: 18px 18px 0 0;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, .08);
+  display: flex; flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  font-family: var(--f-ui);
+}
+.pe-asa { height: 20px; flex: none; display: grid; place-items: center; cursor: ns-resize; touch-action: none; }
+.pe-asa i { width: 44px; height: 5px; border-radius: 3px; background: var(--r-s1); }
+.pe-asa:active i { background: var(--r-sel); }
+.pe-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 8px; border-bottom: 1px solid var(--r-s1); }
+.pe-cab b { font-size: .92rem; }
+.pe-sw { font-size: .78rem; color: var(--r-mu); font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pe-lista { flex: 1; overflow-y: auto; padding: 6px 16px 20px; overscroll-behavior: contain; }
+.pe-item { padding: 10px 0 12px; border-bottom: 1px solid var(--r-s1); scroll-margin-top: 6px; }
+.pe-item:last-child { border-bottom: 0; }
+.pe-ref { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; font-size: .9rem; color: var(--c-acc, #c9607a); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pe-item.actual .pe-ref { color: var(--r-tx); }
+.pe-txt { margin: 4px 0 0; font-size: .95rem; line-height: 1.55; white-space: pre-wrap; }
+.pe-txt + .pe-txt { margin-top: 8px; }
+.pe-txt.personal::before { content: "Personal · "; font-size: .78em; font-weight: 700; color: var(--r-mu); text-transform: uppercase; letter-spacing: .4px; }
+.pe-vacio { color: var(--r-mu); font-size: .88rem; padding: 14px 0; text-align: center; }
+@media (max-width: 420px) {
+  .rbar { gap: 5px; padding-left: 10px; padding-right: 10px; }
+  .rbar .ib { width: 38px; height: 38px; border-radius: 12px; }
+  .rbar .ib.ver { min-width: 38px; padding: 0 7px; }
+}
