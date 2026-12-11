@@ -37,6 +37,7 @@
 - [x] Compartir la app: «¿Usas tu propio Google?» al entrar; Universidad sin malla y Finanzas sin diezmo/ahorro/beca para cuentas propias (activables)
 - [x] Tema: 6 paletas (Algodón, Lavanda, Menta, Durazno, Océano, Arena) en el menú del inicio; cambia toda la app, con modo oscuro, y se guarda en tu cuenta
 - [x] Biblia: NTV y NBLA en línea (API.Bible, plan gratis no comercial) además de la RV 1909 guardada; recuerda la última versión; las citas de apuntes traen el texto en la versión elegida
+- [x] Apuntes: botón de modo lectura (ojo, arriba); cada apunte se abre para editar
 - [x] Apuntes: alineación del párrafo (izquierda, centrado, derecha, justificado), también en Docs
 - [x] Apuntes en pestañas: arreglado que se borraran capítulos al pasar varios a la vez
 - [x] Apuntes, etapa 3: citas colapsables (escribir la referencia → RV 1909, o seleccionar tu texto pegado, p. ej. NTV, y colapsarlo); en Docs quedan con la referencia enlazada a BibleGateway

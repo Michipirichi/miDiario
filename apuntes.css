@@ -262,3 +262,10 @@ body.con-indice #v-editor { margin-left: min(46vw, 280px); padding-left: 8px; pa
 .imp-lista .ok { color: #4f8a4f; font-weight: 700; flex: none; }
 .imp-lista .mal { color: var(--c-acc-osc2, #b3475f); font-weight: 700; flex: none; text-align: right; }
 .imp-lista .va { color: var(--r-mu); flex: none; }
+
+/* Modo lectura: sin barra de formato ni teclado; las citas y las marcas se siguen tocando */
+#btn-lectura[aria-pressed="true"] { background: var(--r-sel); color: #3f3a4d; }
+#v-editor.lectura .barra-formato { display: none; }
+#v-editor.lectura .ed-texto { caret-color: transparent; }
+#v-editor.lectura .ed-titulo { pointer-events: none; }
+#v-editor.lectura .ca-abierta .acc, #v-editor.lectura .ci .quitar, #v-editor.lectura #btn-agregar-video { display: none !important; }

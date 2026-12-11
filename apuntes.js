@@ -375,6 +375,7 @@ function render() {
   if (r.b) return abrirBuscador();
   $("v-editor").hidden = true;
   $("btn-mas").hidden = true;
+  $("btn-lectura").hidden = true;
   const v = $("v-lista");
   v.hidden = false;
   v.innerHTML = "";
@@ -495,7 +496,7 @@ function rutaDe(ca) {
   return { nombre: p + c.n, color: COLORES[c.c] };
 }
 async function abrirBuscador() {
-  $("v-lista").hidden = true; $("v-editor").hidden = true; $("btn-mas").hidden = true;
+  $("v-lista").hidden = true; $("v-editor").hidden = true; $("btn-mas").hidden = true; $("btn-lectura").hidden = true;
   $("v-buscar").hidden = false;
   $("titulo-barra").textContent = "Buscar";
   $("buscar-info").textContent = "Escribe al menos 2 letras.";
@@ -706,6 +707,20 @@ async function crearApunte(ca) {
 }
 
 let abierto = null, editorSucio = false, tGuardar = null;
+// ---------- Modo lectura: para leer sin editar por error ----------
+function ponerLectura(si) {
+  $("v-editor").classList.toggle("lectura", si);
+  $("ed-texto").contentEditable = si ? "false" : "true";
+  $("ed-titulo").readOnly = si;
+  $("btn-lectura").setAttribute("aria-pressed", String(si));
+  $("btn-lectura").setAttribute("aria-label", si ? "Volver a editar" : "Modo lectura");
+  if (si) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); cerrarMenuFormato && cerrarMenuFormato(); }
+}
+$("btn-lectura").addEventListener("click", () => {
+  const si = !$("v-editor").classList.contains("lectura");
+  ponerLectura(si);
+  aviso(si ? "Modo lectura" : "Modo edición");
+});
 async function abrirEditor(id) {
   const a = indice[id];
   if (!vivo(a)) return ir(null);
@@ -713,6 +728,8 @@ async function abrirEditor(id) {
   $("v-lista").hidden = true;
   $("v-editor").hidden = false;
   $("btn-mas").hidden = false;
+  $("btn-lectura").hidden = false;
+  ponerLectura(false);   // cada apunte se abre para editar
   $("titulo-barra").textContent = "";
   const ca = a.ca && carpetas[a.ca];
   const ruta = [];
