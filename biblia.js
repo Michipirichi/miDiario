@@ -1423,7 +1423,7 @@ function cargarStrong(descargarSiFalta) {
       }
       $("toast").classList.remove("show");
     }
-    if (sp && dic) { strongs = sp; dicStrong = dic; return true; }
+    if (sp && dic) { strongs = sp; dicStrong = dic; promIndice = null; return true; }
     return false;
   })();
   if (descargarSiFalta) { cargandoStrong = tarea; tarea.finally(() => { cargandoStrong = null; pintarNotaStrong(); }); }
@@ -1467,6 +1467,35 @@ function numerosStrong(s) {
   });
   return r;
 }
+// Índice: número Strong → { palabra en la RV 1909: veces }. Se arma una vez, por partes para no trabar la pantalla.
+let promIndice = null;
+function indiceStrong() {
+  if (promIndice) return promIndice;
+  promIndice = (async () => {
+    const ind = {};
+    for (const b of Object.keys(strongs || {})) {
+      const caps = strongs[b];
+      for (let c = 1; c < caps.length; c++) {
+        const vs = caps[c];
+        if (!vs) continue;
+        for (let v = 1; v < vs.length; v++) {
+          if (!vs[v]) continue;
+          const t = biblia[b] && biblia[b][c] && biblia[b][c][v];
+          if (!t) continue;
+          vs[v].split(";").forEach(x => {
+            const [i, f, num] = x.split(",");
+            const pal = t.slice(+i, +f).toLowerCase().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+            if (!pal) return;
+            numerosStrong(num).forEach(k => { const u = ind[k] || (ind[k] = {}); u[pal] = (u[pal] || 0) + 1; });
+          });
+        }
+      }
+      await new Promise(r => setTimeout(r, 0));
+    }
+    return ind;
+  })();
+  return promIndice;
+}
 function abrirStrong(w) {
   document.querySelectorAll(".st.tocada").forEach(x => x.classList.remove("tocada"));
   w.classList.add("tocada");
@@ -1503,7 +1532,20 @@ function abrirStrong(w) {
       };
       parte("", d[3], "st-def");
       parte("Origen", d[4], "st-extra");
-      parte("Traducida en la KJV como", d[5], "st-extra");
+      // cómo la traduce tu RV 1909 (se cuenta en toda la Biblia)
+      const et = document.createElement("span"); et.className = "st-et"; et.textContent = "En la RV 1909 se traduce como";
+      const rv = document.createElement("p"); rv.className = "st-extra st-rv"; rv.textContent = "Contando…";
+      en.append(et, rv);
+      indiceStrong().then(ind => {
+        const usos = ind[k];
+        if (!usos) { rv.textContent = "—"; return; }
+        const lista = Object.entries(usos).sort((a, b) => b[1] - a[1]);
+        const total = lista.reduce((t, x) => t + x[1], 0);
+        rv.textContent = lista.slice(0, 10).map(([w, n]) => `${w} (${n})`).join(", ") + (lista.length > 10 ? `, y ${lista.length - 10} forma${lista.length - 10 === 1 ? "" : "s"} más` : "") + ".";
+        const tot = document.createElement("small"); tot.className = "st-total"; tot.textContent = ` Aparece ${total} ${total === 1 ? "vez" : "veces"}.`;
+        rv.appendChild(tot);
+      });
+      parte("Traducida en la KJV (inglés) como", d[5], "st-extra");
     } else if (dicStrong) {
       const p = document.createElement("p"); p.className = "st-extra"; p.textContent = "Este número no está en el diccionario.";
       en.appendChild(p);

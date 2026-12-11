@@ -415,3 +415,4 @@ body.con-estudio .lector { padding-bottom: calc(var(--pe-alto, 40vh) + 40px); }
 .st-extra { margin: 2px 0 0; font-size: .9rem; line-height: 1.45; }
 .st-cargando { color: var(--r-mu); padding: 10px 0; }
 .st-fuente { font-size: .7rem; color: var(--r-mu); margin: 14px 0 0; }
+.st-total { color: var(--r-mu); font-size: .85em; }

@@ -39,7 +39,8 @@
 - [x] Biblia: NTV y NBLA en línea (API.Bible, plan gratis no comercial) además de la RV 1909 guardada; recuerda la última versión; las citas de apuntes traen el texto en la versión elegida
 - [x] Biblia: pantalla dividida con los comentarios de estudio del capítulo (siguen la lectura; opción de sumar los personales)
 - [x] Biblia: números Strong opcionales en la RV 1909 con el diccionario en inglés (dominio público)
-- [ ] Biblia: Strong en español (esperar diccionario con licencia libre, o pedir permiso a Rubén Gómez por las etiquetas si se comparte la app)
+- [x] Biblia: ficha Strong muestra cómo se traduce la palabra en la RV 1909 (con cuántas veces)
+- [ ] Biblia: (por ahora no) traducir al español las definiciones cortas de Strong que están en inglés
 - [ ] Biblia: idea — en la ficha Strong, «ver dónde más aparece» esta palabra
 - [x] Biblia: compartir comentarios de estudio con un enlace de solo lectura (y seguir los de otras personas)
 - [x] Apuntes: botón de modo lectura (ojo, arriba); cada apunte se abre para editar
