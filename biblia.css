@@ -10,7 +10,7 @@
   --r-sel: var(--c-mauve, #f3a0ad);
   --r-tam: 18px;
   --m0: var(--c-mauve, #f3a0ad); --m1: var(--c-polar, #bed1e3); --m2: var(--c-denim, #92a1c3); --m3: var(--c-lilac, #cca1c9); --m4: var(--c-menta, #bfdccf);   /* colores para destacar */
-  --m-fuerza: 100%;
+  --m-fuerza: 48%;   /* destacado claro, como un resaltador suave */
   --f-ui: "Quicksand", system-ui, sans-serif;
   --f-biblia: Georgia, "Times New Roman", serif;
 }

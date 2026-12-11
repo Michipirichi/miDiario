@@ -77,7 +77,7 @@ body.inmersivo .pie { transform: translateY(110%); }
 .pdf .textLayer mark.sb { position: static; color: transparent; }
 
 /* Subrayados */
-mark.sb { background: color-mix(in srgb, var(--sb) 55%, transparent); color: inherit; border-radius: 2px; padding: 0; cursor: pointer; }
+mark.sb { background: color-mix(in srgb, var(--sb) 42%, transparent); color: inherit; border-radius: 2px; padding: 0; cursor: pointer; }
 :root[data-modo="oscuro"] .epub mark.sb { background: color-mix(in srgb, var(--sb) 38%, transparent); }
 .epub mark.sb.con-com::after { content: "✎"; font-family: Quicksand, sans-serif; font-size: .7em; font-style: normal; display: inline-block; margin-left: 2px;
   background: var(--r-tx); color: var(--r-bg); border-radius: 4px; padding: 0 3px; vertical-align: .25em; line-height: 1.3; }

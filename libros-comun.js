@@ -250,12 +250,12 @@ const Libros = (() => {
   // ---------- Subrayados ----------
   const CLAVE_SB = "miDiario.subrayados";
   const COLORES_SB = ["var(--c-mauve, #f3a0ad)", "var(--c-polar, #bed1e3)", "var(--c-denim, #92a1c3)", "var(--c-lilac, #cca1c9)", "var(--c-menta, #bfdccf)"];   // los mismos de la Biblia
-  const NOMBRES_SB = ["Promesas", "Oración", "Enseñanza", "Me encanta", "Menta"];
+  const NOMBRES_SB = ["Promesas", "Oración", "Enseñanza", "Me encanta", "Rhema"];
   let sb = leerLS(CLAVE_SB, {});
   const guardarSb = () => { try { localStorage.setItem(CLAVE_SB, JSON.stringify(sb)); } catch (e) {} };
   function nombresColores() {
     const n = leerLS("miDiario.biblia.categorias", []);
-    return NOMBRES_SB.map((x, i) => (n[i] && String(n[i]).trim()) || x);
+    return NOMBRES_SB.map((x, i) => (n[i] && String(n[i]).trim() && n[i] !== "Menta") ? n[i] : x);
   }
   const subrayadosVivos = (libro) => Object.entries(sb).filter(([, s]) => !s.borrado && (!libro || s.libro === libro));
   function guardarSubrayado(id, datos) {

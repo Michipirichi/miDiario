@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 25;
+const VERSION_API = 26;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -155,7 +155,7 @@ function sincronizarMarcas_(d) {
     const m = { t: Number(actualizado) || 0 };
     if (borrado === true || borrado === 'TRUE') m.borrado = true;
     else {
-      if (color !== '' && color !== null) m.c = Number(color) - 1;   // en la hoja los colores van del 1 al 4
+      if (color !== '' && color !== null) m.c = Number(color) - 1;   // en la hoja los colores van del 1 al 5
       if (comentario) m.n = String(comentario);
     }
     enHoja[clave] = m;
@@ -195,7 +195,7 @@ function sincronizarMarcas_(d) {
 function limpiarMarca_(m) {
   const r = { t: Number(m.t) || Date.now() };
   if (m.borrado) { r.borrado = true; return r; }
-  if (m.c != null && m.c >= 0 && m.c <= 3) r.c = Number(m.c);
+  if (m.c != null && m.c >= 0 && m.c <= 4) r.c = Number(m.c);   // 5 colores (el quinto, menta: «Rhema»)
   if (m.n) r.n = String(m.n).slice(0, 280);
   return r;
 }
