@@ -685,7 +685,16 @@ function cambiarColor(i) {
   guardarMarcas();
   pintarColores(nuevo);
 }
-function actualizarCuenta() { $("marca-cuenta").textContent = `${$("marca-nota").value.length}/500`; }
+// personal: hasta 500 caracteres; de estudio: hasta 20.000 (la hoja de Google aguanta 50.000 por celda)
+const LIMITE_NOTA = { n: 500, e: 20000 };
+function actualizarCuenta() {
+  const t = $("marca-nota"), max = LIMITE_NOTA[tipoNota];
+  t.maxLength = max;
+  $("marca-cuenta").textContent = tipoNota === "e" && t.value.length < 450 ? "" : `${t.value.length.toLocaleString("es-CL")}/${max.toLocaleString("es-CL")}`;
+  // el cuadro crece con el texto (hasta media pantalla) para que los largos se puedan revisar
+  t.style.height = "";
+  t.style.height = Math.min(t.scrollHeight + 2, Math.round(innerHeight * 0.45)) + "px";
+}
 $("marca-nota").addEventListener("input", () => {
   const habia = !!borrador[tipoNota];
   borrador[tipoNota] = $("marca-nota").value;

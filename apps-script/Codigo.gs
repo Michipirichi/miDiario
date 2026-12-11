@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 28;
+const VERSION_API = 29;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -226,7 +226,7 @@ function limpiarMarca_(m) {
   if (m.borrado) { r.borrado = true; return r; }
   if (m.c != null && m.c >= 0 && m.c <= 4) r.c = Number(m.c);   // 5 colores (el quinto, menta: «Rhema»)
   if (m.n) r.n = String(m.n).slice(0, 500);   // comentario personal
-  if (m.e) r.e = String(m.e).slice(0, 500);   // comentario de estudio
+  if (m.e) r.e = String(m.e).slice(0, 20000);   // comentario de estudio (la celda aguanta 50.000)
   return r;
 }
 
