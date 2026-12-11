@@ -226,6 +226,16 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 }
 .globo svg { width: .85em; height: .85em; }
 .globo.abierto { background: var(--r-sel); color: #3f3a4d; }
+/* comentario de estudio: otro ícono y otro color, para distinguirlo del personal */
+.globo.estudio { color: var(--c-denim, #92a1c3); border-radius: 30%; }
+.globo.estudio.abierto { background: var(--c-polar, #bed1e3); color: #3f3a4d; }
+.comentario.estudio { border-left-color: var(--c-denim, #92a1c3); }
+.comentario.estudio::before { content: "Estudio"; display: block; font-size: .78em; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--r-mu); margin-bottom: 2px; }
+.seg-com { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--r-s1); border-radius: 12px; padding: 4px; margin-bottom: 8px; }
+.seg-com button { border: 0; border-radius: 9px; padding: 7px; background: transparent; font-weight: 700; color: var(--r-mu); font-family: var(--f-ui); }
+.seg-com button.activo { background: var(--r-s2); color: var(--r-tx); }
+.seg-com button .hay { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--r-acc); margin-left: 5px; vertical-align: 2px; }
+.item-marca .com.editar { cursor: text; }
 .comentario {
   display: block;
   font-family: var(--f-ui); font-size: .8em; line-height: 1.45;

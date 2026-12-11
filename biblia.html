@@ -103,8 +103,11 @@
     <p id="marca-ref" class="hoja-titulo"></p>
     <p id="marca-pista" class="pista"></p>
     <div id="marca-colores" class="colores"></div>
-    <textarea id="marca-nota" rows="3" maxlength="280" placeholder="Comentario corto" hidden></textarea>
-    <p id="marca-cuenta" class="cuenta" hidden></p>
+    <div id="marca-com" hidden>
+      <div id="marca-tipo" class="seg-com"><button data-k="n" class="activo">Personal</button><button data-k="e">De estudio</button></div>
+      <textarea id="marca-nota" rows="4" maxlength="500"></textarea>
+      <p id="marca-cuenta" class="cuenta"></p>
+    </div>
     <div class="acciones">
       <button id="marca-comentar">Comentar</button>
       <button id="marca-copiar">Copiar</button>

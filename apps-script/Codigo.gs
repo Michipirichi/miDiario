@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 26;
+const VERSION_API = 27;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -131,11 +131,12 @@ function doPost(e) {
  *    gana el cambio más reciente. Los borrados se marcan en la columna
  *    "Borrado" para que también se borren en los demás dispositivos.
  * ===================================================================== */
-const COLUMNAS_DESTACADOS = ['Clave', 'Referencia', 'Color', 'Categoría', 'Comentario', 'Actualizado', 'Borrado'];
+const COLUMNAS_DESTACADOS = ['Clave', 'Referencia', 'Color', 'Categoría', 'Comentario', 'Actualizado', 'Borrado', 'Comentario de estudio'];
 
 function sincronizarMarcas_(d) {
   const libro = abrirLibro_();
   const hoja = libro.getSheetByName('Destacados');
+  actualizarEncabezado_(hoja, COLUMNAS_DESTACADOS);
 
   // --- categorías (nombres de los colores) ---
   const ajustes = leerAjustes_(libro);
@@ -150,13 +151,14 @@ function sincronizarMarcas_(d) {
   const enHoja = {};
   const filas = hoja.getLastRow() > 1 ? hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_DESTACADOS.length).getValues() : [];
   filas.forEach(f => {
-    const [clave, , color, , comentario, actualizado, borrado] = f;
+    const [clave, , color, , comentario, actualizado, borrado, estudio] = f;
     if (!clave) return;
     const m = { t: Number(actualizado) || 0 };
     if (borrado === true || borrado === 'TRUE') m.borrado = true;
     else {
       if (color !== '' && color !== null) m.c = Number(color) - 1;   // en la hoja los colores van del 1 al 5
       if (comentario) m.n = String(comentario);
+      if (estudio) m.e = String(estudio);
     }
     enHoja[clave] = m;
   });
@@ -183,7 +185,8 @@ function sincronizarMarcas_(d) {
       m.c != null ? (nombres[m.c] || '') : '',
       m.n || '',
       m.t || 0,
-      !!m.borrado
+      !!m.borrado,
+      m.e || ''
     ];
   });
   if (hoja.getLastRow() > 1) hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_DESTACADOS.length).clearContent();
@@ -196,7 +199,8 @@ function limpiarMarca_(m) {
   const r = { t: Number(m.t) || Date.now() };
   if (m.borrado) { r.borrado = true; return r; }
   if (m.c != null && m.c >= 0 && m.c <= 4) r.c = Number(m.c);   // 5 colores (el quinto, menta: «Rhema»)
-  if (m.n) r.n = String(m.n).slice(0, 280);
+  if (m.n) r.n = String(m.n).slice(0, 500);   // comentario personal
+  if (m.e) r.e = String(m.e).slice(0, 500);   // comentario de estudio
   return r;
 }
 
