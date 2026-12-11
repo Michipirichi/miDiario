@@ -192,6 +192,8 @@ body.con-indice #v-editor { margin-left: min(46vw, 280px); padding-left: 8px; pa
 .video-cab a { font-size: .82rem; font-weight: 700; color: var(--r-acc); text-decoration: none; }
 .video-marco { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #2b2733; }
 .video-marco iframe, .video-marco #reproductor { width: 100%; height: 100%; display: block; border: 0; }
+.video-marco.con-alto { aspect-ratio: auto; }
+.video-marco.arrastrando iframe { pointer-events: none; }
 .video-marco.facebook { aspect-ratio: auto; min-height: 190px; background: transparent; }
 .video-marco.facebook iframe { height: auto; }
 .ed-texto .min, .min {

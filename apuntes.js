@@ -903,6 +903,7 @@ function quitarReproductor() {
   try { if (reproductor && reproductor.quitar) reproductor.quitar(); } catch (e) {}
   reproductor = null; videoActual = null;
   $("video-marco").className = "video-marco";
+  $("video-marco").style.height = "";
   $("video-marco").innerHTML = '<div id="reproductor"></div>';
 }
 async function pintarVideo(a) {
@@ -913,6 +914,7 @@ async function pintarVideo(a) {
   $("ed-video").hidden = !url;
   document.querySelector('[data-cmd="minuto"]').hidden = !(tipo === "youtube" || tipo === "facebook" || tipo === "drive");
   if (!url) { quitarReproductor(); return; }
+  $("video-asa").hidden = true;
   $("video-enlace").href = url;
   $("video-enlace").textContent = { youtube: "Abrir en YouTube ›", drive: "Abrir en Drive ›", facebook: "Abrir en Facebook ›" }[tipo] || "Abrir video ›";
   $("video-marco").hidden = tipo === "otro" || $("video-plegar").getAttribute("aria-expanded") === "false";
@@ -931,10 +933,12 @@ async function pintarVideo(a) {
       ir: (seg) => { yt.seekTo(seg, true); yt.playVideo(); },
       quitar: () => yt.destroy && yt.destroy()
     };
+    ponerAltoVideo();
   } else if (tipo === "drive") {
     // el reproductor de Drive no deja leer ni cambiar el minuto: solo se muestra
     $("video-marco").innerHTML = `<iframe src="https://drive.google.com/file/d/${idDrive(url)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
     reproductor = { tipo, tiempo: () => null, ir: null, quitar: () => {} };
+    ponerAltoVideo();
   } else if (tipo === "facebook") {
     $("video-marco").classList.add("facebook");
     const caja = document.createElement("div");
@@ -961,6 +965,7 @@ $("video-plegar").addEventListener("click", () => {
   const abierto = $("video-plegar").getAttribute("aria-expanded") !== "false";
   $("video-plegar").setAttribute("aria-expanded", String(!abierto));
   $("video-marco").hidden = abierto;
+  $("video-asa").hidden = abierto || $("video-marco").classList.contains("facebook");
 });
 $("btn-agregar-video").addEventListener("click", () => {
   actualizarHojaApunte();
@@ -1068,6 +1073,33 @@ $("libro-plegar").addEventListener("click", () => {
   $("libro-cuerpo").hidden = ab;
   ajustarSticky();
 });
+// El video también se puede agrandar arrastrando su rayita (el de Drive parte más alto, para que quepan sus controles)
+var altoVideo = Number(localStorage.getItem("miDiario.apuntes.altoVideo")) || 0;
+function ponerAltoVideo() {
+  const m = $("video-marco");
+  const fb = m.classList.contains("facebook");
+  $("video-asa").hidden = fb || m.hidden;
+  if (fb) { m.classList.remove("con-alto"); m.style.height = ""; return; }
+  const ancho = m.clientWidth || 340;
+  const alto = altoVideo || (reproductor && reproductor.tipo === "drive" ? Math.round(ancho * 0.85) : 0);
+  m.classList.toggle("con-alto", !!alto);
+  m.style.height = alto ? alto + "px" : "";
+}
+(() => {
+  let y0 = null, h0 = 0;
+  const asa = $("video-asa"), m = $("video-marco");
+  asa.addEventListener("pointerdown", (e) => { y0 = e.clientY; h0 = m.offsetHeight; asa.setPointerCapture(e.pointerId); m.classList.add("arrastrando"); });
+  asa.addEventListener("pointermove", (e) => {
+    if (y0 == null) return;
+    altoVideo = Math.round(Math.max(150, Math.min(innerHeight * 0.75, h0 + e.clientY - y0)));
+    m.classList.add("con-alto");
+    m.style.height = altoVideo + "px";
+    if (typeof ajustarSticky === "function") ajustarSticky();
+  });
+  const soltar = () => { if (y0 == null) return; y0 = null; m.classList.remove("arrastrando"); try { localStorage.setItem("miDiario.apuntes.altoVideo", String(altoVideo)); } catch (e) {} };
+  asa.addEventListener("pointerup", soltar);
+  asa.addEventListener("pointercancel", soltar);
+})();
 // arrastrar la rayita cambia cuánto espacio ocupa el libro
 (() => {
   let y0 = null, h0 = 0;
