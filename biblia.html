@@ -47,6 +47,9 @@
     <div class="pe-cab">
       <b id="pe-tit">Comentarios de estudio</b>
       <label class="pe-sw"><input type="checkbox" id="pe-personales"> Personales también</label>
+      <button id="pe-compartir" class="pe-comp" aria-label="Compartir y seguir comentarios de estudio">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3.1 3.9 1.6 4.5 4.3"/></svg>
+      </button>
     </div>
     <div id="pe-lista" class="pe-lista"></div>
   </section>
@@ -141,6 +144,40 @@
       <button class="modo" data-ver="nbla"><b>NBLA</b><small>En línea</small></button>
     </div>
     <p class="nota-version">La búsqueda usa siempre la RV 1909, que está guardada en tu celular.</p>
+    <label class="fila-strong">
+      <span><b>Números Strong</b><small id="strong-nota">Solo en la RV 1909. Toca una palabra para ver su significado en hebreo o griego (en inglés).</small></span>
+      <input type="checkbox" id="sw-strong">
+    </label>
+  </section>
+
+  <!-- Ficha Strong de la palabra tocada -->
+  <section id="panel-strong" class="hoja ficha-strong" hidden aria-label="Diccionario Strong">
+    <div class="hoja-asa"></div>
+    <button id="st-cerrar" class="st-x" aria-label="Cerrar">×</button>
+    <div id="st-cuerpo"></div>
+  </section>
+
+  <!-- Compartir y seguir comentarios de estudio -->
+  <section id="panel-compartir" class="hoja" hidden aria-label="Compartir comentarios de estudio">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo">Compartir mis comentarios de estudio</p>
+    <p class="comp-nota">Quien tenga el enlace ve tus comentarios «De estudio» en su pantalla dividida. Los personales y tus colores no se comparten.</p>
+    <label class="comp-campo">Tu nombre (así lo verán)<input id="comp-nombre" maxlength="40" placeholder="Ej.: Michi"></label>
+    <label class="comp-fila"><span>Compartir</span><input type="checkbox" id="comp-activo"></label>
+    <div id="comp-detalle" hidden>
+      <div class="comp-enlace"><input id="comp-link" readonly></div>
+      <div class="comp-botones">
+        <button id="comp-copiar" class="btn">Copiar enlace</button>
+        <button id="comp-renovar" class="btn sec">Cambiar enlace</button>
+      </div>
+      <p class="comp-nota chica">«Cambiar enlace» deja sin acceso a quienes tenían el anterior.</p>
+    </div>
+    <p class="hoja-titulo">Comentarios que sigues</p>
+    <div id="seg-lista"></div>
+    <div class="comp-agregar">
+      <input id="seg-link" placeholder="Pega aquí un enlace compartido">
+      <button id="seg-agregar" class="btn">Seguir</button>
+    </div>
   </section>
 
   <section id="panel-ajustes" class="hoja" hidden aria-label="Ajustes de lectura">

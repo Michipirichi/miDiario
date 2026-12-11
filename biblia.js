@@ -108,16 +108,27 @@ async function dbGuardar(clave, valor) {
 // ---------- Lectura del archivo USFX ----------
 const IGNORAR = new Set(["id","h","toc","f","fe","x","rem","ide","languageCode","s","ms","mt","d","periph","toc1","toc2","toc3"]);
 
-function parsearUSFX(xml) {
+// strong (opcional): objeto donde se anotan las palabras con número Strong de cada versículo,
+// como "inicio,fin,H7225;..." (posiciones dentro del texto ya limpio)
+function parsearUSFX(xml, strong) {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   if (doc.getElementsByTagName("parsererror").length) throw new Error("No se pudo leer el archivo");
   const libros = {};
   let libro = null, cap = null, vers = null, buf = "";
 
+  let idLibro = null;
   function cerrar() {
     if (libro && cap && vers) {
-      const t = buf.replace(/\s+/g, " ").trim();
-      if (t) (libro[cap] || (libro[cap] = []))[vers] = t;
+      if (strong) {
+        const [t, sp] = limpiarConStrong(buf);
+        if (t) {
+          (libro[cap] || (libro[cap] = []))[vers] = t;
+          if (sp) { const sb = strong[idLibro] || (strong[idLibro] = []); (sb[cap] || (sb[cap] = []))[vers] = sp; }
+        }
+      } else {
+        const t = buf.replace(/\s+/g, " ").trim();
+        if (t) (libro[cap] || (libro[cap] = []))[vers] = t;
+      }
     }
     vers = null; buf = "";
   }
@@ -131,6 +142,7 @@ function parsearUSFX(xml) {
         let id = (n.getAttribute("id") || "").toUpperCase();
         id = ALIAS[id] || id;
         libro = NOMBRE[id] ? (libros[id] = []) : null;
+        idLibro = id;
         cap = null;
         if (libro) recorrer(n);
         cerrar(); libro = null;
@@ -140,12 +152,40 @@ function parsearUSFX(xml) {
       if (tag === "v") { cerrar(); vers = parseInt(n.getAttribute("id"), 10) || null; continue; }
       if (tag === "ve") { cerrar(); continue; }
       if (IGNORAR.has(tag)) continue;
+      if (tag === "w" && strong && vers && n.getAttribute("s")) {
+        buf += "\u0001"; recorrer(n); buf += "\u0002" + n.getAttribute("s") + "\u0003";
+        continue;
+      }
       if (tag === "p" && vers) buf += " ";
       recorrer(n);
     }
   }
   recorrer(doc.documentElement);
   return libros;
+}
+
+// Limpia los espacios igual que siempre (un solo espacio, sin bordes) y anota dónde quedó cada palabra marcada
+function limpiarConStrong(raw) {
+  let out = "", esp = false;
+  const abiertos = [], spans = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "\u0001") { abiertos.push(-1); continue; }
+    if (ch === "\u0002") {
+      const j = raw.indexOf("\u0003", i);
+      const num = raw.slice(i + 1, j).trim();
+      i = j;
+      const ini = abiertos.pop();
+      if (ini != null && ini >= 0 && out.length > ini && num) spans.push([ini, out.length, num]);
+      continue;
+    }
+    if (/\s/.test(ch)) { if (out) esp = true; continue; }
+    if (esp) { out += " "; esp = false; }
+    for (let a = 0; a < abiertos.length; a++) if (abiertos[a] < 0) abiertos[a] = out.length;
+    out += ch;
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+  return [out, spans.map(x => x.join(",")).join(";")];
 }
 
 async function descargar() {
@@ -177,6 +217,10 @@ async function cargarBiblia() {
     }
     biblia = datos;
     orden = LIBROS.map(l => l[0]).filter(id => biblia[id] && biblia[id].length);
+    if (strongOn) {   // los números Strong ya descargados se leen antes de pintar
+      try { await cargarStrong(false); } catch (e) {}
+      if (!strongs || !dicStrong) cargarStrong(true).then(aplicarStrong).catch(() => {});
+    }
     $("estado").hidden = true;
     iniciarLectura();
   } catch (e) {
@@ -299,6 +343,8 @@ function cambiarVersion(v, guardar) {
   if (guardar) try { localStorage.setItem("miDiario.biblia.version", v); } catch (e) {}
   $("btn-version").textContent = CORTO[v];
   document.querySelectorAll("[data-ver]").forEach(x => x.classList.toggle("activo", x.dataset.ver === v));
+  document.body.classList.toggle("con-strong", strongOn && v === "rv");
+  if (v !== "rv") $("panel-strong").hidden = true;
   // vuelve a abrir donde estabas
   const vis = versiculoVisible();
   const sec = vis ? vis[0] : null;
@@ -450,7 +496,22 @@ function construirVerso(s) {
     sup.textContent = v + (s.dataset.hasta ? "-" + s.dataset.hasta : "");
     s.appendChild(sup);
   }
-  s.appendChild(document.createTextNode(t + " "));
+  const sp = version === "rv" && strongOn && strongs && strongs[b] && strongs[b][c] && strongs[b][c][v];
+  if (sp) {   // cada palabra con número Strong se puede tocar
+    let pos = 0;
+    sp.split(";").forEach(x => {
+      const [i, f, num] = x.split(",");
+      if (+i < pos) return;
+      if (+i > pos) s.appendChild(document.createTextNode(t.slice(pos, +i)));
+      const w = document.createElement("span");
+      w.className = "st";
+      w.dataset.s = num;
+      w.textContent = t.slice(+i, +f);
+      s.appendChild(w);
+      pos = +f;
+    });
+    s.appendChild(document.createTextNode(t.slice(pos) + " "));
+  } else s.appendChild(document.createTextNode(t + " "));
   // comentario personal (globito) y de estudio (librito); cada uno se abre por separado
   const abiertoE = s.querySelector(".globo.estudio.abierto") !== null;
   const abiertoN = s.querySelector(".globo:not(.estudio).abierto") !== null;
@@ -491,8 +552,13 @@ lector.addEventListener("click", (e) => {
     if (vs) editarComentario(vs.dataset.b, +vs.dataset.c, +vs.dataset.v, +vs.dataset.v, 0, comTocado.classList.contains("estudio") ? "e" : "n");
     return;
   }
+  if (window.getSelection && String(window.getSelection()).length) return;
+  const w = strongOn && version === "rv" && e.target.closest(".st");
+  if (w) { abrirStrong(w); return; }
+  const cn = e.target.closest(".cap-num");   // el número grande elige el versículo 1
+  if (cn) { const v1 = cn.parentElement.querySelector(".vs"); if (v1) tocarVerso(v1); return; }
   const s = e.target.closest(".vs");
-  if (!s || (window.getSelection && String(window.getSelection()).length)) return;
+  if (!s) return;
   tocarVerso(s);
 });
 
@@ -512,6 +578,8 @@ function marcarElegidos(activo) {
   });
 }
 function tocarVerso(s) {
+  $("panel-strong").hidden = true;
+  document.querySelectorAll(".st.tocada").forEach(x => x.classList.remove("tocada"));
   const b = s.dataset.b, c = +s.dataset.c, v = +s.dataset.v;
   if (sel && !$("panel-marca").hidden && sel.b === b && sel.c === c) {
     if (sel.desde === sel.hasta && v === sel.ancla) { cerrarPaneles(); return; }   // tocar de nuevo el mismo: cerrar
@@ -891,7 +959,7 @@ $("btn-marcas").addEventListener("click", () => {
 function abrirPanel(id) { $(id).hidden = false; document.body.style.overflow = "hidden"; }
 function cerrarPaneles() {
   cerrarHojaMarca();
-  ["panel-selector", "panel-buscar", "panel-ajustes", "panel-version", "panel-marcas", "panel-marca", "velo"].forEach(id => $(id).hidden = true);
+  ["panel-selector", "panel-buscar", "panel-ajustes", "panel-version", "panel-marcas", "panel-marca", "panel-compartir", "panel-strong", "velo"].forEach(id => $(id).hidden = true);
   document.body.style.overflow = "";
 }
 document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", cerrarPaneles));
@@ -1063,8 +1131,11 @@ function versoLeyendo() {
 }
 function pintarEstudio(b, c) {
   const pers = estudioAj.personales;
-  const vs = Object.keys(marcas).filter(k => k.startsWith(b + "." + c + ".") && marcaViva(marcas[k]) && (marcas[k].e || (pers && marcas[k].n)))
-    .map(k => +k.split(".")[2]).sort((x, y) => x - y);
+  const pre = b + "." + c + ".";
+  const ajenos = (seguidos || []).filter(f => f.on !== false && f.com);
+  const set = new Set(Object.keys(marcas).filter(k => k.startsWith(pre) && marcaViva(marcas[k]) && (marcas[k].e || (pers && marcas[k].n))));
+  ajenos.forEach(f => Object.keys(f.com).forEach(k => { if (k.startsWith(pre)) set.add(k); }));
+  const vs = [...set].map(k => +k.split(".")[2]).sort((x, y) => x - y);
   $("pe-tit").textContent = (pers ? "Comentarios · " : "Estudio · ") + NOMBRE[b] + " " + c;
   const lista = $("pe-lista");
   lista.innerHTML = "";
@@ -1079,11 +1150,22 @@ function pintarEstudio(b, c) {
     ref.addEventListener("click", () => irA(b, c, v));
     it.appendChild(ref);
     [["e", ""], ["n", "personal"]].forEach(([k, cls]) => {
-      if (!m[k] || (k === "n" && !pers)) return;
+      if (!m || m.borrado || !m[k] || (k === "n" && !pers)) return;
       const p = document.createElement("p");
       p.className = "pe-txt " + cls;
       p.textContent = m[k];
       it.appendChild(p);
+    });
+    ajenos.forEach(f => {   // los de quienes sigues, con su nombre
+      const x = f.com[claveVerso(b, c, v)];
+      if (!x) return;
+      const de = document.createElement("span");
+      de.className = "pe-de";
+      de.textContent = f.n || "Compartido";
+      const p = document.createElement("p");
+      p.className = "pe-txt ajeno";
+      p.textContent = x;
+      it.append(de, p);
     });
     lista.appendChild(it);
   });
@@ -1106,7 +1188,131 @@ function seguirLectura() {
   items.forEach(it => it.classList.toggle("actual", it === actual));
   if (actual) $("pe-lista").scrollTo({ top: actual.offsetTop - $("pe-lista").offsetTop - 4, behavior: "smooth" });
 }
-$("btn-estudio").addEventListener("click", () => ponerEstudio(!estudioAbierto));
+$("btn-estudio").addEventListener("click", () => { ponerEstudio(!estudioAbierto); if (estudioAbierto) actualizarSeguidos(); });
+
+// ---------- Compartir mis comentarios de estudio y seguir los de otras personas ----------
+const CLAVE_SEGUIDOS = "miDiario.biblia.seguidos";
+const CLAVE_COMPARTIR = "miDiario.biblia.compartir";
+var seguidos = leerJSON(CLAVE_SEGUIDOS, []);   // [{ u: script, k: token, n: nombre, on, t, com: { "JHN.3.16": "texto" }, err }]
+let compartir = leerJSON(CLAVE_COMPARTIR, { token: "", nombre: "" });
+function guardarSeguidos() {
+  try { localStorage.setItem(CLAVE_SEGUIDOS, JSON.stringify(seguidos)); }
+  catch (e) { mostrarAviso("No queda espacio para guardar los comentarios que sigues", 3000); }
+}
+const b64url = (txt) => btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function enlaceCompartir() {
+  const base = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+  return base + "biblia.html#seguir=" + b64url(JSON.stringify({ u: Nube.url(), k: compartir.token, n: compartir.nombre || "" }));
+}
+function leerEnlace(txt) {
+  const m = String(txt || "").match(/seguir=([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  try {
+    let x = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (x.length % 4) x += "=";
+    const d = JSON.parse(decodeURIComponent(escape(atob(x))));
+    return d && d.u && d.k ? d : null;
+  } catch (e) { return null; }
+}
+async function actualizarSeguido(f) {
+  try {
+    const d = await Nube.llamar("estudio.publico", { token: f.k }, "", f.u);
+    f.com = d.comentarios || {};
+    if (d.nombre) f.n = d.nombre;
+    f.t = Date.now();
+    delete f.err;
+  } catch (e) {
+    f.err = /desconocida/i.test(e.message) ? "Su script necesita actualizarse" : String(e.message || e);
+    if (/ya no está compartido/.test(f.err)) f.com = {};   // dejó de compartir: se borran los que tenías
+    f.t = Date.now();
+  }
+}
+async function actualizarSeguidos(forzar) {
+  const viejos = seguidos.filter(f => forzar || !f.t || Date.now() - f.t > 10 * 60 * 1000);
+  if (!viejos.length || !navigator.onLine) return;
+  await Promise.all(viejos.map(actualizarSeguido));
+  guardarSeguidos();
+  capEstudio = "";
+  if (estudioAbierto) seguirLectura();
+  if (!$("panel-compartir").hidden) pintarSeguidos();
+}
+async function seguirEnlace(txt) {
+  const d = leerEnlace(txt);
+  if (!d) { mostrarAviso("Ese enlace no parece un enlace de comentarios compartidos", 3000); return false; }
+  if (d.u === Nube.url() && d.k === compartir.token) { mostrarAviso("Ese enlace es el tuyo", 2500); return false; }
+  let f = seguidos.find(x => x.u === d.u);
+  if (f) { f.k = d.k; f.on = true; }
+  else { f = { u: d.u, k: d.k, n: d.n || "", on: true }; seguidos.push(f); }
+  await actualizarSeguido(f);
+  guardarSeguidos();
+  if (f.err) mostrarAviso(f.err, 3500);
+  else mostrarAviso(`Ahora ves los comentarios de ${f.n || "estudio compartidos"} (${Object.keys(f.com || {}).length})`, 3000);
+  capEstudio = "";
+  if (!estudioAbierto) ponerEstudio(true); else seguirLectura();
+  if (!$("panel-compartir").hidden) pintarSeguidos();
+  return !f.err;
+}
+function pintarCompartir() {
+  $("comp-activo").checked = !!compartir.token;
+  $("comp-detalle").hidden = !compartir.token;
+  if (document.activeElement !== $("comp-nombre")) $("comp-nombre").value = compartir.nombre || "";
+  $("comp-link").value = compartir.token ? enlaceCompartir() : "";
+  $("comp-copiar").textContent = navigator.share ? "Enviar enlace" : "Copiar enlace";
+}
+function pintarSeguidos() {
+  const caja = $("seg-lista");
+  caja.innerHTML = "";
+  if (!seguidos.length) { caja.innerHTML = '<p class="seg-vacio">Aún no sigues a nadie. Si una amiga te manda su enlace, ábrelo o pégalo aquí.</p>'; return; }
+  seguidos.forEach((f, i) => {
+    const it = document.createElement("div");
+    it.className = "seg-item";
+    it.innerHTML = '<input type="checkbox" aria-label="Mostrar"><span class="nom"><b></b><small></small></span><button class="quitar">Dejar de seguir</button>';
+    const ch = it.querySelector("input");
+    ch.checked = f.on !== false;
+    ch.addEventListener("change", () => { f.on = ch.checked; guardarSeguidos(); capEstudio = ""; if (estudioAbierto) seguirLectura(); });
+    it.querySelector("b").textContent = f.n || "Comentarios compartidos";
+    const n = Object.keys(f.com || {}).length;
+    it.querySelector("small").textContent = f.err ? f.err : `${n} comentario${n === 1 ? "" : "s"} de estudio`;
+    it.querySelector(".quitar").addEventListener("click", () => {
+      seguidos.splice(i, 1); guardarSeguidos(); pintarSeguidos(); capEstudio = ""; if (estudioAbierto) seguirLectura();
+    });
+    caja.appendChild(it);
+  });
+}
+async function pedirCompartir(datos, silencioso) {
+  if (!Nube.activa()) { if (!silencioso) mostrarAviso("Para compartir hace falta tu script de Google", 3000); pintarCompartir(); return; }
+  try {
+    const r = await Nube.llamar("estudio.compartir", datos);
+    compartir = { token: r.token || "", nombre: r.nombre || "" };
+    try { localStorage.setItem(CLAVE_COMPARTIR, JSON.stringify(compartir)); } catch (e) {}
+  } catch (e) {
+    if (!silencioso) mostrarAviso(/desconocida/i.test(e.message) ? "Primero actualiza tu script de Google (nueva versión)" : e.message, 3500);
+  }
+  pintarCompartir();
+}
+$("pe-compartir").addEventListener("click", () => {
+  pintarCompartir(); pintarSeguidos();
+  $("velo").hidden = false; $("panel-compartir").hidden = false;
+  pedirCompartir({}, true);
+  actualizarSeguidos(true);
+});
+$("comp-activo").addEventListener("change", (e) => {
+  const si = e.target.checked;
+  pedirCompartir(si ? { activar: true, nombre: $("comp-nombre").value } : { activar: false });
+});
+$("comp-nombre").addEventListener("change", () => pedirCompartir({ nombre: $("comp-nombre").value }));
+$("comp-renovar").addEventListener("click", () => pedirCompartir({ activar: true, renovar: true }).then(() => mostrarAviso("Enlace nuevo listo; el anterior ya no funciona", 3000)));
+$("comp-copiar").addEventListener("click", async () => {
+  const url = $("comp-link").value;
+  if (!url) return;
+  if (navigator.share) { try { await navigator.share({ title: "Mis comentarios de estudio", text: "Mis comentarios de estudio de la Biblia para Mi Diario", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); mostrarAviso("Enlace copiado", 1800); }
+  catch (e) { $("comp-link").select(); mostrarAviso("Mantén presionado el enlace para copiarlo", 2500); }
+});
+$("seg-agregar").addEventListener("click", async () => {
+  if (await seguirEnlace($("seg-link").value)) $("seg-link").value = "";
+});
+actualizarSeguidos();
 if (estudioAj.abierto) ponerEstudio(true);   // queda como lo dejaste
 $("pe-personales").checked = !!estudioAj.personales;
 $("pe-personales").addEventListener("change", () => {
@@ -1155,8 +1361,178 @@ $("btn-ajustes").addEventListener("click", () => { $("velo").hidden = false; $("
   } catch (e) {}
 })();
 
+// ---------- Números Strong (opcional, solo RV 1909) ----------
+// El texto de la RV 1909 trae el número Strong de cada palabra; el diccionario es el de Strong
+// (1890 y 1894, dominio público) en el formato de Open Scriptures. Se descargan solo al encenderlo.
+const CLAVE_STRONG = "miDiario.biblia.strong";
+const DATOS_STRONG = "rv1909-strong-v1", DATOS_DIC = "strong-dic-v1";
+const DIC_FUENTES = {
+  H: ["https://cdn.jsdelivr.net/gh/openscriptures/strongs@master/hebrew/strongs-hebrew-dictionary.js",
+      "https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js"],
+  G: ["https://cdn.jsdelivr.net/gh/openscriptures/strongs@master/greek/strongs-greek-dictionary.js",
+      "https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js"]
+};
+var strongOn = localStorage.getItem(CLAVE_STRONG) === "1";
+var strongs = null;     // { JHN: [ , [ , "0,5,G3779;…" ] ] }
+var dicStrong = null;   // { H430: [lema, transliteración, pronunciación, definición, origen, KJV] }
+async function bajarDiccionario(urls) {
+  let error;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const txt = await r.text();
+      const m = txt.match(/=\s*\{/);
+      return JSON.parse(txt.slice(m.index + m[0].length - 1, txt.lastIndexOf("}") + 1));
+    } catch (e) { error = e; }
+  }
+  throw error;
+}
+let cargandoStrong = null;
+function cargarStrong(descargarSiFalta) {
+  if (strongs && dicStrong) return Promise.resolve(true);
+  if (descargarSiFalta && cargandoStrong) return cargandoStrong;
+  const tarea = (async () => {
+    let sp = null, dic = null;
+    try { sp = await dbLeer(DATOS_STRONG); dic = await dbLeer(DATOS_DIC); } catch (e) {}
+    if ((!sp || !dic) && descargarSiFalta) {
+      const nota = (t) => { $("strong-nota").textContent = t; mostrarAviso(t, 60000); };
+      if (!dic) {
+        nota("Descargando el diccionario Strong (unos 3 MB)…");
+        const [h, g] = await Promise.all([bajarDiccionario(DIC_FUENTES.H), bajarDiccionario(DIC_FUENTES.G)]);
+        dic = {};
+        const corto = (x) => String(x || "").replace(/\s+/g, " ").trim();
+        [h, g].forEach(o => Object.keys(o).forEach(k => {
+          const e = o[k];
+          dic[k] = [corto(e.lemma), corto(e.xlit || e.translit), corto(e.pron), corto(e.strongs_def), corto(e.derivation), corto(e.kjv_def)];
+        }));
+        try { await dbGuardar(DATOS_DIC, dic); } catch (e) {}
+      }
+      if (!sp) {
+        nota("Descargando los números de la RV 1909…");
+        const xml = await descargar();
+        nota("Ordenando las palabras…");
+        await new Promise(r => setTimeout(r, 30));
+        sp = {};
+        const libros = parsearUSFX(xml, sp);
+        if (!Object.keys(sp).length) throw new Error("Sin números Strong");
+        // el texto queda exactamente igual al de los números
+        biblia = libros;
+        orden = LIBROS.map(l => l[0]).filter(id => biblia[id] && biblia[id].length);
+        try { await dbGuardar(VERSION_DATOS, libros); await dbGuardar(DATOS_STRONG, sp); } catch (e) {}
+      }
+      $("toast").classList.remove("show");
+    }
+    if (sp && dic) { strongs = sp; dicStrong = dic; return true; }
+    return false;
+  })();
+  if (descargarSiFalta) { cargandoStrong = tarea; tarea.finally(() => { cargandoStrong = null; pintarNotaStrong(); }); }
+  return tarea;
+}
+function pintarNotaStrong() {
+  $("strong-nota").textContent = "Solo en la RV 1909. Toca una palabra para ver su significado en hebreo o griego (en inglés). Para destacar, toca el número del versículo.";
+}
+function aplicarStrong() {
+  document.body.classList.toggle("con-strong", strongOn && version === "rv");
+  if (!strongOn) $("panel-strong").hidden = true;
+  if (version === "rv") lector.querySelectorAll(".vs").forEach(construirVerso);
+}
+pintarNotaStrong();
+$("sw-strong").checked = strongOn;
+$("sw-strong").addEventListener("change", async (e) => {
+  const sw = e.target;
+  if (!sw.checked) { strongOn = false; try { localStorage.setItem(CLAVE_STRONG, "0"); } catch (x) {} aplicarStrong(); return; }
+  sw.disabled = true;
+  try {
+    if (!(await cargarStrong(true))) throw new Error("sin datos");
+    strongOn = true;
+    try { localStorage.setItem(CLAVE_STRONG, "1"); } catch (x) {}
+    aplicarStrong();
+    mostrarAviso(version === "rv" ? "Toca una palabra subrayada para ver su significado" : "Los números Strong se ven en la RV 1909", 3000);
+  } catch (x) {
+    sw.checked = false;
+    mostrarAviso("No se pudo descargar. Revisa tu conexión e inténtalo de nuevo.", 3500);
+  } finally { sw.disabled = false; }
+});
+// "H0430 H8804" → ["H430"]: deja fuera los códigos de tiempo verbal que vienen después
+function numerosStrong(s) {
+  const r = [];
+  String(s).split(/[\s,;|]+/).forEach((x, i) => {
+    const m = x.match(/^([HG])0*(\d+)/i);
+    if (!m) return;
+    const L = m[1].toUpperCase(), n = +m[2];
+    if (L === "H" && n > 8674) return;
+    if (L === "G" && (n > 5624 || (i > 0 && n >= 5500))) return;
+    if (!r.includes(L + n)) r.push(L + n);
+  });
+  return r;
+}
+function abrirStrong(w) {
+  document.querySelectorAll(".st.tocada").forEach(x => x.classList.remove("tocada"));
+  w.classList.add("tocada");
+  if (!$("panel-marca").hidden) cerrarPaneles();
+  const vs = w.closest(".vs");
+  const cuerpo = $("st-cuerpo");
+  cuerpo.innerHTML = "";
+  const cab = document.createElement("p");
+  cab.className = "st-palabra";
+  cab.textContent = `«${w.textContent.trim()}» · ${NOMBRE[vs.dataset.b]} ${vs.dataset.c}:${vs.dataset.v}`;
+  cuerpo.appendChild(cab);
+  const nums = numerosStrong(w.dataset.s);
+  if (!dicStrong) { cuerpo.insertAdjacentHTML("beforeend", '<p class="st-cargando">Cargando el diccionario…</p>'); }
+  nums.forEach(k => {
+    const d = dicStrong && dicStrong[k];
+    const en = document.createElement("div");
+    en.className = "st-entrada";
+    const c = document.createElement("div");
+    c.className = "st-cab";
+    const num = document.createElement("span"); num.className = "st-num"; num.textContent = k;
+    c.appendChild(num);
+    if (d) {
+      const lema = document.createElement("span"); lema.className = "st-lema"; lema.textContent = d[0];
+      lema.lang = k[0] === "H" ? "he" : "grc"; if (k[0] === "H") lema.dir = "rtl";
+      const tr = document.createElement("span"); tr.className = "st-trans"; tr.textContent = d[1] + (d[2] ? ` (${d[2]})` : "");
+      c.append(lema, tr);
+    }
+    en.appendChild(c);
+    if (d) {
+      const parte = (et, txt, cls) => {
+        if (!txt) return;
+        if (et) { const s = document.createElement("span"); s.className = "st-et"; s.textContent = et; en.appendChild(s); }
+        const p = document.createElement("p"); p.className = cls; p.textContent = txt; en.appendChild(p);
+      };
+      parte("", d[3], "st-def");
+      parte("Origen", d[4], "st-extra");
+      parte("Traducida en la KJV como", d[5], "st-extra");
+    } else if (dicStrong) {
+      const p = document.createElement("p"); p.className = "st-extra"; p.textContent = "Este número no está en el diccionario.";
+      en.appendChild(p);
+    }
+    cuerpo.appendChild(en);
+  });
+  const f = document.createElement("p");
+  f.className = "st-fuente";
+  f.textContent = "Diccionario de Strong (dominio público), datos de Open Scriptures (CC BY-SA). Números en la RV 1909 por Rubén Gómez.";
+  cuerpo.appendChild(f);
+  $("panel-strong").hidden = false;
+  cuerpo.parentElement.scrollTop = 0;
+  // que la palabra no quede tapada por la ficha
+  const tope = $("panel-strong").getBoundingClientRect().top, abajo = w.getBoundingClientRect().bottom;
+  if (abajo > tope - 12) window.scrollBy({ top: abajo - tope + 40, behavior: "smooth" });
+}
+$("st-cerrar").addEventListener("click", () => {
+  $("panel-strong").hidden = true;
+  document.querySelectorAll(".st.tocada").forEach(x => x.classList.remove("tocada"));
+});
+document.body.classList.toggle("con-strong", strongOn && version === "rv");
+
 // ---------- Inicio ----------
 function iniciarLectura() {
+  if (/^#seguir=/.test(location.hash)) {   // abriste un enlace de comentarios compartidos
+    const enlace = location.hash;
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    seguirEnlace(enlace);
+  }
   // biblia.html#JHN.3.16 abre ese pasaje; si no, el último leído; si no, Génesis 1
   const h = decodeURIComponent(location.hash.slice(1)).split(".");
   if (h[0] && biblia[h[0].toUpperCase()]) {

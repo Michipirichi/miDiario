@@ -14,14 +14,14 @@ const Nube = {
     catch (e) { return ""; }
   },
   // Envía { clave, accion, datos } y devuelve datos, o lanza un error con mensaje legible
-  async llamar(accion, datos, clave) {
+  async llamar(accion, datos, clave, otraUrl) {
     let r;
     try {
-      r = await fetch(this.url(), {
+      r = await fetch(otraUrl || this.url(), {
         method: "POST",
         // text/plain evita la consulta previa (CORS) que Apps Script no acepta
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ clave: clave || this.claveGuardada(), accion, datos: datos || {} })
+        body: JSON.stringify({ clave: otraUrl ? "" : (clave || this.claveGuardada()), accion, datos: datos || {} })
       });
     } catch (e) {
       const err = new Error("Sin conexión con Google.");

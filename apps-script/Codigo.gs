@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 27;
+const VERSION_API = 28;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -71,6 +71,8 @@ function doGet() {
 function doPost(e) {
   try {
     const pedido = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    // Comentarios de estudio compartidos: se leen sin la clave, solo con el enlace que entregaste
+    if (pedido.accion === 'estudio.publico') return json_({ ok: true, datos: estudioPublico_(pedido.datos || {}) });
     const claveGuardada = PROPS.getProperty('CLAVE');
     if (!claveGuardada) return json_({ ok: false, error: 'Falta ejecutar configurar() en el script.' });
     if (!pedido.clave || pedido.clave !== claveGuardada) return json_({ ok: false, error: 'Clave incorrecta.' });
@@ -107,7 +109,8 @@ function doPost(e) {
       'subrayados.sincronizar': (d) => sincronizarSubrayados_(d),
       'universidad.sincronizar': (d) => sincronizarUniversidad_(d),
       'finanzas.sincronizar': (d) => sincronizarFinanzas_(d),
-      'apuntes.agregarCita': (d) => agregarCitaApunte_(d)
+      'apuntes.agregarCita': (d) => agregarCitaApunte_(d),
+      'estudio.compartir': (d) => compartirEstudio_(d)
     };
     const accion = acciones[pedido.accion];
     if (!accion) return json_({ ok: false, error: 'Acción desconocida: ' + pedido.accion });
@@ -193,6 +196,29 @@ function sincronizarMarcas_(d) {
   if (nuevas.length) hoja.getRange(2, 1, nuevas.length, COLUMNAS_DESTACADOS.length).setValues(nuevas);
 
   return { marcas: resultado, categorias: categorias };
+}
+
+// ---- Compartir los comentarios de estudio (solo lectura) ----
+// Quien tenga el enlace ve solo los comentarios «De estudio»: nunca los personales ni los colores.
+function compartirEstudio_(d) {
+  if (d.nombre != null) PROPS.setProperty('COMPARTIR_NOMBRE', String(d.nombre).trim().slice(0, 40));
+  if (d.activar === false) PROPS.deleteProperty('COMPARTIR_TOKEN');
+  else if (d.activar === true && (!PROPS.getProperty('COMPARTIR_TOKEN') || d.renovar)) PROPS.setProperty('COMPARTIR_TOKEN', crearClave_().replace(/-/g, ''));
+  return { token: PROPS.getProperty('COMPARTIR_TOKEN') || '', nombre: PROPS.getProperty('COMPARTIR_NOMBRE') || '' };
+}
+function estudioPublico_(d) {
+  const token = PROPS.getProperty('COMPARTIR_TOKEN');
+  if (!token || String(d.token || '') !== token) throw new Error('Este enlace ya no está compartido.');
+  const hoja = abrirLibro_().getSheetByName('Destacados');
+  const comentarios = {};
+  if (hoja && hoja.getLastRow() > 1) {
+    const filas = hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_DESTACADOS.length).getValues();
+    filas.forEach(f => {
+      const clave = f[0], borrado = f[6], estudio = f[7];
+      if (clave && estudio && !(borrado === true || borrado === 'TRUE')) comentarios[clave] = String(estudio);
+    });
+  }
+  return { nombre: PROPS.getProperty('COMPARTIR_NOMBRE') || '', comentarios: comentarios };
 }
 
 function limpiarMarca_(m) {

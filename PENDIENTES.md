@@ -38,7 +38,10 @@
 - [x] Tema: 6 paletas (Algodón, Lavanda, Menta, Durazno, Océano, Arena) en el menú del inicio; cambia toda la app, con modo oscuro, y se guarda en tu cuenta
 - [x] Biblia: NTV y NBLA en línea (API.Bible, plan gratis no comercial) además de la RV 1909 guardada; recuerda la última versión; las citas de apuntes traen el texto en la versión elegida
 - [x] Biblia: pantalla dividida con los comentarios de estudio del capítulo (siguen la lectura; opción de sumar los personales)
-- [ ] Biblia: diccionario Strong (conversando: licencias del diccionario en español y de las etiquetas de la RV 1909)
+- [x] Biblia: números Strong opcionales en la RV 1909 con el diccionario en inglés (dominio público)
+- [ ] Biblia: Strong en español (esperar diccionario con licencia libre, o pedir permiso a Rubén Gómez por las etiquetas si se comparte la app)
+- [ ] Biblia: idea — en la ficha Strong, «ver dónde más aparece» esta palabra
+- [x] Biblia: compartir comentarios de estudio con un enlace de solo lectura (y seguir los de otras personas)
 - [x] Apuntes: botón de modo lectura (ojo, arriba); cada apunte se abre para editar
 - [x] Apuntes: alineación del párrafo (izquierda, centrado, derecha, justificado), también en Docs
 - [x] Apuntes en pestañas: arreglado que se borraran capítulos al pasar varios a la vez
