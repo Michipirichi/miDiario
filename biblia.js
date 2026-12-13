@@ -447,6 +447,13 @@ window.addEventListener("scroll", () => {
 // ---------- Destacados y comentarios (guardados en este dispositivo) ----------
 const CLAVE_MARCAS = "miDiario.biblia.marcas";
 const CLAVE_CATEGORIAS = "miDiario.biblia.categorias";
+// tres estudios: "e" (el primero; ahí quedaron los comentarios de estudio de antes), "e2" y "e3"
+const EST_K = ["e", "e2", "e3"];
+const EST_COLOR = ["#e38bab", "#4fbf98", "#6fa7e3"];
+const CLAVE_ESTUDIOS = "miDiario.biblia.estudios";
+var estudios = leerJSON(CLAVE_ESTUDIOS, { nombres: ["Estudio 1", "Estudio 2", "Estudio 3"], t: 0 });
+function nombreEst(k) { const i = EST_K.indexOf(k); return (estudios.nombres && estudios.nombres[i]) || "Estudio " + (i + 1); }
+const hayEstudio = (m) => !!(m && (m.e || m.e2 || m.e3));
 const NOMBRES_INICIALES = ["Promesas", "Oración", "Enseñanza", "Me encanta", "Rhema"];
 const ICONO_GLOBO = '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>';
 const ICONO_ESTUDIO = '<svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>';
@@ -515,7 +522,7 @@ function construirVerso(s) {
   // comentario personal (globito) y de estudio (librito); cada uno se abre por separado
   const abiertoE = s.querySelector(".globo.estudio.abierto") !== null;
   const abiertoN = s.querySelector(".globo:not(.estudio).abierto") !== null;
-  const tipos = [["n", ICONO_GLOBO, "Ver comentario", abiertoN], ["e", ICONO_ESTUDIO, "Ver comentario de estudio", abiertoE]].filter(x => m && m[x[0]]);
+  const tipos = [["n", ICONO_GLOBO, "Ver comentario", abiertoN], ["e", ICONO_ESTUDIO, "Ver comentarios de estudio", abiertoE]].filter(x => m && (x[0] === "n" ? m.n : hayEstudio(m)));
   tipos.forEach(([k, icono, etq, ab]) => {   // primero los íconos, juntos
     const g = document.createElement("button");
     g.className = "globo" + (k === "e" ? " estudio" : "") + (ab ? " abierto" : "");
@@ -526,7 +533,22 @@ function construirVerso(s) {
   tipos.forEach(([k, , , ab]) => {   // y después los comentarios
     const com = document.createElement("span");
     com.className = "comentario" + (k === "e" ? " estudio" : "");
-    textoConCitas(com, m[k], b, c);
+    if (k === "n") textoConCitas(com, m.n, b, c);
+    else EST_K.forEach((x, i) => {   // un solo librito con los estudios que tenga, cada uno con su nombre
+      if (!m[x]) return;
+      const bl = document.createElement("span");
+      bl.className = "est-bloque";
+      bl.dataset.k = x;
+      const et = document.createElement("span");
+      et.className = "est-et";
+      et.innerHTML = `<i class="est-punto" style="background:${EST_COLOR[i]}"></i>`;
+      et.appendChild(document.createTextNode(nombreEst(x)));
+      const tx = document.createElement("span");
+      tx.className = "est-txt";
+      textoConCitas(tx, m[x], b, c);
+      bl.append(et, tx);
+      com.appendChild(bl);
+    });
     com.hidden = !ab;
     s.appendChild(com);
   });
@@ -551,7 +573,7 @@ lector.addEventListener("click", (e) => {
   const comTocado = e.target.closest(".comentario");
   if (comTocado) {   // tocar un comentario abre la hoja para editarlo
     const vs = comTocado.closest(".vs");
-    if (vs) editarComentario(vs.dataset.b, +vs.dataset.c, +vs.dataset.v, +vs.dataset.v, 0, comTocado.classList.contains("estudio") ? "e" : "n");
+    if (vs) editarComentario(vs.dataset.b, +vs.dataset.c, +vs.dataset.v, +vs.dataset.v, 0, comTocado.classList.contains("estudio") ? ((e.target.closest(".est-bloque") || {}).dataset || {}).k || "e" : "n");
     return;
   }
   if (window.getSelection && String(window.getSelection()).length) return;
@@ -595,13 +617,13 @@ function tocarVerso(s) {
     // si el versículo es parte de un tramo destacado que tiene comentario (se guarda en su último versículo),
     // se elige el tramo completo para poder ver y editar ese comentario
     const m0 = marcas[claveVerso(b, c, v)];
-    if (m0 && m0.c != null && !m0.n && !m0.e) {
+    if (m0 && m0.c != null && !m0.n && !hayEstudio(m0)) {
       let ini = v, fin = v;
       const mismo = (x) => { const m = marcas[claveVerso(b, c, x)]; return m && !m.borrado && m.c === m0.c; };
       while (mismo(ini - 1)) ini--;
       while (mismo(fin + 1)) fin++;
       const mf = marcas[claveVerso(b, c, fin)];
-      if (fin > v && mf && (mf.n || mf.e)) sel = { b, c, ancla: ini, desde: ini, hasta: fin };
+      if (fin > v && mf && (mf.n || hayEstudio(mf))) sel = { b, c, ancla: ini, desde: ini, hasta: fin };
     }
   }
   marcarElegidos(true);
@@ -629,28 +651,30 @@ function pintarHojaMarca() {
   const colores = vs.map(v => { const m = marcas[claveVerso(sel.b, sel.c, v)]; return m && m.c != null ? m.c : null; });
   pintarColores(colores.every(x => x === colores[0]) ? colores[0] : null);
   const m = marcas[claveNota()] || {};
-  borrador = { n: m.n || "", e: m.e || "" };
-  tipoNota = m.n || !m.e ? "n" : "e";
-  $("marca-com").hidden = !(m.n || m.e);
+  borrador = { n: m.n || "", e: m.e || "", e2: m.e2 || "", e3: m.e3 || "" };
+  tipoNota = m.n || !hayEstudio(m) ? "n" : EST_K.find(k => m[k]);
+  $("marca-com").hidden = !(m.n || hayEstudio(m));
   pintarTipoNota();
-  $("marca-comentar").textContent = m.n || m.e ? "Editar" : "Comentar";
+  $("marca-comentar").textContent = m.n || hayEstudio(m) ? "Editar" : "Comentar";
 }
-// Comentario personal (sale en Mis destacados) o de estudio (solo se ve en el versículo)
-let borrador = { n: "", e: "" }, tipoNota = "n";
+// Comentario personal (sale en Mis destacados) o de uno de tus tres estudios (solo se ve en el versículo)
+let borrador = { n: "", e: "", e2: "", e3: "" }, tipoNota = "n";
 function pintarTipoNota() {
-  document.querySelectorAll("#marca-tipo button").forEach(b => {
-    b.classList.toggle("activo", b.dataset.k === tipoNota);
-    b.innerHTML = (b.dataset.k === "n" ? "Personal" : "De estudio") + (borrador[b.dataset.k] ? '<span class="hay"></span>' : "");
+  const cont = $("marca-tipo");
+  cont.innerHTML = "";
+  ["n"].concat(EST_K).forEach(k => {
+    const b = document.createElement("button");
+    b.dataset.k = k;
+    b.className = "chip-com" + (k === tipoNota ? " activo" : "") + (borrador[k] ? " hay" : "");
+    if (k !== "n") { const d = document.createElement("i"); d.className = "est-punto"; d.style.background = EST_COLOR[EST_K.indexOf(k)]; b.appendChild(d); }
+    b.appendChild(document.createTextNode(k === "n" ? "Personal" : nombreEst(k)));
+    b.addEventListener("click", () => { tipoNota = k; pintarTipoNota(); $("marca-nota").focus(); });
+    cont.appendChild(b);
   });
-  $("marca-nota").value = borrador[tipoNota];
-  $("marca-nota").placeholder = tipoNota === "n" ? "Lo que este versículo te dice a ti" : "Contexto, palabras, referencias… (no sale en Mis destacados)";
+  $("marca-nota").value = borrador[tipoNota] || "";
+  $("marca-nota").placeholder = tipoNota === "n" ? "Lo que este versículo te dice a ti" : `${nombreEst(tipoNota)}: contexto, palabras, referencias… (no sale en Mis destacados)`;
   actualizarCuenta();
 }
-document.querySelectorAll("#marca-tipo button").forEach(b => b.addEventListener("click", () => {
-  tipoNota = b.dataset.k;
-  pintarTipoNota();
-  $("marca-nota").focus();
-}));
 
 function pintarColores(activo) {
   const cont = $("marca-colores");
@@ -672,7 +696,7 @@ function pintarColores(activo) {
 
 function actualizarMarca(k, cambios) {
   const m = Object.assign({}, marcas[k], cambios, { t: Date.now() });
-  if (m.c == null && !m.n && !m.e) marcas[k] = { borrado: true, t: m.t };   // se recuerda el borrado para los demás dispositivos
+  if (m.c == null && !m.n && !hayEstudio(m)) marcas[k] = { borrado: true, t: m.t };   // se recuerda el borrado para los demás dispositivos
   else { delete m.borrado; marcas[k] = m; }
   const [b, c, v] = k.split(".");
   refrescarVerso(b, c, v);
@@ -688,11 +712,11 @@ function cambiarColor(i) {
   pintarColores(nuevo);
 }
 // personal: hasta 500 caracteres; de estudio: hasta 20.000 (la hoja de Google aguanta 50.000 por celda)
-const LIMITE_NOTA = { n: 500, e: 20000 };
+const LIMITE_NOTA = { n: 500, e: 20000, e2: 20000, e3: 20000 };
 function actualizarCuenta() {
   const t = $("marca-nota"), max = LIMITE_NOTA[tipoNota];
   t.maxLength = max;
-  $("marca-cuenta").textContent = tipoNota === "e" && t.value.length < 450 ? "" : `${t.value.length.toLocaleString("es-CL")}/${max.toLocaleString("es-CL")}`;
+  $("marca-cuenta").textContent = tipoNota !== "n" && t.value.length < 450 ? "" : `${t.value.length.toLocaleString("es-CL")}/${max.toLocaleString("es-CL")}`;
   // el cuadro crece con el texto (hasta media pantalla) para que los largos se puedan revisar
   t.style.height = "";
   t.style.height = Math.min(t.scrollHeight + 2, Math.round(innerHeight * 0.45)) + "px";
@@ -720,11 +744,14 @@ $("marca-copiar").addEventListener("click", async () => {
 function guardarNotaPendiente() {
   if (!sel) return;
   const k = claveNota(), m = marcas[k] || {};
-  const n = (borrador.n || "").trim(), e = (borrador.e || "").trim();
-  if (n !== (m.n || "") || e !== (m.e || "")) {
-    actualizarMarca(k, { n: n || undefined, e: e || undefined });
-    guardarMarcas();
-  }
+  const nuevo = {};
+  let cambio = false;
+  ["n"].concat(EST_K).forEach(x => {
+    const t = (borrador[x] || "").trim();
+    nuevo[x] = t || undefined;
+    if (t !== (m[x] || "")) cambio = true;
+  });
+  if (cambio) { actualizarMarca(k, nuevo); guardarMarcas(); }
 }
 function cerrarHojaMarca() {
   if (!sel) return;
@@ -755,7 +782,7 @@ async function sincronizar() {
   if (sincronizando) { repetir = true; return; }
   sincronizando = true;
   try {
-    const r = await Nube.llamar("marcas.sincronizar", { marcas, categorias: { nombres: categorias, t: categoriasT } });
+    const r = await Nube.llamar("marcas.sincronizar", { marcas, categorias: { nombres: categorias, t: categoriasT }, estudios });
     const antes = marcas;
     const nuevo = r.marcas || {};
     // si cambiaste algo mientras se sincronizaba, tu cambio local se mantiene
@@ -769,6 +796,10 @@ async function sincronizar() {
       completarCategorias();
       categoriasT = r.categorias.t;
       guardarCategorias(true);
+    }
+    if (r.estudios && (r.estudios.t || 0) > (estudios.t || 0)) {
+      estudios = { nombres: r.estudios.nombres.slice(0, 3), t: r.estudios.t };
+      guardarEstudios();
     }
     cambiados.forEach(k => { const [b, c, v] = k.split("."); refrescarVerso(b, c, v); });
     if (!$("panel-marcas").hidden) { pintarFiltros(); pintarListaMarcas(); }
@@ -970,7 +1001,7 @@ $("btn-marcas").addEventListener("click", () => {
 function abrirPanel(id) { $(id).hidden = false; document.body.style.overflow = "hidden"; }
 function cerrarPaneles() {
   cerrarHojaMarca();
-  ["panel-selector", "panel-buscar", "panel-ajustes", "panel-version", "panel-marcas", "panel-marca", "panel-compartir", "panel-strong", "velo"].forEach(id => $(id).hidden = true);
+  ["panel-selector", "panel-buscar", "panel-ajustes", "panel-version", "panel-marcas", "panel-marca", "panel-compartir", "panel-strong", "panel-estudios", "velo"].forEach(id => $(id).hidden = true);
   document.body.style.overflow = "";
 }
 document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", cerrarPaneles));
@@ -1123,7 +1154,7 @@ aplicarAjustes(ajustes);
 // ---------- Pantalla dividida: comentarios de estudio del capítulo que lees ----------
 const CLAVE_ESTUDIO = "miDiario.biblia.panelEstudio";
 var estudioAbierto = false, capEstudio = "", versoEstudio = "";
-const estudioAj = leerJSON(CLAVE_ESTUDIO, { alto: 0, personales: false });
+const estudioAj = leerJSON(CLAVE_ESTUDIO, { alto: 0, personales: false, ver: "e" });
 function altoEstudio() { return estudioAj.alto || Math.round(innerHeight * 0.4); }
 function ponerEstudio(si) {
   estudioAbierto = si;
@@ -1142,12 +1173,14 @@ function versoLeyendo() {
 }
 function pintarEstudio(b, c) {
   const pers = estudioAj.personales;
+  const ver = verEstudios();
   const pre = b + "." + c + ".";
   const ajenos = (seguidos || []).filter(f => f.on !== false && f.com);
-  const set = new Set(Object.keys(marcas).filter(k => k.startsWith(pre) && marcaViva(marcas[k]) && (marcas[k].e || (pers && marcas[k].n))));
+  const set = new Set(Object.keys(marcas).filter(k => k.startsWith(pre) && marcaViva(marcas[k]) && (ver.some(x => marcas[k][x]) || (pers && marcas[k].n))));
   ajenos.forEach(f => Object.keys(f.com).forEach(k => { if (k.startsWith(pre)) set.add(k); }));
   const vs = [...set].map(k => +k.split(".")[2]).sort((x, y) => x - y);
-  $("pe-tit").textContent = (pers ? "Comentarios · " : "Estudio · ") + NOMBRE[b] + " " + c;
+  pintarSelEstudio();
+  $("pe-tit").textContent = " · " + NOMBRE[b] + " " + c;
   const lista = $("pe-lista");
   lista.innerHTML = "";
   vs.forEach(v => {
@@ -1160,27 +1193,39 @@ function pintarEstudio(b, c) {
     ref.textContent = NOMBRE[b] + " " + c + ":" + v;
     ref.addEventListener("click", () => irA(b, c, v));
     it.appendChild(ref);
-    [["e", ""], ["n", "personal"]].forEach(([k, cls]) => {
-      if (!m || m.borrado || !m[k] || (k === "n" && !pers)) return;
+    const etiqueta = (txt, color) => {
+      const de = document.createElement("span");
+      de.className = "pe-de";
+      if (color) de.innerHTML = `<i class="est-punto" style="background:${color}"></i>`;
+      de.appendChild(document.createTextNode(txt));
+      it.appendChild(de);
+    };
+    ver.concat(pers ? ["n"] : []).forEach(k => {
+      if (!m || m.borrado || !m[k]) return;
+      if (k === "n") etiqueta("Personal");
+      else if (ver.length > 1) etiqueta(nombreEst(k), EST_COLOR[EST_K.indexOf(k)]);
       const p = document.createElement("p");
-      p.className = "pe-txt " + cls;
+      p.className = "pe-txt" + (k === "n" ? " personal" : "");
       textoConCitas(p, m[k], b, c);
       it.appendChild(p);
     });
-    ajenos.forEach(f => {   // los de quienes sigues, con su nombre
-      const x = f.com[claveVerso(b, c, v)];
+    ajenos.forEach(f => {   // los de quienes sigues (sus tres estudios), con su nombre
+      let x = f.com[claveVerso(b, c, v)];
       if (!x) return;
-      const de = document.createElement("span");
-      de.className = "pe-de";
-      de.textContent = f.n || "Compartido";
-      const p = document.createElement("p");
-      p.className = "pe-txt ajeno";
-      textoConCitas(p, x, b, c);
-      it.append(de, p);
+      if (typeof x === "string") x = [x];
+      x.forEach((t, i) => {
+        if (!t) return;
+        const est = (f.est || [])[i];
+        etiqueta((f.n || "Compartido") + (est ? " · " + est : ""));
+        const p = document.createElement("p");
+        p.className = "pe-txt ajeno";
+        textoConCitas(p, t, b, c);
+        it.appendChild(p);
+      });
     });
     lista.appendChild(it);
   });
-  if (!vs.length) lista.innerHTML = `<p class="pe-vacio">Sin comentarios ${pers ? "" : "de estudio "}en ${NOMBRE[b]} ${c}.<br>Toca un versículo → Comentar → «De estudio».</p>`;
+  if (!vs.length) lista.innerHTML = `<p class="pe-vacio">Sin comentarios ${ver.length > 1 ? "de estudio" : "de «" + nombreEst(ver[0]) + "»"} en ${NOMBRE[b]} ${c}.<br>Toca un versículo → Comentar → elige el estudio.</p>`;
 }
 // ---------- Citas dentro de los comentarios: tocar «Lc 1:17» lleva ahí, y «Volver» regresa ----------
 // Reconoce "Lc 1:17", "Luc 1:8-13", "1 Co 13:4", "Juan 3:16", lo que sigue tras ; o , ("Mt 3:2; 4:17")
@@ -1268,6 +1313,63 @@ function seguirLectura() {
 }
 $("btn-estudio").addEventListener("click", () => { ponerEstudio(!estudioAbierto); if (estudioAbierto) actualizarSeguidos(); });
 
+// ---------- Tus tres estudios: nombres (editables), colores y qué se ve en la pantalla dividida ----------
+function verEstudios() { return estudioAj.ver === "todos" ? EST_K.slice() : [EST_K.includes(estudioAj.ver) ? estudioAj.ver : "e"]; }
+function pintarSelEstudio() {
+  const v = estudioAj.ver || "e", i = EST_K.indexOf(v);
+  $("pe-nom").textContent = v === "todos" ? "Todos" : nombreEst(v);
+  $("pe-sel").querySelector(".pe-punto").style.background = i >= 0 ? EST_COLOR[i] : "transparent";
+  $("pe-sel").querySelector(".pe-punto").style.display = i >= 0 ? "" : "none";
+  const cont = $("pe-opciones");
+  cont.innerHTML = "";
+  EST_K.concat(["todos"]).forEach((k, j) => {
+    const b = document.createElement("button");
+    b.className = "pe-op" + (k === v ? " activo" : "");
+    if (k !== "todos") b.innerHTML = `<i class="est-punto" style="background:${EST_COLOR[j]}"></i>`;
+    b.appendChild(document.createTextNode(k === "todos" ? "Todos" : nombreEst(k)));
+    b.addEventListener("click", () => {
+      estudioAj.ver = k;
+      try { localStorage.setItem(CLAVE_ESTUDIO, JSON.stringify(estudioAj)); } catch (e) {}
+      abrirMenuEstudio(false);
+      capEstudio = ""; seguirLectura();
+    });
+    cont.appendChild(b);
+  });
+}
+function abrirMenuEstudio(si) {
+  $("pe-menu").hidden = !si;
+  $("pe-sel").setAttribute("aria-expanded", si ? "true" : "false");
+  $("panel-estudio").classList.toggle("menu-abierto", si);
+}
+$("pe-sel").addEventListener("click", () => { pintarSelEstudio(); abrirMenuEstudio($("pe-menu").hidden); });
+$("pe-nombres").addEventListener("click", () => {
+  abrirMenuEstudio(false);
+  const cont = $("est-nombres");
+  cont.innerHTML = "";
+  EST_K.forEach((k, i) => {
+    const f = document.createElement("label");
+    f.className = "est-fila";
+    f.innerHTML = `<i class="est-punto" style="background:${EST_COLOR[i]}"></i><input maxlength="40">`;
+    const inp = f.querySelector("input");
+    inp.value = nombreEst(k);
+    inp.placeholder = "Estudio " + (i + 1);
+    inp.addEventListener("change", () => {
+      estudios.nombres[i] = inp.value.trim() || "Estudio " + (i + 1);
+      estudios.t = Date.now();
+      guardarEstudios();
+      programarSync();
+    });
+    cont.appendChild(f);
+  });
+  $("velo").hidden = false; $("panel-estudios").hidden = false;
+});
+$("est-listo").addEventListener("click", () => { document.activeElement && document.activeElement.blur(); cerrarPaneles(); });
+function guardarEstudios() {
+  try { localStorage.setItem(CLAVE_ESTUDIOS, JSON.stringify(estudios)); } catch (e) {}
+  capEstudio = ""; if (estudioAbierto) seguirLectura();
+  lector.querySelectorAll(".vs").forEach(s => { if (s.querySelector(".comentario.estudio")) construirVerso(s); });
+}
+
 // ---------- Compartir mis comentarios de estudio y seguir los de otras personas ----------
 const CLAVE_SEGUIDOS = "miDiario.biblia.seguidos";
 const CLAVE_COMPARTIR = "miDiario.biblia.compartir";
@@ -1296,6 +1398,7 @@ async function actualizarSeguido(f) {
   try {
     const d = await Nube.llamar("estudio.publico", { token: f.k }, "", f.u);
     f.com = d.comentarios || {};
+    f.est = d.estudios || [];
     if (d.nombre) f.n = d.nombre;
     f.t = Date.now();
     delete f.err;

@@ -42,6 +42,7 @@
 - [x] Biblia: ficha Strong muestra cómo se traduce la palabra en la RV 1909 (con cuántas veces)
 - [ ] Biblia: (por ahora no) traducir al español las definiciones cortas de Strong que están en inglés
 - [ ] Biblia: idea — en la ficha Strong, «ver dónde más aparece» esta palabra
+- [x] Biblia: tres estudios con nombre editable (comentarios de estudio)
 - [x] Biblia: compartir comentarios de estudio con un enlace de solo lectura (y seguir los de otras personas)
 - [x] Apuntes: botón de modo lectura (ojo, arriba); cada apunte se abre para editar
 - [x] Apuntes: alineación del párrafo (izquierda, centrado, derecha, justificado), también en Docs

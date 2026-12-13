@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 29;
+const VERSION_API = 30;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -134,7 +134,7 @@ function doPost(e) {
  *    gana el cambio más reciente. Los borrados se marcan en la columna
  *    "Borrado" para que también se borren en los demás dispositivos.
  * ===================================================================== */
-const COLUMNAS_DESTACADOS = ['Clave', 'Referencia', 'Color', 'Categoría', 'Comentario', 'Actualizado', 'Borrado', 'Comentario de estudio'];
+const COLUMNAS_DESTACADOS = ['Clave', 'Referencia', 'Color', 'Categoría', 'Comentario', 'Actualizado', 'Borrado', 'Comentario de estudio', 'Estudio 2', 'Estudio 3'];
 
 function sincronizarMarcas_(d) {
   const libro = abrirLibro_();
@@ -150,11 +150,18 @@ function sincronizarMarcas_(d) {
   }
   const nombres = (categorias && categorias.nombres) || [];
 
+  // --- nombres de los tres estudios ---
+  let estudios = ajustes.estudios || null;
+  if (d.estudios && (!estudios || (d.estudios.t || 0) > (estudios.t || 0))) {
+    estudios = { nombres: (d.estudios.nombres || []).slice(0, 3).map(x => String(x || '').slice(0, 40)), t: d.estudios.t };
+    guardarAjuste_(libro, 'estudios', estudios);
+  }
+
   // --- destacados ---
   const enHoja = {};
   const filas = hoja.getLastRow() > 1 ? hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_DESTACADOS.length).getValues() : [];
   filas.forEach(f => {
-    const [clave, , color, , comentario, actualizado, borrado, estudio] = f;
+    const [clave, , color, , comentario, actualizado, borrado, estudio, estudio2, estudio3] = f;
     if (!clave) return;
     const m = { t: Number(actualizado) || 0 };
     if (borrado === true || borrado === 'TRUE') m.borrado = true;
@@ -162,6 +169,8 @@ function sincronizarMarcas_(d) {
       if (color !== '' && color !== null) m.c = Number(color) - 1;   // en la hoja los colores van del 1 al 5
       if (comentario) m.n = String(comentario);
       if (estudio) m.e = String(estudio);
+      if (estudio2) m.e2 = String(estudio2);
+      if (estudio3) m.e3 = String(estudio3);
     }
     enHoja[clave] = m;
   });
@@ -189,13 +198,15 @@ function sincronizarMarcas_(d) {
       m.n || '',
       m.t || 0,
       !!m.borrado,
-      m.e || ''
+      m.e || '',
+      m.e2 || '',
+      m.e3 || ''
     ];
   });
   if (hoja.getLastRow() > 1) hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_DESTACADOS.length).clearContent();
   if (nuevas.length) hoja.getRange(2, 1, nuevas.length, COLUMNAS_DESTACADOS.length).setValues(nuevas);
 
-  return { marcas: resultado, categorias: categorias };
+  return { marcas: resultado, categorias: categorias, estudios: estudios };
 }
 
 // ---- Compartir los comentarios de estudio (solo lectura) ----
@@ -214,11 +225,13 @@ function estudioPublico_(d) {
   if (hoja && hoja.getLastRow() > 1) {
     const filas = hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_DESTACADOS.length).getValues();
     filas.forEach(f => {
-      const clave = f[0], borrado = f[6], estudio = f[7];
-      if (clave && estudio && !(borrado === true || borrado === 'TRUE')) comentarios[clave] = String(estudio);
+      const clave = f[0], borrado = f[6];
+      const tres = [f[7], f[8], f[9]].map(x => x ? String(x) : '');
+      if (clave && tres.some(x => x) && !(borrado === true || borrado === 'TRUE')) comentarios[clave] = tres;
     });
   }
-  return { nombre: PROPS.getProperty('COMPARTIR_NOMBRE') || '', comentarios: comentarios };
+  const est = leerAjustes_(abrirLibro_()).estudios;
+  return { nombre: PROPS.getProperty('COMPARTIR_NOMBRE') || '', comentarios: comentarios, estudios: (est && est.nombres) || [] };
 }
 
 function limpiarMarca_(m) {
@@ -226,7 +239,7 @@ function limpiarMarca_(m) {
   if (m.borrado) { r.borrado = true; return r; }
   if (m.c != null && m.c >= 0 && m.c <= 4) r.c = Number(m.c);   // 5 colores (el quinto, menta: «Rhema»)
   if (m.n) r.n = String(m.n).slice(0, 500);   // comentario personal
-  if (m.e) r.e = String(m.e).slice(0, 20000);   // comentario de estudio (la celda aguanta 50.000)
+  ['e', 'e2', 'e3'].forEach(k => { if (m[k]) r[k] = String(m[k]).slice(0, 20000); });   // tres estudios (la celda aguanta 50.000)
   return r;
 }
 
@@ -1560,7 +1573,7 @@ function abrirLibro_() {
 }
 
 function prepararHojas_(libro) {
-  asegurarHoja_(libro, 'Destacados', COLUMNAS_DESTACADOS, [70, 150, 60, 110, 380, 120, 70]);
+  asegurarHoja_(libro, 'Destacados', COLUMNAS_DESTACADOS, [70, 150, 60, 110, 380, 120, 70, 380, 380, 380]);
   asegurarHoja_(libro, 'Ajustes', ['Clave', 'Valor', 'Actualizado'], [120, 400, 140]);
   const hp = asegurarHoja_(libro, 'Planes', COLUMNAS_PLANES, [140, 260, 80, 60, 260, 140, 80]);
   if (hp.getRange(1, 7).getValue() !== 'Publicado') hp.getRange(1, 1, 1, COLUMNAS_PLANES.length).setValues([COLUMNAS_PLANES]).setFontWeight('bold').setBackground('#ffd3dd');
