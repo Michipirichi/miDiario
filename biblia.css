@@ -457,3 +457,8 @@ body.con-estudio .volver-cita { bottom: calc(var(--pe-alto, 40vh) + 14px); }
 .est-fila { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .est-fila .est-punto { width: 11px; height: 11px; }
 .est-fila input { flex: 1; padding: 10px 12px; border: 1px solid var(--r-s1); border-radius: 10px; background: var(--r-bg); color: var(--r-tx); font: inherit; }
+.fmt-barra { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+.fmt { width: 34px; height: 30px; border: 1px solid var(--r-s1); border-radius: 8px; background: transparent; color: var(--r-tx); font: 1rem Georgia, serif; }
+.fmt:active { background: var(--r-s2); }
+.fmt-pista { font: .74rem var(--f-ui); color: var(--r-mu); }
+.comentario strong, .pe-txt strong { font-weight: 700; }

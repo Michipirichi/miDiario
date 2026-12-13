@@ -672,6 +672,7 @@ function pintarTipoNota() {
     cont.appendChild(b);
   });
   $("marca-nota").value = borrador[tipoNota] || "";
+  document.querySelector(".fmt-barra").hidden = tipoNota === "n";   // negrita y cursiva: en los estudios
   $("marca-nota").placeholder = tipoNota === "n" ? "Lo que este versículo te dice a ti" : `${nombreEst(tipoNota)}: contexto, palabras, referencias… (no sale en Mis destacados)`;
   actualizarCuenta();
 }
@@ -721,6 +722,32 @@ function actualizarCuenta() {
   t.style.height = "";
   t.style.height = Math.min(t.scrollHeight + 2, Math.round(innerHeight * 0.45)) + "px";
 }
+// Botones N y C: envuelven lo seleccionado con ** o * (si ya lo estaba, lo quitan)
+function darFormato(marca) {
+  const t = $("marca-nota");
+  const ini = t.selectionStart, fin = t.selectionEnd, v = t.value, n = marca.length;
+  let sel = v.slice(ini, fin);
+  sel = sel.trimEnd();   // el doble toque suele tomar el espacio de después
+  const antes = v.slice(Math.max(0, ini - n), ini), despues = v.slice(ini + sel.length, ini + sel.length + n);
+  if (sel && antes === marca && despues === marca) {   // quitar
+    t.value = v.slice(0, ini - n) + sel + v.slice(ini + sel.length + n);
+    t.setSelectionRange(ini - n, ini - n + sel.length);
+  } else if (sel.startsWith(marca) && sel.endsWith(marca) && sel.length > 2 * n) {
+    const dentro = sel.slice(n, -n);
+    t.value = v.slice(0, ini) + dentro + v.slice(ini + sel.length);
+    t.setSelectionRange(ini, ini + dentro.length);
+  } else {
+    t.value = v.slice(0, ini) + marca + sel + marca + v.slice(ini + sel.length);
+    if (sel) t.setSelectionRange(ini + n, ini + n + sel.length);
+    else t.setSelectionRange(ini + n, ini + n);
+  }
+  t.focus();
+  t.dispatchEvent(new Event("input"));
+}
+$("fmt-n").addEventListener("mousedown", (e) => e.preventDefault());   // que no se pierda la selección
+$("fmt-c").addEventListener("mousedown", (e) => e.preventDefault());
+$("fmt-n").addEventListener("click", () => darFormato("**"));
+$("fmt-c").addEventListener("click", () => darFormato("*"));
 $("marca-nota").addEventListener("input", () => {
   const habia = !!borrador[tipoNota];
   borrador[tipoNota] = $("marca-nota").value;
@@ -1231,9 +1258,30 @@ function pintarEstudio(b, c) {
 // Reconoce "Lc 1:17", "Luc 1:8-13", "1 Co 13:4", "Juan 3:16", lo que sigue tras ; o , ("Mt 3:2; 4:17")
 // y "v. 5" / "vv. 3-5" (del mismo capítulo del comentario).
 const RE_CITA = /((?:\b[123]\s*)?\b[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}\.?\s*\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)|(\bv{1,2}s?\.\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)|((?<=[;,]\s{0,2})\d{1,3}:\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)/g;
+// **negrita** y *cursiva* (como en WhatsApp): se guardan así y se muestran con formato
+const RE_NEGRITA = /\*\*(?=\S)([\s\S]*?\S)\*\*/, RE_CURSIVA = /(?<!\*)\*(?=[^\s*])([^*]*?[^\s*])\*(?!\*)/;
+function tramosConFormato(txt, estilo, out) {
+  const mb = txt.match(RE_NEGRITA), mi = txt.match(RE_CURSIVA);
+  const m = mb && (!mi || mb.index <= mi.index) ? [mb, "b"] : mi ? [mi, "i"] : null;
+  if (!m) { if (txt) out.push([txt, estilo]); return out; }
+  const [x, tipo] = m;
+  if (x.index) out.push([txt.slice(0, x.index), estilo]);
+  tramosConFormato(x[1], Object.assign({}, estilo, { [tipo]: true }), out);
+  tramosConFormato(txt.slice(x.index + x[0].length), estilo, out);
+  return out;
+}
 function textoConCitas(el, txt, b, c) {
   el.textContent = "";
-  let pos = 0, libro = null, m;
+  const estado = { libro: null };
+  tramosConFormato(String(txt || ""), {}, []).forEach(([t, est]) => {
+    let dest = el;
+    if (est.b) { const x = document.createElement("strong"); dest.appendChild(x); dest = x; }
+    if (est.i) { const x = document.createElement("em"); dest.appendChild(x); dest = x; }
+    agregarCitas(dest, t, b, c, estado);
+  });
+}
+function agregarCitas(el, txt, b, c, estado) {
+  let pos = 0, libro = estado.libro, m;
   RE_CITA.lastIndex = 0;
   const enlace = (t, rb, rc, rv) => {
     const a = document.createElement("a");
@@ -1261,6 +1309,7 @@ function textoConCitas(el, txt, b, c) {
     pos = m.index + m[0].length;
   }
   if (pos < txt.length) el.appendChild(document.createTextNode(txt.slice(pos)));
+  estado.libro = libro;
 }
 const pilaCitas = [];   // dónde estabas antes de cada salto
 try { history.scrollRestoration = "manual"; } catch (e) {}   // si no, el navegador mueve la pantalla al volver
