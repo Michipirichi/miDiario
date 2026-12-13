@@ -526,7 +526,7 @@ function construirVerso(s) {
   tipos.forEach(([k, , , ab]) => {   // y después los comentarios
     const com = document.createElement("span");
     com.className = "comentario" + (k === "e" ? " estudio" : "");
-    com.textContent = m[k];
+    textoConCitas(com, m[k], b, c);
     com.hidden = !ab;
     s.appendChild(com);
   });
@@ -546,6 +546,8 @@ lector.addEventListener("click", (e) => {
     globo.classList.toggle("abierto", !com.hidden);
     return;
   }
+  const cita = e.target.closest(".cita-v");
+  if (cita) { e.stopPropagation(); saltarCita(cita); return; }
   const comTocado = e.target.closest(".comentario");
   if (comTocado) {   // tocar un comentario abre la hoja para editarlo
     const vs = comTocado.closest(".vs");
@@ -1162,7 +1164,7 @@ function pintarEstudio(b, c) {
       if (!m || m.borrado || !m[k] || (k === "n" && !pers)) return;
       const p = document.createElement("p");
       p.className = "pe-txt " + cls;
-      p.textContent = m[k];
+      textoConCitas(p, m[k], b, c);
       it.appendChild(p);
     });
     ajenos.forEach(f => {   // los de quienes sigues, con su nombre
@@ -1173,13 +1175,80 @@ function pintarEstudio(b, c) {
       de.textContent = f.n || "Compartido";
       const p = document.createElement("p");
       p.className = "pe-txt ajeno";
-      p.textContent = x;
+      textoConCitas(p, x, b, c);
       it.append(de, p);
     });
     lista.appendChild(it);
   });
   if (!vs.length) lista.innerHTML = `<p class="pe-vacio">Sin comentarios ${pers ? "" : "de estudio "}en ${NOMBRE[b]} ${c}.<br>Toca un versículo → Comentar → «De estudio».</p>`;
 }
+// ---------- Citas dentro de los comentarios: tocar «Lc 1:17» lleva ahí, y «Volver» regresa ----------
+// Reconoce "Lc 1:17", "Luc 1:8-13", "1 Co 13:4", "Juan 3:16", lo que sigue tras ; o , ("Mt 3:2; 4:17")
+// y "v. 5" / "vv. 3-5" (del mismo capítulo del comentario).
+const RE_CITA = /((?:\b[123]\s*)?\b[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}\.?\s*\d{1,3}\s*:\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)|(\bv{1,2}s?\.\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)|((?<=[;,]\s{0,2})\d{1,3}:\d{1,3}(?:\s*[-–—]\s*\d{1,3})?)/g;
+function textoConCitas(el, txt, b, c) {
+  el.textContent = "";
+  let pos = 0, libro = null, m;
+  RE_CITA.lastIndex = 0;
+  const enlace = (t, rb, rc, rv) => {
+    const a = document.createElement("a");
+    a.className = "cita-v";
+    a.dataset.b = rb; a.dataset.c = rc; a.dataset.v = rv;
+    a.textContent = t;
+    return a;
+  };
+  while ((m = RE_CITA.exec(txt))) {
+    let a = null;
+    if (m[1]) {
+      const r = window.Refs && Refs.parse(m[1]);
+      const x = r && r.refs && r.refs[0];
+      if (x && biblia[x.b] && biblia[x.b][x.c1]) { libro = x.b; a = enlace(m[1], x.b, x.c1, x.v1 || 1); }
+    } else if (m[2]) {
+      const v = +m[2].match(/\d+/)[0];
+      if (biblia[b] && biblia[b][c] && biblia[b][c][v]) a = enlace(m[2], b, c, v);
+    } else if (m[3] && libro) {
+      const [cc, vv] = m[3].split(":").map(n => parseInt(n, 10));
+      if (biblia[libro] && biblia[libro][cc]) a = enlace(m[3], libro, cc, vv);
+    }
+    if (!a) continue;
+    if (m.index > pos) el.appendChild(document.createTextNode(txt.slice(pos, m.index)));
+    el.appendChild(a);
+    pos = m.index + m[0].length;
+  }
+  if (pos < txt.length) el.appendChild(document.createTextNode(txt.slice(pos)));
+}
+const pilaCitas = [];   // dónde estabas antes de cada salto
+try { history.scrollRestoration = "manual"; } catch (e) {}   // si no, el navegador mueve la pantalla al volver
+function pintarVolver() {
+  const btn = $("btn-volver-cita");
+  const ult = pilaCitas[pilaCitas.length - 1];
+  btn.hidden = !ult;
+  if (ult) btn.textContent = `← Volver a ${NOMBRE[ult[0]]} ${ult[1]}:${ult[2]}`;
+}
+function saltarCita(a) {
+  const vis = versoLeyendo() || (versiculoVisible() || [])[0];
+  if (vis) {
+    pilaCitas.push([vis.dataset.b, +vis.dataset.c, +vis.dataset.v]);
+    try { history.pushState({ cita: pilaCitas.length }, ""); } catch (e) {}
+  }
+  irA(a.dataset.b, +a.dataset.c, +a.dataset.v);
+  pintarVolver();
+}
+function volverCita() {
+  const ult = pilaCitas.pop();
+  if (ult) irA(ult[0], ult[1], ult[2]);
+  pintarVolver();
+}
+$("btn-volver-cita").addEventListener("click", () => {
+  // usa el historial para que el botón «atrás» del celular quede en orden
+  if (history.state && history.state.cita) history.back(); else volverCita();
+});
+window.addEventListener("popstate", () => { if (pilaCitas.length) volverCita(); });
+$("pe-lista").addEventListener("click", (e) => {
+  const a = e.target.closest(".cita-v");
+  if (a) { e.preventDefault(); saltarCita(a); }
+});
+
 function seguirLectura() {
   const v = versoLeyendo();
   if (!v) return;

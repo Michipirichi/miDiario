@@ -417,3 +417,12 @@ body.con-estudio .lector { padding-bottom: calc(var(--pe-alto, 40vh) + 40px); }
 .st-fuente { font-size: .7rem; color: var(--r-mu); margin: 14px 0 0; }
 .st-total { color: var(--r-mu); font-size: .85em; }
 #panel-marca { max-height: 92vh; overflow-y: auto; }
+
+/* Citas dentro de los comentarios */
+.cita-v { color: var(--c-acc-osc, #a8435d); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.volver-cita {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 26;
+  border: 0; border-radius: 999px; padding: 10px 18px; font: 600 .9rem var(--f-ui);
+  background: var(--r-tx); color: var(--r-bg); box-shadow: 0 6px 18px rgba(0,0,0,.18); white-space: nowrap;
+}
+body.con-estudio .volver-cita { bottom: calc(var(--pe-alto, 40vh) + 14px); }
