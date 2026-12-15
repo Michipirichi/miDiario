@@ -489,10 +489,21 @@ function llenarRamos(select, elegido, conNuevo, conNinguno) {
 // ==========================================================
 let evEditado = null, tipoSel = "";
 
+// Cumpleaños creados desde la app (se pueden editar aunque se repitan)
+const esCumpleApp = (e) => !!(e && e.cumple && e.rec && (e.tipo === "cumple" || /^cumplea[ñn]os de /i.test(e.ti || "")) &&
+  (calendarios.find(c => c.id === e.cal) || { principal: true }).principal);
+const nombreCumple = (t) => String(t || "").replace(/^\s*cumplea[ñn]os\s*(de\s+)?/i, "").trim();
 function marcarTipo(t) {
+  if (tipoSel === "cumple" && t !== "cumple" && !evEditado) { $("he-todo").checked = false; actualizarTodoDia(); }
   tipoSel = t;
   document.querySelectorAll("#he-tipo button").forEach(b => b.classList.toggle("activo", b.dataset.t === t));
   $("he-fila-ramo").hidden = t !== "evaluacion";
+  // un cumpleaños solo pide nombre y fecha: todo el día, cada año, en tu calendario principal
+  const cumple = t === "cumple";
+  $("hoja-evento").classList.toggle("modo-cumple", cumple);
+  $("he-ti").placeholder = cumple ? "¿De quién? (ej.: Mamá)" : "Título";
+  $("he-pista-cumple").hidden = !cumple;
+  if (cumple) { $("he-todo").checked = true; actualizarTodoDia(); }
   actualizarFilaNota();
 }
 function actualizarFilaNota() {
@@ -507,8 +518,8 @@ function actualizarTodoDia() {
   actualizarFilaNota();
 }
 (function () {
-  const tipos = SECCION === "trabajo" ? [["", "Evento"], ["reunion", "Reunión"], ["entrega", "Entrega"]]
-    : SECCION === "no" ? [] : [["", "Evento"], ["evaluacion", "Evaluación"]];
+  const tipos = (SECCION === "trabajo" ? [["", "Evento"], ["reunion", "Reunión"], ["entrega", "Entrega"]]
+    : SECCION === "no" ? [["", "Evento"]] : [["", "Evento"], ["evaluacion", "Evaluación"]]).concat([["cumple", "🎂 Cumple"]]);
   $("he-tipo").innerHTML = tipos.map(([t, n]) => `<button data-t="${t}">${n}</button>`).join("");
   $("he-tipo").hidden = !tipos.length;
   $("he-tipo").style.gridTemplateColumns = "repeat(" + (tipos.length || 1) + ", 1fr)";
@@ -516,6 +527,7 @@ function actualizarTodoDia() {
 })();
 document.querySelectorAll("#he-tipo button").forEach(b => b.addEventListener("click", () => {
   if (evEditado && evEditado.rec) return;
+  if (evEditado && b.dataset.t === "cumple") return;   // un evento que ya existe no se convierte en cumpleaños
   marcarTipo(b.dataset.t);
   if (b.dataset.t === "evaluacion" && !$("he-ramo").value && ramosVivos().length === 1) $("he-ramo").value = ramosVivos()[0][0];
 }));
@@ -564,8 +576,9 @@ function fechasDelEditor() {
 function abrirEvento(e, enfocarNota, sinReiniciar) {
   evEditado = e || null;
   const nuevo = !e;
-  const soloLectura = !!(e && e.rec);
-  $("he-titulo-hoja").textContent = nuevo ? "Nuevo evento" : soloLectura ? "Evento que se repite" : "Editar evento";
+  const cumpleApp = esCumpleApp(e);
+  const soloLectura = !!(e && e.rec) && !cumpleApp;
+  $("he-titulo-hoja").textContent = nuevo ? "Nuevo evento" : cumpleApp ? "Cumpleaños" : soloLectura ? "Evento que se repite" : "Editar evento";
   $("he-repite").hidden = !soloLectura;
   $("he-error").hidden = true;
   // calendarios donde se puede escribir
@@ -604,7 +617,8 @@ function abrirEvento(e, enfocarNota, sinReiniciar) {
     $("he-cal").value = e.cal;
     llenarRamos($("he-ramo"), e.ramo || "", true, true);
     if (e.ramo && !horario.ramos[e.ramo]) $("he-ramo").value = "";
-    marcarTipo(e.tipo === "reunion" || e.tipo === "entrega" ? e.tipo : e.tipo ? "evaluacion" : "");
+    marcarTipo(cumpleApp ? "cumple" : e.tipo === "reunion" || e.tipo === "entrega" ? e.tipo : e.tipo ? "evaluacion" : "");
+    if (cumpleApp) $("he-ti").value = nombreCumple(e.ti);
   }
   actualizarTodoDia();
   ["he-ti", "he-todo", "he-fecha", "he-ini", "he-fin", "he-fecha-fin", "he-cal", "he-lugar", "he-nota", "he-ramo"].forEach(id => $(id).disabled = soloLectura);
@@ -641,6 +655,10 @@ $("he-guardar").addEventListener("click", async () => {
     tipo: tipoSel, ramo: tipoSel === "evaluacion" ? $("he-ramo").value : "", nota: tipoSel === "evaluacion" ? (nota.v || (e && $("he-fila-nota").hidden ? notaDe(e) || "" : "")) : ""
   };
   if (e) { datos.id = e.id; datos.calAnterior = e.cal; }
+  if (tipoSel === "cumple") {
+    if (!$("he-ti").value.trim()) return errorEvento("Escribe de quién es el cumpleaños.");
+    return guardarCumple(datos);
+  }
   const btn = $("he-guardar");
   btn.disabled = true; btn.textContent = "Guardando…";
   try {
@@ -661,14 +679,33 @@ $("he-guardar").addEventListener("click", async () => {
   } finally { btn.disabled = false; btn.textContent = "Guardar"; }
 });
 
+async function guardarCumple(datos) {
+  const btn = $("he-guardar");
+  btn.disabled = true; btn.textContent = "Guardando…";
+  try {
+    await Nube.llamar("calendario.guardar", datos);
+    // se repite cada año: se vuelven a pedir los eventos para que aparezca en todas partes
+    eventos = eventos.filter(x => !(evEditado && x.cal === evEditado.cal && x.id === evEditado.id));
+    guardarEventos();
+    cerrarHoja();
+    aviso(evEditado ? "Cumpleaños actualizado" : "Cumpleaños guardado 🎂");
+    pintar();
+    const [a, b] = rangoVista(); cargarRango(a, b, true);
+  } catch (err) {
+    errorEvento(err.sinConexion ? "Sin conexión. Inténtalo de nuevo cuando tengas internet." : err.message);
+  } finally { btn.disabled = false; btn.textContent = "Guardar"; }
+}
+
 $("he-borrar").addEventListener("click", async () => {
   const e = evEditado;
   if (!e || !conectado()) return;
-  if (!confirm("¿Eliminar «" + (e.ti || "Sin título") + "» de Google Calendar?")) return;
+  const cumpleApp = esCumpleApp(e);
+  if (!confirm(cumpleApp ? "¿Eliminar el cumpleaños de " + nombreCumple(e.ti) + "? Se borra de todos los años." : "¿Eliminar «" + (e.ti || "Sin título") + "» de Google Calendar?")) return;
   const btn = $("he-borrar");
   btn.disabled = true;
   try {
-    await Nube.llamar("calendario.borrar", { cal: e.cal, id: e.id });
+    await Nube.llamar("calendario.borrar", { cal: e.cal, id: e.id, cumple: cumpleApp });
+    if (cumpleApp) eventos = eventos.filter(x => !(x.cal === e.cal && x.id === e.id));
     try { Uni.desvincularEvento(e.cal + "|" + e.id); } catch (x) {}
     eventos = eventos.filter(x => claveEv(x) !== claveEv(e));
     guardarEventos();

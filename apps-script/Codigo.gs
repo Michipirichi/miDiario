@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 30;
+const VERSION_API = 31;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -1250,7 +1250,38 @@ function eventosCalendario_(d) {
   return { eventos: eventos };
 }
 
+// Cumpleaños creados desde la app: todo el día, se repiten cada año, en el calendario
+// principal, siempre en rosado, con aviso ese mismo día a las 9:00.
+function guardarCumple_(d) {
+  const cal = CalendarApp.getDefaultCalendar();
+  const fecha = new Date(Number(d.ini));
+  const dia = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+  let nombre = String(d.ti || '').trim().replace(/^cumplea[ñn]os\s*(de\s+)?/i, '').trim();
+  if (!nombre) throw new Error('Escribe de quién es el cumpleaños.');
+  const titulo = ('Cumpleaños de ' + nombre).slice(0, 200);
+  const regla = CalendarApp.newRecurrence().addYearlyRule();
+  let serie = null;
+  if (d.id) {
+    serie = cal.getEventSeriesById(d.id);
+    if (!serie) throw new Error('Ese cumpleaños ya no existe en Google Calendar.');
+    serie.setTitle(titulo);
+    serie.setRecurrence(regla, dia);
+  } else {
+    serie = cal.createAllDayEventSeries(titulo, dia, regla);
+  }
+  serie.setTag('miDiario.tipo', 'cumple');
+  try { serie.setColor(CalendarApp.EventColor.PALE_RED); } catch (e) {}
+  try {
+    serie.removeAllReminders();
+    // en eventos de todo el día, Google cuenta los minutos desde las 00:00; -540 = ese día a las 9:00
+    try { serie.addPopupReminder(-540); } catch (e) { serie.addPopupReminder(0); }
+  } catch (e) {}
+  const fin = new Date(dia); fin.setDate(fin.getDate() + 1);
+  return { evento: { id: serie.getId(), cal: cal.getId(), ti: titulo, todo: true, ini: dia.getTime(), fin: fin.getTime(), lugar: '', desc: '', rec: true, cumple: true, tipo: 'cumple' } };
+}
+
 function guardarEvento_(d) {
+  if (d.tipo === 'cumple') return guardarCumple_(d);
   const cal = CalendarApp.getCalendarById(d.cal);
   if (!cal) throw new Error('No encontré ese calendario.');
   let ev = null;
@@ -1282,6 +1313,10 @@ function guardarEvento_(d) {
 
 function borrarEvento_(d) {
   const cal = CalendarApp.getCalendarById(d.cal);
+  if (d.cumple && cal) {   // un cumpleaños de la app: se borra la serie completa
+    const serie = cal.getEventSeriesById(d.id);
+    if (serie) { serie.deleteEventSeries(); return { borrado: true }; }
+  }
   const ev = cal ? cal.getEventById(d.id) : null;
   if (!ev) return { borrado: false };
   if (ev.isRecurringEvent()) throw new Error('Este evento se repite: bórralo en Google Calendar.');
