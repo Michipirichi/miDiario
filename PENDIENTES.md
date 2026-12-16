@@ -66,3 +66,11 @@
 - [x] Logo propio (pestaña del navegador, pantalla de inicio, ícono de la app y pantalla de entrada)
 - [x] Frases destacadas del estudio (Lilac Fizz) y pestaña «Estudios» en Mis destacados, por estudio y con el día anotado
 - [x] Planes de estudio: editor de escritorio que importa Google Docs (Título 1/2/3), borrador y publicación con revisión del orden, días con pestañas Lectura/Estudio/Tareas y avance respaldado
+
+## Idea en pausa: cuaderno a mano para la universidad (estilo Samsung Notes)
+Michi aún está pensando si lo necesita (Samsung Notes ya le funciona). No programar hasta que lo confirme.
+- Cuadernos por ramo (dentro de Universidad), páginas tamaño hoja en cascada (bajando).
+- S Pen dibuja (con presión); el dedo mueve la hoja; botón de manito para dibujar con el dedo en el celular.
+- Etapa 1: lápiz, destacador, goma, deshacer/rehacer, colores de la paleta, fondos (cuadriculado, rayado, blanco, puntos), guardado en Drive.
+- Etapa 2: zoom, lazo, formas rectas, escribir sobre un PDF, exportar a PDF.
+- No hace falta: convertir letra a texto ni buscar por escritura.
