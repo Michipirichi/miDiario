@@ -67,6 +67,8 @@
 - [x] Frases destacadas del estudio (Lilac Fizz) y pestaña «Estudios» en Mis destacados, por estudio y con el día anotado
 - [x] Planes de estudio: editor de escritorio que importa Google Docs (Título 1/2/3), borrador y publicación con revisión del orden, días con pestañas Lectura/Estudio/Tareas y avance respaldado
 
+- [x] Cuadernos: carpetas de Drive por ramo (Universidad) y sueltas (Universidad y Trabajo)
+
 ## Idea en pausa: cuaderno a mano para la universidad (estilo Samsung Notes)
 Michi aún está pensando si lo necesita (Samsung Notes ya le funciona). No programar hasta que lo confirme.
 - Cuadernos por ramo (dentro de Universidad), páginas tamaño hoja en cascada (bajando).

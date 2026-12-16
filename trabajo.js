@@ -55,10 +55,11 @@ const pendientesDel = (f) => vivos("pend:").filter(p => !p.hecho && p.f === f);
 // ==========================================================
 //  NAVEGACIÓN
 // ==========================================================
-let vista = "inicio", diaSel = hoy0(), modoHor = "fijo", verHechos = false;
+let vista = "inicio", diaSel = hoy0(), modoHor = "fijo", verHechos = false, subCuaderno = null;
 function ruta() {
   const h = location.hash.slice(1);
-  vista = ["horario", "pend"].includes(h) ? h : "inicio";
+  subCuaderno = h.startsWith("cuadernos=") ? h.split("=")[1] : null;
+  vista = h.startsWith("cuadernos") ? "cuadernos" : ["horario", "pend"].includes(h) ? h : "inicio";
   document.querySelectorAll(".vista").forEach(v => v.hidden = v.id !== "v-" + vista);
   document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("activo", b.dataset.v === vista));
   pintar();
@@ -66,7 +67,12 @@ function ruta() {
 }
 window.addEventListener("hashchange", ruta);
 document.querySelectorAll(".tabbar button").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.v === "inicio" ? "" : b.dataset.v; if (b.dataset.v === "inicio") ruta(); }));
-function pintar() { if (vista === "inicio") pintarInicio(); else if (vista === "horario") pintarHorario(); else pintarPendientes(); }
+function pintar() {
+  if (vista === "inicio") pintarInicio();
+  else if (vista === "horario") pintarHorario();
+  else if (vista === "cuadernos") Cuadernos.mostrar($("v-cuadernos"), { sec: "trabajo", ruta: "cuadernos", conRamos: false, grupos: () => [], titulo: () => "" }, subCuaderno);
+  else pintarPendientes();
+}
 
 // ==========================================================
 //  INICIO

@@ -1,0 +1,47 @@
+/* ===== Cuadernos (carpetas de Drive por ramo) ===== */
+.cu-ramo, .cu-res { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: var(--r-s2); color: var(--r-tx); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; font: inherit; text-align: left; cursor: pointer; }
+.cu-barra { width: 5px; align-self: stretch; border-radius: 3px; flex: none; }
+.cu-ico-carpeta { font-size: 1.3rem; flex: none; }
+.cu-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cu-txt b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-txt small { color: var(--r-mu); font-size: .8rem; }
+.cu-txt small.cu-vincular { color: var(--r-acc); font-weight: 700; }
+.cu-flecha { color: var(--r-mu); font-size: 1.4rem; line-height: 1; }
+.cu-cargando { text-align: center; color: var(--r-mu); font-size: .8rem; margin: 4px 0 8px; }
+.cu-cab { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding-left: 10px; border-left: 5px solid var(--cu-color, transparent); }
+.cu-cab b { flex: 1; font-size: 1.15rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-volver { border: 0; background: var(--r-s2); color: var(--r-tx); width: 34px; height: 34px; border-radius: 50%; font-size: 1.5rem; line-height: 1; flex: none; }
+.cu-mas { border: 0; background: none; color: var(--r-acc); font: inherit; font-weight: 700; font-size: .9rem; padding: 6px; }
+.cu-carpeta { background: var(--r-s2); border-radius: 16px; padding: 6px 14px 8px; margin-bottom: 12px; }
+.cu-carpeta-cab { display: flex; align-items: center; justify-content: space-between; font-size: .82rem; font-weight: 700; color: var(--r-mu); padding: 6px 0; }
+.cu-menu { border: 0; background: none; color: var(--r-mu); font-size: 1.3rem; padding: 0 6px; line-height: 1; }
+.cu-arch { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--r-s1); color: var(--r-tx); text-decoration: none; }
+.cu-tipo { flex: none; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: .66rem; font-weight: 800; letter-spacing: .3px; background: var(--r-s1); color: var(--r-mu); }
+.cu-tipo.pdf { background: #fde3e3; color: #b23a3a; }
+.cu-tipo.doc { background: #e1ecfb; color: #2c5fa8; }
+.cu-tipo.xls { background: #dff3e7; color: #23784a; }
+.cu-tipo.ppt { background: #fdeadb; color: #b25d1d; }
+.cu-tipo.img, .cu-tipo.vid { background: #ece4f8; color: #6a4aa6; }
+.cu-tipo.carpeta { font-size: 1.2rem; }
+:root[data-modo="oscuro"] .cu-tipo.pdf { background: #4a2a2e; color: #f3a5a5; }
+:root[data-modo="oscuro"] .cu-tipo.doc { background: #273449; color: #a9c6f0; }
+:root[data-modo="oscuro"] .cu-tipo.xls { background: #23392e; color: #9fd8b5; }
+:root[data-modo="oscuro"] .cu-tipo.ppt { background: #47342a; color: #f0be95; }
+:root[data-modo="oscuro"] .cu-tipo.img, :root[data-modo="oscuro"] .cu-tipo.vid { background: #362d47; color: #c9b5ef; }
+.cu-nota { color: var(--r-mu); font-size: .84rem; margin: 6px 0; line-height: 1.4; }
+.cu-nota.error { color: #c0475e; }
+.cu-hoja { max-height: 88dvh; overflow-y: auto; }
+.cu-etq { display: block; font-size: .82rem; font-weight: 700; color: var(--r-mu); margin: 6px 0 10px; }
+.cu-campo { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; border: 1.5px solid var(--r-s1); border-radius: 11px; background: var(--r-bg); color: var(--r-tx); font: inherit; font-size: .95rem; padding: 10px 12px; }
+.cu-btn { border: 0; border-radius: 12px; background: var(--r-acc); color: #fff; font: inherit; font-weight: 700; padding: 10px 16px; }
+.cu-btn.sec { background: var(--r-s1); color: var(--r-tx); }
+.cu-btn:disabled { opacity: .6; }
+.cu-o { text-align: center; color: var(--r-mu); font-size: .82rem; margin: 14px 0 6px; }
+.cu-buscar { display: flex; gap: 8px; align-items: center; }
+.cu-buscar .cu-campo { margin-top: 0; flex: 1; }
+#cu-res { margin-top: 10px; }
+.cu-res { background: var(--r-bg); border: 1.5px solid var(--r-s1); padding: 10px 12px; }
+.cu-op { display: block; width: 100%; border: 0; border-top: 1px solid var(--r-s1); background: none; color: var(--r-tx); font: inherit; font-weight: 600; text-align: left; padding: 12px 2px; text-decoration: none; }
+.cu-op.peligro { color: #c0475e; }
+.cu-aviso { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 60; background: var(--r-tx); color: var(--r-bg); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: .9rem; transition: .2s; }
+.cu-aviso.ver { opacity: 1; transform: translate(-50%, 0); }

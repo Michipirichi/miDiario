@@ -57,10 +57,12 @@ function ramoDeEvento(e) { const h = horario(); return e.ramo && h.ramos[e.ramo]
 // ==========================================================
 //  NAVEGACIÓN
 // ==========================================================
-let vista = "inicio", ramoAbierto = null, diaSel = hoy0(), anoSel = null;
+let vista = "inicio", ramoAbierto = null, diaSel = hoy0(), anoSel = null, subCuaderno = null;
 function ruta() {
   const h = location.hash.slice(1);
+  subCuaderno = null;
   if (h.startsWith("ramo=")) { vista = "ramo"; ramoAbierto = decodeURIComponent(h.slice(5)); }
+  else if (h === "cuadernos" || h.startsWith("cuadernos=")) { vista = "cuadernos"; subCuaderno = h.split("=")[1] || null; }
   else vista = (Uni.usaMalla() ? ["malla", "notas", "horario"] : ["notas", "horario"]).includes(h) ? h : "inicio";
   pintar();
 }
@@ -70,14 +72,20 @@ document.querySelectorAll(".tabbar button").forEach(b => b.addEventListener("cli
   if (b.dataset.v === "inicio") ruta();
 }));
 function pintar() {
-  ["inicio", "malla", "notas", "ramo", "horario"].forEach(v => $("v-" + v).hidden = v !== vista);
+  ["inicio", "malla", "notas", "ramo", "horario", "cuadernos"].forEach(v => $("v-" + v).hidden = v !== vista);
   document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("activo", b.dataset.v === vista || (vista === "ramo" && b.dataset.v === "notas")));
-  $("titulo").textContent = { inicio: "Universidad", malla: "Malla", notas: "Notas", ramo: "Notas", horario: "Horario" }[vista];
+  $("titulo").textContent = { inicio: "Universidad", malla: "Malla", notas: "Notas", ramo: "Notas", horario: "Horario", cuadernos: "Cuadernos" }[vista];
   window.scrollTo(0, 0);
   if (vista === "inicio") pintarInicio();
   else if (vista === "malla") pintarMalla();
   else if (vista === "notas") pintarNotas();
   else if (vista === "ramo") pintarRamo();
+  else if (vista === "cuadernos") Cuadernos.mostrar($("v-cuadernos"), {
+    sec: "uni", ruta: "cuadernos", conRamos: true,
+    // los ramos de este semestre (del horario), con su color
+    grupos: () => Uni.ramosDelHorario().map(x => ({ k: x.k, n: x.r.n || Uni.nombre(x.k), color: PALETA[x.r.c || 0] })),
+    titulo: (k) => Uni.nombre(k)
+  }, subCuaderno);
   else pintarHorario();
 }
 

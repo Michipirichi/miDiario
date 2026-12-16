@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 31;
+const VERSION_API = 32;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -110,7 +110,11 @@ function doPost(e) {
       'universidad.sincronizar': (d) => sincronizarUniversidad_(d),
       'finanzas.sincronizar': (d) => sincronizarFinanzas_(d),
       'apuntes.agregarCita': (d) => agregarCitaApunte_(d),
-      'estudio.compartir': (d) => compartirEstudio_(d)
+      'estudio.compartir': (d) => compartirEstudio_(d),
+      'cuadernos.sincronizar': (d) => sincronizarCuadernos_(d),
+      'cuadernos.carpeta': (d) => carpetaCuaderno_(d),
+      'cuadernos.buscar': (d) => buscarCarpetas_(d),
+      'cuadernos.archivos': (d) => archivosCuadernos_(d)
     };
     const accion = acciones[pedido.accion];
     if (!accion) return json_({ ok: false, error: 'Acción desconocida: ' + pedido.accion });
@@ -1743,6 +1747,78 @@ function pasajeEnLinea_(d) {
  * Horario fijo (bloques por día de la semana), turnos por fecha, pendientes y ajustes (sueldo).
  * Un registro por fila, con sus datos en JSON: «fijo:…», «turno:…», «pend:…», «ajustes». */
 const COLUMNAS_TRABAJO = ['Id', 'Datos', 'Actualizado', 'Borrado'];
+/* =====================================================================
+ * CUADERNOS: carpetas de Drive vinculadas a un ramo (Universidad) o sueltas
+ *    (Universidad y Trabajo). La app solo las lee: muestra sus archivos y los
+ *    abre en Drive. Si un archivo se subió de nuevo («Clase (1).pdf»), se
+ *    muestra solo la versión más nueva.
+ * ===================================================================== */
+const COLUMNAS_CUADERNOS = ['Id', 'Datos', 'Actualizado', 'Borrado'];
+function sincronizarCuadernos_(d) {
+  const h = asegurarHoja_(abrirLibro_(), 'Cuadernos', COLUMNAS_CUADERNOS, [160, 520, 130, 70]);
+  const regs = mezclarTabla_(h, COLUMNAS_CUADERNOS, d.regs,
+    f => { if (esVerdad_(f[3])) return { borrado: true, t: Number(f[2]) || 0 }; let x = {}; try { x = JSON.parse(f[1] || '{}'); } catch (e) {} x.t = Number(f[2]) || 0; return x; },
+    (id, x) => { const datos = Object.assign({}, x); delete datos.t; delete datos.borrado; return [id, x.borrado ? '' : JSON.stringify(datos), x.t || 0, !!x.borrado]; },
+    x => { const l = JSON.parse(JSON.stringify(x)); l.t = Number(x.t) || Date.now(); return l; });
+  return { regs: regs };
+}
+function idCarpetaDe_(txt) {
+  const s = String(txt || '').trim();
+  const m = s.match(/folders\/([\w-]{10,})/) || s.match(/[?&]id=([\w-]{10,})/) || s.match(/^([\w-]{20,})$/);
+  return m ? m[1] : null;
+}
+function carpetaCuaderno_(d) {
+  const id = idCarpetaDe_(d.url);
+  if (!id) throw new Error('Ese enlace no parece de una carpeta de Drive. En Drive: carpeta › ⋮ › Copiar enlace.');
+  let f;
+  try { f = DriveApp.getFolderById(id); f.getName(); } catch (e) { throw new Error('No pude abrir esa carpeta. ¿Es de tu Drive o está compartida contigo?'); }
+  return { cid: id, n: f.getName() };
+}
+function buscarCarpetas_(d) {
+  const q = String(d.q || '').trim().replace(/[\\']/g, '\\$&');
+  if (q.length < 2) return { carpetas: [] };
+  const it = DriveApp.searchFolders("title contains '" + q + "' and trashed = false");
+  const r = [];
+  while (it.hasNext() && r.length < 25) {
+    const f = it.next();
+    let padre = '';
+    try { const ps = f.getParents(); if (ps.hasNext()) padre = ps.next().getName(); } catch (e) {}
+    r.push({ cid: f.getId(), n: f.getName(), padre: padre });
+  }
+  return { carpetas: r };
+}
+// "Clase 3 (2).pdf" y "Clase 3.pdf" son el mismo archivo subido de nuevo
+function nombreBase_(n) { return String(n || '').replace(/\s*\(\d+\)(?=\.[^.]+$|$)/, '').toLowerCase().trim(); }
+function archivosCuadernos_(d) {
+  const r = {};
+  (d.ids || []).slice(0, 40).forEach(cid => {
+    try {
+      const carpeta = DriveApp.getFolderById(cid);
+      const porNombre = {};
+      const it = carpeta.getFiles();
+      let n = 0;
+      while (it.hasNext() && n < 400) {
+        const f = it.next(); n++;
+        if (f.isTrashed()) continue;
+        const x = { id: f.getId(), n: f.getName(), m: f.getMimeType(), t: f.getLastUpdated().getTime(), url: f.getUrl() };
+        const k = nombreBase_(x.n);
+        if (!porNombre[k] || porNombre[k].t < x.t) porNombre[k] = x;
+      }
+      const subs = [];
+      const is = carpeta.getFolders();
+      while (is.hasNext() && subs.length < 50) {
+        const f = is.next();
+        if (!f.isTrashed()) subs.push({ id: f.getId(), n: f.getName(), m: 'carpeta', t: f.getLastUpdated().getTime(), url: f.getUrl() });
+      }
+      const archivos = Object.keys(porNombre).map(k => porNombre[k]).sort((a, b) => b.t - a.t);
+      r[cid] = { n: carpeta.getName(), archivos: subs.sort((a, b) => a.n.localeCompare(b.n)).concat(archivos) };
+    } catch (e) {
+      r[cid] = { error: 'No pude abrir esta carpeta (¿la borraste o dejó de estar compartida?).' };
+    }
+  });
+  return { carpetas: r };
+}
+
 function sincronizarTrabajo_(d) {
   const libro = abrirLibro_();
   const h = asegurarHoja_(libro, 'Trabajo', COLUMNAS_TRABAJO, [160, 520, 130, 70]);
