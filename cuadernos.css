@@ -50,3 +50,5 @@
 .cu-seg { display: flex; gap: 6px; }
 .cu-seg button { flex: 1; border: 1.5px solid var(--r-s1); background: none; color: var(--r-tx); border-radius: 10px; padding: 9px; font: inherit; font-weight: 600; }
 .cu-seg button.activo { border-color: var(--r-acc); background: color-mix(in srgb, var(--r-sel) 45%, transparent); }
+.cu-lista-ant { margin-top: 10px; max-height: 55dvh; overflow-y: auto; }
+.cu-lista-ant .cu-res { margin-bottom: 6px; }

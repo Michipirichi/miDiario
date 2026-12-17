@@ -84,7 +84,16 @@ function pintar() {
     sec: "uni", ruta: "cuadernos", conRamos: true,
     // los ramos de este semestre (del horario), con su color
     grupos: () => Uni.ramosDelHorario().map(x => ({ k: x.k, n: x.r.n || Uni.nombre(x.k), color: PALETA[x.r.c || 0] })),
-    titulo: (k) => Uni.nombre(k)
+    titulo: (k) => Uni.nombre(k),
+    // ramos de semestres anteriores: los de tus notas y, con malla, los aprobados o reprobados
+    anteriores: () => {
+      const actuales = new Set(Uni.ramosDelHorario().map(x => x.k));
+      const ks = new Set();
+      Object.entries(Uni.todos).forEach(([k, r]) => { if (r && (r.estado || r.per || r.nota || (r.ev && r.ev.length))) ks.add(k); });
+      if (Uni.usaMalla()) Uni.MALLA.forEach(r => { if (Uni.aprobado(r.c) || Uni.registro(r.c).estado === "reprobado") ks.add(r.c); });
+      return [...ks].filter(k => !actuales.has(k)).map(k => ({ k, n: Uni.nombre(k), per: (Uni.todos[k] || {}).per || "" }))
+        .sort((a, b) => (b.per || "").localeCompare(a.per || "") || a.n.localeCompare(b.n, "es"));
+    }
   }, subCuaderno);
   else pintarHorario();
 }

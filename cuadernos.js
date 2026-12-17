@@ -96,8 +96,9 @@ const Cuadernos = (() => {
     if (grupoAbierto != null) return pintarGrupo(grupoAbierto);
     const grupos = op.grupos();
     const conVinculo = new Set(vivos().map(([, r]) => r.g || ""));
-    // ramos de antes que todavía tienen carpetas
-    conVinculo.forEach(g => { if (g && !grupos.some(x => x.k === g)) grupos.push({ k: g, n: op.titulo(g), color: "var(--r-s1)", antiguo: true }); });
+    // ramos de semestres anteriores que tienen carpetas
+    const antiguos = [...conVinculo].filter(g => g && !grupos.some(x => x.k === g)).map(g => ({ k: g, n: op.titulo(g), color: "var(--r-mu)" }))
+      .sort((a, b) => a.n.localeCompare(b.n, "es"));
     let h = '<p class="cu-cargando" hidden>Actualizando…</p>';
     if (op.conRamos) {
       h += '<h2 class="h-sec">Por ramo</h2>';
@@ -108,6 +109,12 @@ const Cuadernos = (() => {
           `<span class="cu-txt"><b>${esc(g.n)}</b><small class="${l.length ? "" : "cu-vincular"}">${l.length ? esc(resumen(l)) : "+ Vincular carpeta"}</small></span>` +
           (l.length ? '<span class="cu-flecha">›</span>' : "") + "</button>";
       }).join("");
+      if (op.anteriores) {
+        h += '<h2 class="h-sec">Ramos anteriores</h2>';
+        h += antiguos.map(g => `<button class="cu-ramo" data-g="${esc(g.k)}"><span class="cu-barra" style="background:${g.color}"></span>` +
+          `<span class="cu-txt"><b>${esc(g.n)}</b><small>${esc(resumen(deGrupo(g.k)))}</small></span><span class="cu-flecha">›</span></button>`).join("");
+        h += '<button class="btn-linea cu-agregar-anterior">+ Vincular a un ramo anterior</button>';
+      }
       h += '<h2 class="h-sec">Otras carpetas</h2>';
     }
     const sueltas = deGrupo("");
@@ -122,6 +129,25 @@ const Cuadernos = (() => {
     }));
     cont.querySelectorAll(".cu-ramo[data-c]").forEach(b => b.addEventListener("click", () => abrirGrupo("c:" + b.dataset.c)));
     cont.querySelector(".cu-agregar-suelta").addEventListener("click", () => abrirAgregar(""));
+    const ant = cont.querySelector(".cu-agregar-anterior");
+    if (ant) ant.addEventListener("click", elegirAnterior);
+  }
+
+  // Elegir un ramo ya cursado (de tus notas o de la malla) y vincularle una carpeta
+  function elegirAnterior() {
+    const l = op.anteriores();
+    abrir(`<p class="hoja-titulo">Ramo anterior</p>
+      <input id="cu-filtro" class="cu-campo" placeholder="Buscar ramo">
+      <div id="cu-lista-ant" class="cu-lista-ant"></div>`);
+    const pintarL = () => {
+      const q = $("cu-filtro").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const f = l.filter(x => !q || (x.n + " " + x.k).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q));
+      $("cu-lista-ant").innerHTML = f.length ? f.map((x, i) => `<button class="cu-res" data-i="${l.indexOf(x)}"><span class="cu-txt"><b>${esc(x.n)}</b><small>${esc([x.k.startsWith("R-") ? "" : x.k, x.per].filter(Boolean).join(" · "))}</small></span></button>`).join("")
+        : '<p class="cu-nota">No encontré ramos anteriores. Aparecen los que tienen notas o están aprobados en la malla.</p>';
+      $("cu-lista-ant").querySelectorAll(".cu-res").forEach(b => b.addEventListener("click", () => abrirAgregar(l[+b.dataset.i].k)));
+    };
+    $("cu-filtro").addEventListener("input", pintarL);
+    pintarL();
   }
   function abrirGrupo(g) { location.hash = op.ruta + "=" + encodeURIComponent(g); }
 
@@ -268,7 +294,7 @@ const Cuadernos = (() => {
   function abrirOpciones(id) {
     const r = datos.regs[id];
     if (!r) return;
-    const ramos = op.conRamos ? op.grupos() : [];
+    const ramos = op.conRamos ? op.grupos().concat(op.anteriores ? op.anteriores() : []) : [];
     abrir(`<p class="hoja-titulo">📁 ${esc(r.n)}</p>
       <a class="cu-op" href="https://drive.google.com/drive/folders/${encodeURIComponent(r.cid)}" target="_blank" rel="noopener">Abrir en Google Drive</a>
       <button class="cu-op" id="cu-recargar">Actualizar archivos</button>
