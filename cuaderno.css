@@ -1,0 +1,40 @@
+/* ===== Cuaderno a mano (usa las variables de biblia.css) ===== */
+[hidden] { display: none !important; }
+body.cuaderno { background: var(--r-s1); margin: 0; font-family: var(--f-ui); color: var(--r-tx); overscroll-behavior-y: none; }
+.cz-cab { position: sticky; top: 0; z-index: 10; background: var(--r-bg); border-bottom: 1px solid var(--r-s1); padding-top: env(safe-area-inset-top); }
+.cz-fila { display: flex; align-items: center; gap: 4px; padding: 6px 8px 2px; }
+.cz-ib { flex: none; width: 38px; height: 38px; border: 0; background: none; color: var(--r-tx); border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.cz-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cz-ib:disabled { opacity: .3; }
+.cz-ib.activo, .cz-ib[aria-pressed="true"] { background: color-mix(in srgb, var(--r-sel) 55%, transparent); color: var(--r-acc); }
+.cz-nombre { flex: 1; min-width: 0; border: 0; background: none; color: var(--r-tx); font: 700 1rem var(--f-ui); text-align: left; padding: 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cz-estado { flex: none; font-size: .75rem; color: var(--r-mu); white-space: nowrap; }
+.cz-herr { display: flex; align-items: center; gap: 2px; padding: 2px 8px 6px; overflow-x: auto; scrollbar-width: none; }
+.cz-herr::-webkit-scrollbar { display: none; }
+.cz-sep { flex: none; width: 1px; height: 22px; background: var(--r-s1); margin: 0 5px; }
+.cz-colores, .cz-grosores { display: flex; align-items: center; gap: 4px; flex: none; }
+.cz-color { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 0; padding: 0; position: relative; cursor: pointer; }
+.cz-color.activo::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--r-tx); }
+.cz-grosor { flex: none; width: 30px; height: 30px; border: 0; background: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cz-grosor i { display: block; border-radius: 50%; background: var(--r-tx); }
+.cz-grosor.activo { background: color-mix(in srgb, var(--r-sel) 55%, transparent); }
+.cz-hojas { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 8px 20px; }
+.cz-hoja { position: relative; background: #fff; box-shadow: 0 1px 4px rgba(40, 35, 50, .18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cz-hoja canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cz-hoja .cz-num { position: absolute; right: 8px; bottom: 6px; font-size: .68rem; color: #a9a3b3; pointer-events: none; }
+.cz-mas-hoja { display: block; margin: 0 auto 40px; border: 1.5px dashed var(--r-mu); background: transparent; color: var(--r-mu); font: 700 .95rem var(--f-ui); border-radius: 12px; padding: 12px 28px; }
+.cz-pista { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--r-tx); color: var(--r-bg); padding: 9px 16px; border-radius: 999px; font-size: .82rem; width: max-content; max-width: 90vw; text-align: center; z-index: 20; }
+.cz-seg { display: flex; gap: 6px; margin-bottom: 10px; }
+.cz-seg button { flex: 1; border: 1.5px solid var(--r-s1); background: none; color: var(--r-tx); border-radius: 10px; padding: 9px; font: 600 .9rem var(--f-ui); }
+.cz-seg button.activo { border-color: var(--r-acc); background: color-mix(in srgb, var(--r-sel) 45%, transparent); }
+.cz-op { display: block; width: 100%; border: 0; border-top: 1px solid var(--r-s1); background: none; color: var(--r-tx); font: 600 .95rem var(--f-ui); text-align: left; padding: 12px 2px; text-decoration: none; }
+.cz-op.peligro { color: #c0475e; }
+#cz-menu { z-index: 40; }
+#cz-velo { z-index: 35; }
+.cz-aviso { position: fixed; left: 50%; top: 110px; transform: translate(-50%, -10px); opacity: 0; pointer-events: none; z-index: 50; background: var(--r-tx); color: var(--r-bg); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: .88rem; transition: .2s; max-width: 90vw; text-align: center; }
+.cz-aviso.ver { opacity: 1; transform: translate(-50%, 0); }
+.cz-cargando { text-align: center; color: var(--r-mu); padding: 60px 20px; }
+@media (max-width: 620px) {
+  .cz-herr { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
+  .cz-herr .cz-sep:nth-of-type(2) { display: none; }
+}

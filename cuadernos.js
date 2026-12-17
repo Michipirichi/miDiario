@@ -72,6 +72,7 @@ const Cuadernos = (() => {
   function tipoDe(m, n) {
     m = m || ""; n = (n || "").toLowerCase();
     if (m === "carpeta") return ["📁", "carpeta"];
+    if (m === "cuaderno") return ["✎", "cuaderno"];
     if (/pdf/.test(m) || n.endsWith(".pdf")) return ["PDF", "pdf"];
     if (/image\//.test(m)) return ["IMG", "img"];
     if (/video\//.test(m)) return ["VID", "vid"];
@@ -137,6 +138,7 @@ const Cuadernos = (() => {
     }
     let h = `<div class="cu-cab"><button class="cu-volver" aria-label="Volver">‹</button><b>${esc(titulo)}</b>` +
       (g.startsWith("c:") ? "" : '<button class="cu-mas">+ Carpeta</button>') + "</div>";
+    if (lista.length) h += '<button class="cu-nuevo">✎ Nuevo cuaderno</button>';
     if (color) h = h.replace('class="cu-cab"', `class="cu-cab" style="--cu-color:${color}"`);
     h += '<p class="cu-cargando" hidden>Actualizando…</p>';
     if (!lista.length) h += '<p class="vacio">Este ramo no tiene carpetas vinculadas.</p>';
@@ -148,6 +150,9 @@ const Cuadernos = (() => {
       else if (!a.archivos.length) h += '<p class="cu-nota">Esta carpeta está vacía.</p>';
       else h += a.archivos.map(x => {
         const [et, cls] = tipoDe(x.m, x.n);
+        if (x.m === "cuaderno")   // cuaderno a mano: se abre en el editor de la app
+          return `<a class="cu-arch" href="cuaderno.html?id=${encodeURIComponent(x.id)}&c=${encodeURIComponent(r.cid)}&n=${encodeURIComponent(x.n)}"><span class="cu-tipo ${cls}">${et}</span>` +
+            `<span class="cu-txt"><b>${esc(x.n)}</b><small>Cuaderno · ${esc(fechaCorta(x.t))}</small></span></a>`;
         return `<a class="cu-arch" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="cu-tipo ${cls}">${esc(et)}</span>` +
           `<span class="cu-txt"><b>${esc(x.m === "carpeta" ? x.n : sinExt(x.n))}</b><small>${esc(fechaCorta(x.t))}</small></span></a>`;
       }).join("");
@@ -158,6 +163,41 @@ const Cuadernos = (() => {
     const mas = cont.querySelector(".cu-mas");
     if (mas) mas.addEventListener("click", () => abrirAgregar(g));
     cont.querySelectorAll(".cu-menu").forEach(b => b.addEventListener("click", () => abrirOpciones(b.dataset.id)));
+    const nuevo = cont.querySelector(".cu-nuevo");
+    if (nuevo) nuevo.addEventListener("click", () => abrirNuevoCuaderno(lista));
+  }
+
+  // ---------- Cuaderno a mano nuevo ----------
+  function abrirNuevoCuaderno(lista) {
+    if (!conectado()) { avisar("Para crear un cuaderno, la app tiene que estar conectada a tu script de Google."); return; }
+    const hoy = new Date().toLocaleDateString("es-CL", { day: "numeric", month: "short" });
+    abrir(`<p class="hoja-titulo">Nuevo cuaderno</p>
+      <label class="cu-etq">Nombre<input id="cu-nombre-cuad" class="cu-campo" maxlength="120" value="Clase ${esc(hoy)}"></label>
+      ${lista.length > 1 ? `<label class="cu-etq">Carpeta<select id="cu-carpeta-cuad" class="cu-campo">${lista.map(([, r]) => `<option value="${esc(r.cid)}">${esc(r.n)}</option>`).join("")}</select></label>` : ""}
+      <p class="cu-etq">Hoja carta</p>
+      <div class="cu-seg" id="cu-fondo-cuad"><button data-f="c" class="activo">Cuadriculada</button><button data-f="b">En blanco</button></div>
+      <button id="cu-crear-cuad" class="cu-btn" style="margin-top:14px">Crear y abrir</button>
+      <p id="cu-error" class="cu-nota error" hidden></p>`);
+    let fondo = "c";
+    document.querySelectorAll("#cu-fondo-cuad button").forEach(b => b.addEventListener("click", () => {
+      fondo = b.dataset.f;
+      document.querySelectorAll("#cu-fondo-cuad button").forEach(x => x.classList.toggle("activo", x === b));
+    }));
+    $("cu-crear-cuad").addEventListener("click", async (e) => {
+      const nombre = $("cu-nombre-cuad").value.trim();
+      const err = $("cu-error");
+      if (!nombre) { err.textContent = "Ponle un nombre."; err.hidden = false; return; }
+      const cid = $("cu-carpeta-cuad") ? $("cu-carpeta-cuad").value : lista[0][1].cid;
+      e.currentTarget.disabled = true; e.currentTarget.textContent = "Creando…";
+      try {
+        const r = await Nube.llamar("cuadernos.guardar", { cid, nombre, trazos: JSON.stringify({ v: 1, papel: "carta", hojas: [{ f: fondo, s: [] }] }) });
+        if (archivos[cid]) { archivos[cid].t = 0; guardarLS(CLAVE_ARCH, archivos); }
+        location.href = "cuaderno.html?id=" + encodeURIComponent(r.id) + "&c=" + encodeURIComponent(cid) + "&n=" + encodeURIComponent(r.n);
+      } catch (x) {
+        err.textContent = x.sinConexion ? "Sin conexión. Inténtalo de nuevo cuando tengas internet." : x.message; err.hidden = false;
+        e.currentTarget.disabled = false; e.currentTarget.textContent = "Crear y abrir";
+      }
+    });
   }
 
   // ---------- Hojas: agregar carpeta y opciones ----------

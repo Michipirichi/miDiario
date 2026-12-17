@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 32;
+const VERSION_API = 33;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -114,7 +114,10 @@ function doPost(e) {
       'cuadernos.sincronizar': (d) => sincronizarCuadernos_(d),
       'cuadernos.carpeta': (d) => carpetaCuaderno_(d),
       'cuadernos.buscar': (d) => buscarCarpetas_(d),
-      'cuadernos.archivos': (d) => archivosCuadernos_(d)
+      'cuadernos.archivos': (d) => archivosCuadernos_(d),
+      'cuadernos.leer': (d) => leerCuaderno_(d),
+      'cuadernos.guardar': (d) => guardarCuaderno_(d),
+      'cuadernos.borrar': (d) => borrarCuaderno_(d)
     };
     const accion = acciones[pedido.accion];
     if (!accion) return json_({ ok: false, error: 'Acción desconocida: ' + pedido.accion });
@@ -1794,29 +1797,79 @@ function archivosCuadernos_(d) {
   (d.ids || []).slice(0, 40).forEach(cid => {
     try {
       const carpeta = DriveApp.getFolderById(cid);
-      const porNombre = {};
+      const porNombre = {}, cuadernos = [], pdfDeCuaderno = {};
       const it = carpeta.getFiles();
       let n = 0;
       while (it.hasNext() && n < 400) {
         const f = it.next(); n++;
         if (f.isTrashed()) continue;
-        const x = { id: f.getId(), n: f.getName(), m: f.getMimeType(), t: f.getLastUpdated().getTime(), url: f.getUrl() };
+        const nombre = f.getName();
+        if (SUFIJO_CUADERNO_.test(nombre)) {   // cuaderno a mano de la app (sus trazos); su PDF no se repite en la lista
+          const pdf = (String(f.getDescription() || '').match(/pdf=([\w-]+)/) || [])[1];
+          if (pdf) pdfDeCuaderno[pdf] = true;
+          cuadernos.push({ id: f.getId(), n: nombre.replace(SUFIJO_CUADERNO_, ''), m: 'cuaderno', t: f.getLastUpdated().getTime(), url: f.getUrl(), pdf: pdf || '' });
+          continue;
+        }
+        const x = { id: f.getId(), n: nombre, m: f.getMimeType(), t: f.getLastUpdated().getTime(), url: f.getUrl() };
         const k = nombreBase_(x.n);
         if (!porNombre[k] || porNombre[k].t < x.t) porNombre[k] = x;
       }
+      Object.keys(porNombre).forEach(k => { if (pdfDeCuaderno[porNombre[k].id]) delete porNombre[k]; });
       const subs = [];
       const is = carpeta.getFolders();
       while (is.hasNext() && subs.length < 50) {
         const f = is.next();
         if (!f.isTrashed()) subs.push({ id: f.getId(), n: f.getName(), m: 'carpeta', t: f.getLastUpdated().getTime(), url: f.getUrl() });
       }
-      const archivos = Object.keys(porNombre).map(k => porNombre[k]).sort((a, b) => b.t - a.t);
+      const archivos = Object.keys(porNombre).map(k => porNombre[k]).concat(cuadernos).sort((a, b) => b.t - a.t);
       r[cid] = { n: carpeta.getName(), archivos: subs.sort((a, b) => a.n.localeCompare(b.n)).concat(archivos) };
     } catch (e) {
       r[cid] = { error: 'No pude abrir esta carpeta (¿la borraste o dejó de estar compartida?).' };
     }
   });
   return { carpetas: r };
+}
+
+// ---- Cuadernos a mano: «Nombre.cuaderno» guarda los trazos (para seguir editando)
+//      y «Nombre.pdf» es la copia para leer en cualquier parte. ----
+const SUFIJO_CUADERNO_ = /\.cuaderno$/i;
+function nombreCuaderno_(n) { return String(n || '').replace(/[\\/:*?"<>|\n\r]+/g, ' ').replace(SUFIJO_CUADERNO_, '').trim().slice(0, 120) || 'Cuaderno'; }
+function leerCuaderno_(d) {
+  const f = DriveApp.getFileById(d.id);
+  if (f.isTrashed()) throw new Error('Este cuaderno está en la papelera de Drive.');
+  const pdf = (String(f.getDescription() || '').match(/pdf=([\w-]+)/) || [])[1] || '';
+  return { id: f.getId(), n: f.getName().replace(SUFIJO_CUADERNO_, ''), trazos: f.getBlob().getDataAsString(), t: f.getLastUpdated().getTime(), pdf: pdf };
+}
+function guardarCuaderno_(d) {
+  const nombre = nombreCuaderno_(d.nombre);
+  let f;
+  if (d.id) {
+    f = DriveApp.getFileById(d.id);
+    f.setContent(String(d.trazos || ''));
+    if (f.getName() !== nombre + '.cuaderno') f.setName(nombre + '.cuaderno');
+  } else {
+    const carpeta = DriveApp.getFolderById(d.cid);
+    f = carpeta.createFile(nombre + '.cuaderno', String(d.trazos || ''), 'application/json');
+  }
+  let pdf = (String(f.getDescription() || '').match(/pdf=([\w-]+)/) || [])[1] || '';
+  if (d.pdf) {   // PDF nuevo: se crea uno y el anterior va a la papelera
+    const blob = Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', nombre + '.pdf');
+    const carpeta = DriveApp.getFolderById(d.cid);
+    const nuevo = carpeta.createFile(blob);
+    if (pdf) { try { DriveApp.getFileById(pdf).setTrashed(true); } catch (e) {} }
+    pdf = nuevo.getId();
+  } else if (pdf && d.renombrar) {
+    try { DriveApp.getFileById(pdf).setName(nombre + '.pdf'); } catch (e) {}
+  }
+  f.setDescription('Cuaderno de Mi Diario · pdf=' + pdf);
+  return { id: f.getId(), n: nombre, pdf: pdf, t: f.getLastUpdated().getTime() };
+}
+function borrarCuaderno_(d) {
+  const f = DriveApp.getFileById(d.id);
+  const pdf = (String(f.getDescription() || '').match(/pdf=([\w-]+)/) || [])[1];
+  f.setTrashed(true);
+  if (pdf) { try { DriveApp.getFileById(pdf).setTrashed(true); } catch (e) {} }
+  return { borrado: true };
 }
 
 function sincronizarTrabajo_(d) {

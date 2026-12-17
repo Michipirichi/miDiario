@@ -45,3 +45,8 @@
 .cu-op.peligro { color: #c0475e; }
 .cu-aviso { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 60; background: var(--r-tx); color: var(--r-bg); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: .9rem; transition: .2s; }
 .cu-aviso.ver { opacity: 1; transform: translate(-50%, 0); }
+.cu-nuevo { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--r-acc); color: #fff; font: inherit; font-weight: 700; padding: 11px; margin: 0 0 12px; }
+.cu-tipo.cuaderno { background: color-mix(in srgb, var(--r-sel) 60%, transparent); color: var(--r-acc); font-size: 1.1rem; }
+.cu-seg { display: flex; gap: 6px; }
+.cu-seg button { flex: 1; border: 1.5px solid var(--r-s1); background: none; color: var(--r-tx); border-radius: 10px; padding: 9px; font: inherit; font-weight: 600; }
+.cu-seg button.activo { border-color: var(--r-acc); background: color-mix(in srgb, var(--r-sel) 45%, transparent); }

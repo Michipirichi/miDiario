@@ -69,8 +69,9 @@
 
 - [x] Cuadernos: carpetas de Drive por ramo (Universidad) y sueltas (Universidad y Trabajo)
 
-## Idea en pausa: cuaderno a mano para la universidad (estilo Samsung Notes)
-Michi aún está pensando si lo necesita (Samsung Notes ya le funciona). No programar hasta que lo confirme.
+## Cuaderno a mano (dentro de Cuadernos)
+- [x] Etapa 1: cuadernos nuevos (hojas carta en cascada, cuadriculada o en blanco), lápiz con presión, destacador, goma, deshacer, dedo opcional; trazos en «Nombre.cuaderno» + PDF al salir
+- [ ] Dibujar sobre PDF e imágenes existentes (guardar copia «– anotado»)
 - Cuadernos por ramo (dentro de Universidad), páginas tamaño hoja en cascada (bajando).
 - S Pen dibuja (con presión); el dedo mueve la hoja; botón de manito para dibujar con el dedo en el celular.
 - Etapa 1: lápiz, destacador, goma, deshacer/rehacer, colores de la paleta, fondos (cuadriculado, rayado, blanco, puntos), guardado en Drive.
