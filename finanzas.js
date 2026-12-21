@@ -70,6 +70,15 @@ const fijos = () => Object.entries(config).filter(([k, f]) => k.startsWith("fijo
 const deudas = () => Object.entries(config).filter(([k, d]) => k.startsWith("deuda:") && d && !d.borrado).map(([k, d]) => Object.assign({ id: k.slice(6) }, d));
 const pagosDeuda = (id) => vivos().filter(([, m]) => m.deuda === id && m.tipo === "gasto").map(([, m]) => m);
 const metas = () => Object.entries(config).filter(([k, m]) => k.startsWith("meta:") && m && !m.borrado).map(([k, m]) => Object.assign({ id: k.slice(5) }, m));
+// Metas que usan la alcancía, en orden de prioridad
+const metasAlcancia = () => metas().filter(m => m.alc).sort((a, b) => (a.o || 0) - (b.o || 0) || String(a.id).localeCompare(String(b.id)));
+// La alcancía llena las metas marcadas en orden: primero la 1, cuando se completa sigue con la 2…
+function repartoAlcancia(alcancia) {
+  let queda = Math.max(0, alcancia);
+  const r = {};
+  metasAlcancia().forEach(m => { const v = Math.min(queda, m.obj || 0); r[m.id] = v; queda -= v; });
+  return { lleva: r, libre: queda };
+}
 
 // ---------- Gastos e ingresos fijos: se crean solos este mes (y el anterior, si faltó) ----------
 function crearFijos() {
@@ -255,10 +264,14 @@ function pintar() {
     return `<div class="cat-fila"><span class="n"><span>${esc(c.e)}</span><span>${esc(c.n)}</span></span><span class="m">${plata(monto)}</span>` +
       `<span class="barra-av"><i style="width:${monto / (c.tope || max) * 100}%;background:${PALETA[c.c || 0]}"></i></span>${tope}</div>`;
   }).join("") || '<p class="vacio-mini">Sin gastos este mes.</p>';
-  // metas
-  const ms = metas();
-  $("metas").innerHTML = ms.map(m => `<button class="meta" data-id="${m.id}"><span class="fila"><span>${esc(m.n)}</span><span>${plata(m.lleva || 0)} / ${plata(m.obj || 0)}${(m.lleva || 0) >= (m.obj || 0) && m.obj ? " ✓" : ""}</span></span>` +
-    `<span class="barra-av"><i style="width:${m.obj ? Math.min(100, (m.lleva || 0) / m.obj * 100) : 0}%;background:var(--c-menta, #bfdccf)"></i></span></button>`).join("") ||
+  // metas (las marcadas «usar la alcancía» se llenan en orden con lo que hay en la alcancía)
+  const rep = repartoAlcancia(s.alcancia);
+  const ms = metasAlcancia().concat(metas().filter(m => !m.alc));
+  $("metas").innerHTML = ms.map(m => {
+    const lleva = m.alc ? rep.lleva[m.id] || 0 : m.lleva || 0;
+    return `<button class="meta" data-id="${m.id}"><span class="fila"><span>${m.alc ? "🐷 " : ""}${esc(m.n)}</span><span>${plata(lleva)} / ${plata(m.obj || 0)}${lleva >= (m.obj || 0) && m.obj ? " ✓" : ""}</span></span>` +
+      `<span class="barra-av"><i style="width:${m.obj ? Math.min(100, lleva / m.obj * 100) : 0}%;background:var(--c-menta, #bfdccf)"></i></span></button>`;
+  }).join("") + (metasAlcancia().length && rep.libre > 0 ? `<p class="vacio-mini">🐷 Ahorro libre en la alcancía: ${plata(rep.libre)}</p>` : "") ||
     '<p class="vacio-mini">Tu ahorro es general. Si quieres juntar para algo en especial, crea una meta.</p>';
   $("metas").querySelectorAll(".meta").forEach(b => b.addEventListener("click", () => abrirMeta(b.dataset.id)));
   // movimientos del mes
@@ -550,15 +563,37 @@ function abrirMeta(id) {
   $("hme-n").value = m.n || "";
   $("hme-obj").value = m.obj ? miles(m.obj) : "";
   $("hme-lleva").value = m.lleva ? miles(m.lleva) : "";
+  $("hme-alc").checked = !!m.alc;
+  // prioridad: posición entre las metas que usan la alcancía
+  const otras = metasAlcancia().filter(x => x.id !== id);
+  const pos = m.alc ? metasAlcancia().findIndex(x => x.id === id) : otras.length;
+  $("hme-orden").innerHTML = Array.from({ length: otras.length + 1 }, (_, i) => `<option value="${i}">${i + 1}${i === 0 ? " (la primera)" : ""}</option>`).join("");
+  $("hme-orden").value = String(Math.max(0, pos));
+  pintarMetaAlc();
   $("hme-borrar").style.visibility = id ? "visible" : "hidden";
   abrirHoja("hoja-meta");
 }
+function pintarMetaAlc() {
+  const si = $("hme-alc").checked;
+  $("hme-fila-lleva").hidden = si;
+  $("hme-fila-orden").hidden = !si;
+  $("hme-nota").hidden = !si;
+}
+$("hme-alc").addEventListener("change", pintarMetaAlc);
 $("btn-meta").addEventListener("click", () => abrirMeta(null));
 $("hme-cancelar").addEventListener("click", cerrarHoja);
 $("hme-guardar").addEventListener("click", () => {
   const n = $("hme-n").value.trim();
   if (!n) { aviso("Ponle un nombre a la meta"); return; }
-  cambiarConfig("meta:" + (metaSel || nuevoId("t")), { n, obj: aNumero($("hme-obj").value), lleva: aNumero($("hme-lleva").value) });
+  const id = metaSel || nuevoId("t");
+  const alc = $("hme-alc").checked;
+  if (alc) {   // reordenar las prioridades: esta meta queda en la posición elegida
+    const otras = metasAlcancia().filter(x => x.id !== id);
+    const pos = Math.min(+$("hme-orden").value || 0, otras.length);
+    otras.splice(pos, 0, { id });
+    otras.forEach((x, i) => { if (x.id !== id && (config["meta:" + x.id].o || 0) !== i) cambiarConfig("meta:" + x.id, Object.assign({}, config["meta:" + x.id], { o: i })); });
+    cambiarConfig("meta:" + id, { n, obj: aNumero($("hme-obj").value), alc: true, o: pos });
+  } else cambiarConfig("meta:" + id, { n, obj: aNumero($("hme-obj").value), lleva: aNumero($("hme-lleva").value) });
   cerrarHoja();
 });
 $("hme-borrar").addEventListener("click", () => { if (metaSel && confirm("¿Eliminar esta meta?")) { cambiarConfig("meta:" + metaSel, null); cerrarHoja(); } });

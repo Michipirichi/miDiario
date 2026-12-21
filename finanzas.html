@@ -134,10 +134,13 @@
     <div class="hoja-asa"></div>
     <p class="hoja-titulo-grande" id="hme-tit">Nueva meta</p>
     <input id="hme-n" class="campo" type="text" maxlength="60" placeholder="Nombre (ej.: Notebook nuevo)">
+    <label class="interruptor"><input type="checkbox" id="hme-alc"> <span>Usar la plata de la alcancía</span></label>
     <div class="fila-2">
       <label class="etq">Cuánto necesitas<input id="hme-obj" class="campo" type="text" inputmode="numeric" placeholder="$ 0"></label>
-      <label class="etq">Cuánto llevas<input id="hme-lleva" class="campo" type="text" inputmode="numeric" placeholder="$ 0"></label>
+      <label class="etq" id="hme-fila-lleva">Cuánto llevas<input id="hme-lleva" class="campo" type="text" inputmode="numeric" placeholder="$ 0"></label>
+      <label class="etq" id="hme-fila-orden" hidden>Prioridad<select id="hme-orden" class="campo"></select></label>
     </div>
+    <p id="hme-nota" class="nota-campo" hidden>La alcancía llena primero la meta de prioridad 1; cuando se completa, sigue con la 2, y así.</p>
     <div class="acciones"><button id="hme-borrar" class="peligro">Eliminar</button><button id="hme-cancelar">Cancelar</button><button id="hme-guardar" class="principal">Guardar</button></div>
   </section>
 
