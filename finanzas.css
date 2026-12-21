@@ -112,3 +112,8 @@
 .pp.hecho .tx b, .pp.hecho .m { color: var(--r-mu); text-decoration: line-through; }
 
 .btn-mover { display: block; width: 100%; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--c-menta, #bfdccf) 55%, var(--r-bg)); color: var(--r-tx); font: inherit; font-weight: 700; padding: 13px; margin: 4px 0 14px; }
+.pp-prox { margin-top: 8px; font-size: .85rem; color: var(--r-mu, #8a8494); }
+.pp-prox summary { cursor: pointer; padding: 6px 2px; font-weight: 600; list-style-position: inside; }
+.pp-prox-fila { display: flex; flex-direction: column; align-items: flex-start; width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 6px 4px 6px 18px; }
+.pp-prox-fila span { color: var(--r-tx, #3a3340); font-weight: 600; }
+.pp-prox-fila small { font-size: .78rem; }

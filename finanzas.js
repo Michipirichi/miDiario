@@ -157,7 +157,7 @@ const fechaCorta = (f) => { const d = new Date(f + "T12:00:00"); return ["dom", 
 // ==========================================================
 //  PINTAR
 // ==========================================================
-let mesSel = hoyIso().slice(0, 7);
+let mesSel = hoyIso().slice(0, 7), verProximas = false;
 function moverMes(n) {
   const d = new Date(+mesSel.slice(0, 4), +mesSel.slice(5, 7) - 1 + n, 1);
   mesSel = iso(d).slice(0, 7);
@@ -169,7 +169,7 @@ $("mes-tit").addEventListener("click", () => { mesSel = hoyIso().slice(0, 7); pi
 
 function pintarPorPagar(s) {
   const pd = pendientesDA(), hoy = hoyIso();
-  const filas = [];
+  const filas = [], proximas = [];
   let total = 0;
   if (pd.diezmo.falta > 0) { total += pd.diezmo.falta; filas.push({ tipo: "diezmo", t: "🙏 Diezmo", sub: "De " + nombreMeses(pd.diezmo.meses), monto: pd.diezmo.falta }); }
   if (pd.ahorro.falta > 0) { total += pd.ahorro.falta; filas.push({ tipo: "ahorro", t: "🐷 Ahorro", sub: "Pasar a la alcancía · de " + nombreMeses(pd.ahorro.meses), monto: pd.ahorro.falta }); }
@@ -181,6 +181,8 @@ function pintarPorPagar(s) {
       if (dias <= 7) filas.push({ tipo: "deuda", id: d.id, t: d.n, sub: "Pagado el " + fechaCorta(ultimo), monto: d.monto, hecho: true });
       return;
     }
+    // lo que vence en un mes que todavía no llega se guarda aparte (no se cuenta como pendiente)
+    if (d.f && d.f.slice(0, 7) > hoy.slice(0, 7)) { proximas.push(d); return; }
     total += falta;
     let sub = pagado ? "Abonaste " + plata(pagado) + " de " + plata(d.monto) : "";
     let venc = false;
@@ -201,6 +203,24 @@ function pintarPorPagar(s) {
     cont.appendChild(el);
   });
   if (!filas.length) cont.innerHTML = '<p class="vacio-mini">Nada pendiente. Si alguien paga algo por ti, anótalo aquí con «+ Agregar».</p>';
+  if (proximas.length) {   // los de meses que vienen: una línea que se despliega
+    const det = document.createElement("details");
+    det.className = "pp-prox";
+    det.open = verProximas;
+    det.addEventListener("toggle", () => { verProximas = det.open; });
+    const suma = proximas.reduce((a, d) => a + d.monto - pagosDeuda(d.id).reduce((x, m) => x + m.monto, 0), 0);
+    det.innerHTML = `<summary>${proximas.length === 1 ? "1 pago" : proximas.length + " pagos"} para más adelante · ${plata(suma)}</summary>`;
+    proximas.forEach(d => {
+      const b = document.createElement("button");
+      b.className = "pp-prox-fila";
+      b.innerHTML = "<span></span><small></small>";
+      b.querySelector("span").textContent = d.n + " · " + plata(d.monto);
+      b.querySelector("small").textContent = "Aparece en " + MESES[+d.f.slice(5, 7) - 1].toLowerCase() + " · vence el " + fechaCorta(d.f);
+      b.addEventListener("click", () => abrirDeuda(d.id));
+      det.appendChild(b);
+    });
+    cont.appendChild(det);
+  }
   $("s-despues").hidden = !total;
   $("s-despues").textContent = "Después de pagar lo pendiente: " + plata(s.banco - total);
 }
