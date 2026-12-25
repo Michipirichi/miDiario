@@ -30,8 +30,17 @@ const Juegos = (() => {
     Object.entries(datos.regs).forEach(([k, r]) => {
       if (k.startsWith("c:u") && r && !r.borrado) lista.push(Object.assign(deReg(r), { id: k.slice(2), propio: true }));
     });
-    return lista;
+    return lista.map(p => Object.assign({ tipo: "p" }, p));
   }
+  // ---------- Mis versículos para memorizar ----------
+  function versiculos() {
+    return Object.entries(datos.regs).filter(([k, r]) => k.startsWith("v:") && r && !r.borrado)
+      .map(([k, r]) => ({ tipo: "v", id: "v-" + k.slice(2), pid: k.slice(2), ref: r.ref, o: r.o || "", f: r.f || "" }))
+      .sort((a, b) => (b.f || "").localeCompare(a.f || ""));
+  }
+  const tieneVersiculo = (pid) => { const r = datos.regs["v:" + pid]; return !!(r && !r.borrado); };
+  function agregarVersiculo(pid, ref, origen) { if (!tieneVersiculo(pid)) poner("v:" + pid, { ref, o: origen || "", f: hoy() }); }
+  function quitarVersiculo(pid) { poner("v:" + pid, { borrado: true }); }
   const estado = (id) => datos.regs["p:" + id] || null;
   const nivel = (id) => (estado(id) || {}).nv || 0;
   function etapa(id) {   // 🌱 nuevo o aprendiendo · 🌿 va bien · 🌳 lo domina
@@ -40,9 +49,15 @@ const Juegos = (() => {
     return e.nv >= 4 ? "arbol" : e.nv >= 2 ? "planta" : "semilla";
   }
 
-  // Repaso de hoy: los que tocan + hasta 5 nuevos por día
+  // Repaso de hoy: los que tocan + hasta 5 nuevos por día (personajes y versículos por separado)
   function repasoDeHoy() {
-    const h = hoy(), lista = personajes();
+    const h = hoy();
+    const p = repasoDe(personajes(), h), v = repasoDe(versiculos(), h);
+    // primero lo que toca repasar, después lo nuevo; alternando personajes y versículos
+    const mezcla = (a, b) => { const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) { if (a[i]) r.push(a[i]); if (b[i]) r.push(b[i]); } return r; };
+    return mezcla(p.toca, v.toca).concat(mezcla(p.nuevos, v.nuevos)).slice(0, MAX_SESION);
+  }
+  function repasoDe(lista, h) {
     const toca = lista.filter(p => { const e = estado(p.id); return e && e.prox <= h; })
       .sort((a, b) => estado(a.id).prox.localeCompare(estado(b.id).prox));
     const nuevosHoy = lista.filter(p => { const e = estado(p.id); return e && e.ini === h; }).length;
@@ -51,7 +66,7 @@ const Juegos = (() => {
     // orden estable pero variado: mezcla con una semilla del día
     const semilla = h.split("-").reduce((a, x) => a * 31 + +x, 7);
     nuevos.sort((a, b) => hash(a.id + semilla) - hash(b.id + semilla));
-    return toca.concat(nuevos.slice(0, cupo)).slice(0, MAX_SESION);
+    return { toca, nuevos: nuevos.slice(0, cupo) };
   }
   function hash(s) { let x = 0; for (const ch of String(s)) x = (x * 33 + ch.charCodeAt(0)) | 0; return x; }
 
@@ -94,5 +109,5 @@ const Juegos = (() => {
     finally { subiendo = false; }
   }
 
-  return { personajes, estado, nivel, etapa, repasoDeHoy, registrar, guardarPersonaje, quitarPersonaje, sincronizar, hoy };
+  return { versiculos, tieneVersiculo, agregarVersiculo, quitarVersiculo, personajes, estado, nivel, etapa, repasoDeHoy, registrar, guardarPersonaje, quitarPersonaje, sincronizar, hoy };
 })();

@@ -43,8 +43,9 @@
       </div>
       <button id="btn-mis" class="jg-link">Ver y editar personajes ›</button>
 
-      <div class="jg-juego pronto"><span class="jg-ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17 4l3 3-3 3"/></svg></span><div class="jg-juego-txt"><b>Ordenar trozos</b><small>Versículos · pronto</small></div></div>
-      <div class="jg-juego pronto"><span class="jg-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h3M13 12h4"/></svg></span><div class="jg-juego-txt"><b>Completar, Primeras letras, ¿Dónde está? y De memoria</b><small>Versículos · pronto</small></div></div>
+      <h2 class="h-sec">Versículos</h2>
+      <button id="btn-versos" class="jg-versos"><span class="jg-ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 7v7M8.5 9.5h5"/></svg></span><span class="jg-juego-txt"><b>Mis versículos</b><small id="versos-stats"></small></span><span class="jg-flecha">›</span></button>
+      <div id="juegos-v" class="jg-lista-v"></div>
     </section>
 
     <!-- Juego -->
@@ -59,6 +60,12 @@
 
     <!-- Resumen -->
     <section id="v-fin" class="vista" hidden></section>
+
+    <!-- Mis versículos -->
+    <section id="v-versos" class="vista" hidden>
+      <button id="versos-agregar" class="jg-btn">+ Agregar versículos</button>
+      <div id="versos-lista"></div>
+    </section>
 
     <!-- Personajes -->
     <section id="v-mis" class="vista" hidden>
@@ -87,11 +94,20 @@
     </div>
   </section>
 
+  <section id="hoja-agregar" class="hoja jg-hoja" hidden aria-label="Agregar versículos">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo">Agregar versículos</p>
+    <div class="jg-seg" id="ag-fuente"><button data-f="cita" class="activo">Escribir</button><button data-f="dest">Destacados</button><button data-f="apu">Apuntes</button><button data-f="dia">Del día</button></div>
+    <div id="ag-cuerpo"></div>
+    <div class="jg-acciones"><span id="ag-cuenta" class="jg-nota"></span><button id="ag-listo" class="jg-btn">Agregar</button></div>
+  </section>
+
   <div id="aviso" class="jg-aviso" role="status"></div>
 
   <script src="config.js"></script>
   <script src="nube.js"></script>
   <script src="refs.js"></script>
+  <script src="versiculos.js"></script>
   <script src="personajes.js"></script>
   <script src="juegos-comun.js"></script>
   <script src="juegos.js"></script>

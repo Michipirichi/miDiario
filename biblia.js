@@ -758,6 +758,16 @@ $("marca-comentar").addEventListener("click", () => {
   $("marca-com").hidden = false;
   $("marca-nota").focus();
 });
+// 🧩 Memorizar: el versículo (o hasta 3 seguidos) pasa a tus juegos
+$("marca-memorizar").addEventListener("click", () => {
+  if (!sel || typeof Juegos === "undefined") return;
+  const hasta = Math.min(sel.hasta, sel.desde + 2);
+  const pid = hasta > sel.desde ? `${sel.b}.${sel.c}.${sel.desde}-${sel.b}.${sel.c}.${hasta}` : `${sel.b}.${sel.c}.${sel.desde}`;
+  const ref = NOMBRE[sel.b] + " " + sel.c + ":" + sel.desde + (hasta > sel.desde ? "-" + hasta : "");
+  if (Juegos.tieneVersiculo(pid)) { mostrarAviso("Ese versículo ya está en tus juegos 🧩", 2200); return; }
+  Juegos.agregarVersiculo(pid, ref, "biblia");
+  mostrarAviso(sel.hasta > hasta ? `Agregado a tus juegos: ${ref} (máximo 3 versículos)` : `Agregado a tus juegos: ${ref} 🧩`, 2600);
+});
 $("marca-copiar").addEventListener("click", async () => {
   if (!sel) return;
   const vs = versosSel();

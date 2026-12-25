@@ -80,4 +80,4 @@
 
 ## Juegos
 - [x] ¿Quién soy? con 104 personajes, repaso inteligente, juego libre, corregir y agregar personajes
-- [ ] Juegos de versículos (NTV): Ordenar trozos, Completar, Primeras letras, ¿Dónde está?, De memoria — versículos de destacados, apuntes y versículo del día; la app elige el juego según el nivel
+- [x] Juegos de versículos (NTV): Ordenar trozos, Completar, Primeras letras, ¿Dónde está?, De memoria — versículos de destacados, apuntes y versículo del día; la app elige el juego según el nivel
