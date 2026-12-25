@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mi Diario">
+  <title>Juegos · Mi Diario</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="biblia.css">
+  <link rel="stylesheet" href="juegos.css">
+  <script src="tema.js"></script>
+</head>
+<body class="juegos">
+  <header class="rbar">
+    <button id="btn-atras" class="ib" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="titulo" class="jg-titulo">Juegos</div>
+  </header>
+
+  <main class="jg">
+    <!-- Menú -->
+    <section id="v-menu" class="vista">
+      <button id="repaso" class="jg-repaso">
+        <span class="jg-repaso-tit">Repaso de hoy</span>
+        <span id="repaso-sub" class="jg-repaso-sub"></span>
+        <span class="jg-repaso-btn">Empezar</span>
+      </button>
+
+      <h2 class="h-sec">Juegos</h2>
+      <div class="jg-juego">
+        <span class="jg-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M11 6.5c.3-.9 1.9-1 2 .1.1.8-1 1-1 1.8M12 10.2v.1"/></svg></span>
+        <div class="jg-juego-txt"><b>¿Quién soy?</b><small id="quien-stats"></small></div>
+      </div>
+      <div class="jg-libre">
+        <button class="jg-btn sec" data-libre="alt">Jugar con alternativas</button>
+        <button class="jg-btn sec" data-libre="esc">Jugar escribiendo</button>
+      </div>
+      <button id="btn-mis" class="jg-link">Ver y editar personajes ›</button>
+
+      <div class="jg-juego pronto"><span class="jg-ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17 4l3 3-3 3"/></svg></span><div class="jg-juego-txt"><b>Ordenar trozos</b><small>Versículos · pronto</small></div></div>
+      <div class="jg-juego pronto"><span class="jg-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h3M13 12h4"/></svg></span><div class="jg-juego-txt"><b>Completar, Primeras letras, ¿Dónde está? y De memoria</b><small>Versículos · pronto</small></div></div>
+    </section>
+
+    <!-- Juego -->
+    <section id="v-juego" class="vista" hidden>
+      <div class="jg-progreso"><span id="jg-cuenta"></span><span id="jg-vale"></span></div>
+      <div class="jg-barra"><i id="jg-barra"></i></div>
+      <div id="jg-pistas" class="jg-pistas"></div>
+      <button id="jg-otra" class="jg-otra">Ver otra pista <small>(vale menos)</small></button>
+      <div id="jg-resp"></div>
+      <div id="jg-resultado" class="jg-resultado" hidden></div>
+    </section>
+
+    <!-- Resumen -->
+    <section id="v-fin" class="vista" hidden></section>
+
+    <!-- Personajes -->
+    <section id="v-mis" class="vista" hidden>
+      <input id="mis-buscar" class="jg-campo" placeholder="Buscar personaje">
+      <button id="mis-nuevo" class="jg-btn">+ Agregar personaje</button>
+      <div id="mis-lista"></div>
+    </section>
+  </main>
+
+  <div id="velo" class="velo" hidden></div>
+  <section id="hoja-pers" class="hoja jg-hoja" hidden aria-label="Personaje">
+    <div class="hoja-asa"></div>
+    <p class="hoja-titulo" id="hp-tit">Personaje</p>
+    <label class="jg-etq">Nombre<input id="hp-n" class="jg-campo" maxlength="60"></label>
+    <label class="jg-etq">Otros nombres que valen al escribir <small>(separados por coma)</small><input id="hp-a" class="jg-campo" maxlength="160" placeholder="Ej.: Saulo, Saulo de Tarso"></label>
+    <div class="jg-fila2">
+      <label class="jg-etq">Es<select id="hp-g" class="jg-campo"><option value="m">Hombre</option><option value="f">Mujer</option></select></label>
+      <label class="jg-etq">Testamento<select id="hp-t" class="jg-campo"><option value="AT">Antiguo</option><option value="NT">Nuevo</option></select></label>
+    </div>
+    <p class="jg-etq">Pistas <small>(de la más difícil a la más fácil, en primera persona)</small></p>
+    <div id="hp-pistas"></div>
+    <p id="hp-error" class="jg-error" hidden></p>
+    <div class="jg-acciones">
+      <button id="hp-borrar" class="jg-btn peligro">Eliminar</button>
+      <button id="hp-guardar" class="jg-btn">Guardar</button>
+    </div>
+  </section>
+
+  <div id="aviso" class="jg-aviso" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="nube.js"></script>
+  <script src="refs.js"></script>
+  <script src="personajes.js"></script>
+  <script src="juegos-comun.js"></script>
+  <script src="juegos.js"></script>
+</body>
+</html>

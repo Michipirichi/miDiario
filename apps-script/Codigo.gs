@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 34;
+const VERSION_API = 35;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -118,7 +118,8 @@ function doPost(e) {
       'cuadernos.leer': (d) => leerCuaderno_(d),
       'cuadernos.guardar': (d) => guardarCuaderno_(d),
       'cuadernos.borrar': (d) => borrarCuaderno_(d),
-      'racha.sincronizar': (d) => sincronizarRacha_(d)
+      'racha.sincronizar': (d) => sincronizarRacha_(d),
+      'juegos.sincronizar': (d) => sincronizarJuegos_(d)
     };
     const accion = acciones[pedido.accion];
     if (!accion) return json_({ ok: false, error: 'Acción desconocida: ' + pedido.accion });
@@ -1871,6 +1872,17 @@ function borrarCuaderno_(d) {
   f.setTrashed(true);
   if (pdf) { try { DriveApp.getFileById(pdf).setTrashed(true); } catch (e) {} }
   return { borrado: true };
+}
+
+/* JUEGOS: avance de cada personaje (repaso inteligente) y tus personajes o correcciones. */
+const COLUMNAS_JUEGOS = ['Id', 'Datos', 'Actualizado', 'Borrado'];
+function sincronizarJuegos_(d) {
+  const h = asegurarHoja_(abrirLibro_(), 'Juegos', COLUMNAS_JUEGOS, [160, 520, 130, 70]);
+  const regs = mezclarTabla_(h, COLUMNAS_JUEGOS, d.regs,
+    f => { if (esVerdad_(f[3])) return { borrado: true, t: Number(f[2]) || 0 }; let x = {}; try { x = JSON.parse(f[1] || '{}'); } catch (e) {} x.t = Number(f[2]) || 0; return x; },
+    (id, x) => { const datos = Object.assign({}, x); delete datos.t; delete datos.borrado; return [id, x.borrado ? '' : JSON.stringify(datos), x.t || 0, !!x.borrado]; },
+    x => { const l = JSON.parse(JSON.stringify(x)); l.t = Number(x.t) || Date.now(); return l; });
+  return { regs: regs };
 }
 
 /* RACHA DE ESTUDIO: segundos activos por día y dispositivo (Biblia + Apuntes).

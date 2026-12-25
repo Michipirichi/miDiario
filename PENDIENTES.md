@@ -77,3 +77,7 @@
 - Etapa 1: lápiz, destacador, goma, deshacer/rehacer, colores de la paleta, fondos (cuadriculado, rayado, blanco, puntos), guardado en Drive.
 - Etapa 2: zoom, lazo, formas rectas, escribir sobre un PDF, exportar a PDF.
 - No hace falta: convertir letra a texto ni buscar por escritura.
+
+## Juegos
+- [x] ¿Quién soy? con 104 personajes, repaso inteligente, juego libre, corregir y agregar personajes
+- [ ] Juegos de versículos (NTV): Ordenar trozos, Completar, Primeras letras, ¿Dónde está?, De memoria — versículos de destacados, apuntes y versículo del día; la app elige el juego según el nivel
