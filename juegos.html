@@ -63,8 +63,16 @@
 
     <!-- Mis versículos -->
     <section id="v-versos" class="vista" hidden>
-      <button id="versos-agregar" class="jg-btn">+ Agregar versículos</button>
+      <div class="jg-auto-caja">
+        <p class="jg-auto-tit">Agregar solos</p>
+        <label class="jg-sw"><span>Mis destacados <small>(todos los colores)</small></span><input type="checkbox" id="auto-dest"></label>
+        <label class="jg-sw"><span>Citas de mis apuntes</span><input type="checkbox" id="auto-apu"></label>
+        <label class="jg-sw"><span>Versículo del día</span><input type="checkbox" id="auto-dia"></label>
+        <p class="jg-nota">Lo que destaques o cites después también se suma solo. Igual entran máximo 5 nuevos por día al repaso.</p>
+      </div>
+      <button id="versos-agregar" class="jg-btn">+ Agregar a mano</button>
       <div id="versos-lista"></div>
+      <details id="versos-mem" class="jg-mem" hidden><summary id="versos-mem-tit"></summary><div id="versos-mem-lista"></div></details>
     </section>
 
     <!-- Personajes -->

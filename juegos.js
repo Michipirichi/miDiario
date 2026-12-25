@@ -289,7 +289,13 @@ function versoCompleto(x, tx) {
 function cerrarVerso(acerto, pistas, puntos, msg) {
   const x = actual(), tx = textos[x.pid];
   if (!$("jg-resp").querySelector(".jg-verso-final")) $("jg-resp").insertAdjacentHTML("beforeend", versoCompleto(x, tx));
-  terminarTurno(acerto, pistas, puntos, msg);
+  terminarTurno(acerto, pistas, puntos, msg, botonYa(x));
+  conectarYa(x);
+}
+const botonYa = (x) => `<button class="jg-link" id="jg-ya">Ya lo memoricé</button>`;
+function conectarYa(x) {
+  const b = $("jg-ya");
+  if (b) b.addEventListener("click", () => { Juegos.memorizado(x.pid, true); b.replaceWith(Object.assign(document.createElement("span"), { className: "jg-ok-mem", textContent: "✓ En Memorizados" })); });
 }
 
 // 1) Ordenar trozos
@@ -396,7 +402,8 @@ function jDonde(x, tx) {
         sesion.respondido = true;
         b.classList.add("bien"); document.querySelectorAll("#jg-ops .jg-op").forEach(z => z.disabled = true);
         const e = sesion.errores;
-        terminarTurno(e === 0, e === 0 ? 1 : 3, e === 0 ? 3 : 1, e === 0 ? `¡Correcto! <b>${esc(x.ref)}</b>` : `Era <b>${esc(x.ref)}</b>`);
+        terminarTurno(e === 0, e === 0 ? 1 : 3, e === 0 ? 3 : 1, e === 0 ? `¡Correcto! <b>${esc(x.ref)}</b>` : `Era <b>${esc(x.ref)}</b>`, botonYa(x));
+        conectarYa(x);
       } else { sesion.errores++; b.classList.add("mal"); b.disabled = true; }
     });
     $("jg-ops").appendChild(b);
@@ -424,20 +431,40 @@ function jMemoria(x, tx) {
     $("jg-memo").disabled = true;
     $("jg-resp").querySelector(".jg-res-acc").remove();
     $("jg-resp").insertAdjacentHTML("beforeend", `<div class="jg-verso-final"><p>${marcado}</p><a href="biblia.html#${esc(x.pid.split("-")[0])}">${esc(x.ref)} · ${esc(tx.ver)}</a></div><p class="jg-nota">Acertaste el ${Math.round(sim * 100)}% de las palabras${sim < 1 && escrito ? " (marcadas: las que faltaron o cambiaron)" : ""}.</p>`);
-    terminarTurno(sim >= .75, sim >= .9 ? 1 : 3, sim >= .9 ? 3 : sim >= .75 ? 2 : 0, sim >= .9 ? "¡Excelente!" : sim >= .75 ? "¡Casi perfecto!" : "Sigue practicando");
+    terminarTurno(sim >= .75, sim >= .9 ? 1 : 3, sim >= .9 ? 3 : sim >= .75 ? 2 : 0, sim >= .9 ? "¡Excelente!" : sim >= .75 ? "¡Casi perfecto!" : "Sigue practicando", botonYa(x));
+    conectarYa(x);
   }
 }
 
 // ======================= Mis versículos =======================
+const ORIGEN = { dest: "Destacado", apu: "De un apunte", dia: "Versículo del día", cita: "Escrito por ti", biblia: "Desde la Biblia" };
 function pintarVersos() {
+  const aj = Juegos.ajustes();
+  $("auto-dest").checked = aj.dest; $("auto-apu").checked = aj.apu; $("auto-dia").checked = aj.dia;
   const l = Juegos.versiculos();
-  $("versos-lista").innerHTML = l.length ? l.map(v => `<div class="jg-pers"><span class="jg-pers-n">${esc(v.ref)}</span><small>${esc({ dest: "Destacado", apu: "De un apunte", dia: "Versículo del día", cita: "Escrito por ti", biblia: "Desde la Biblia" }[v.o] || "")}${v.f ? " · " + esc(v.f.split("-").reverse().join("/")) : ""}</small><span class="jg-pers-et">${Juegos.etapa(v.id) === "nuevo" ? "" : ETAPA[Juegos.etapa(v.id)]}<button class="jg-quitar" data-pid="${esc(v.pid)}" aria-label="Quitar">×</button></span></div>`).join("")
-    : '<p class="jg-nota">Todavía no tienes versículos. Agrégalos desde tus destacados, tus apuntes, el versículo del día, escribiendo una cita, o con «Memorizar» al tocar un versículo en la Biblia.</p>';
+  $("versos-lista").innerHTML = l.length ? `<p class="jg-grupo">${l.length} para practicar</p>` + l.map(v => `<div class="jg-pers"><span class="jg-pers-n">${esc(v.ref)}</span><small>${esc(ORIGEN[v.o] || "")}${v.f ? " · " + esc(v.f.split("-").reverse().join("/")) : ""}</small><span class="jg-pers-et">${Juegos.etapa(v.id) === "nuevo" ? "" : ETAPA[Juegos.etapa(v.id)]}<button class="jg-ya" data-pid="${esc(v.pid)}" aria-label="Ya lo memoricé" title="Ya lo memoricé">✓</button><button class="jg-quitar" data-pid="${esc(v.pid)}" aria-label="Quitar">×</button></span></div>`).join("")
+    : '<p class="jg-nota">Todavía no tienes versículos. Activa «Agregar solos», agrégalos a mano, o toca «🧩 Memorizar» en un versículo de la Biblia.</p>';
   $("versos-lista").querySelectorAll(".jg-quitar").forEach(b => b.addEventListener("click", () => {
-    if (!confirm("¿Quitar este versículo de tus juegos?")) return;
+    if (!confirm("¿Quitar este versículo de tus juegos? No volverá a agregarse solo.")) return;
     Juegos.quitarVersiculo(b.dataset.pid); pintarVersos();
   }));
+  $("versos-lista").querySelectorAll(".jg-ya").forEach(b => b.addEventListener("click", () => {
+    Juegos.memorizado(b.dataset.pid, true); aviso("¡Bien! Lo pasé a Memorizados 🌳"); pintarVersos();
+  }));
+  const m = Juegos.versiculos(true);
+  $("versos-mem").hidden = !m.length;
+  $("versos-mem-tit").textContent = `Memorizados (${m.length})`;
+  $("versos-mem-lista").innerHTML = m.map(v => `<div class="jg-pers"><span class="jg-pers-n">${esc(v.ref)}</span><small>${esc(ORIGEN[v.o] || "")}</small><span class="jg-pers-et"><button class="jg-olvide" data-pid="${esc(v.pid)}">Lo olvidé</button></span></div>`).join("");
+  $("versos-mem-lista").querySelectorAll(".jg-olvide").forEach(b => b.addEventListener("click", () => {
+    Juegos.memorizado(b.dataset.pid, false); aviso("Volvió a tus juegos"); pintarVersos();
+  }));
 }
+["dest", "apu", "dia"].forEach(k => $("auto-" + k).addEventListener("change", async () => {
+  const aj = Juegos.ajustes(); aj[k] = $("auto-" + k).checked;
+  Juegos.ponerAjustes(aj);
+  if (aj[k]) { const n = await agregarSolos(); aviso(n ? `Se agregaron ${n} versículo${n === 1 ? "" : "s"}` : "Listo: se irán sumando solos"); }
+  pintarVersos();
+}));
 $("versos-agregar").addEventListener("click", abrirAgregar);
 
 // Cita → id de pasaje ("JHN.3.16" o "JHN.3.16-JHN.3.18"); máximo 3 versículos, del mismo capítulo
@@ -450,6 +477,49 @@ function refDe(r) {
   const v2 = r.c2 && r.c2 !== r.c1 ? r.v1 : Math.min(r.v2 || r.v1, r.v1 + 2);
   return Refs.formato({ b: r.b, c1: r.c1, v1: r.v1, c2: r.c1, v2 });
 }
+// ---------- De dónde salen los versículos ----------
+function candidatosDest() {
+  const marcas = leerLS("miDiario.biblia.marcas", {}), nombres = leerLS("miDiario.biblia.categorias", null);
+  const NOMBRES = ["Amarillo", "Rosa", "Azul", "Verde", "Rhema", "Morado"];
+  return Object.entries(marcas).filter(([, m]) => m && !m.borrado && (m.c != null || m.n || m.e)).map(([k]) => k)
+    .sort((a, b) => ordenBiblico(a) - ordenBiblico(b)).map(k => {
+      const [b, c, v] = k.split("."), m = marcas[k];
+      return { pid: `${b}.${c}.${v}`, ref: Refs.formato({ b, c1: +c, v1: +v, c2: +c, v2: +v }), sub: m.c != null ? ((nombres && nombres[m.c]) || NOMBRES[m.c] || "") : "Con comentario" };
+    });
+}
+async function candidatosApu() {
+  const indice = leerLS("miDiario.apuntes.indice", {}), grupos = [];
+  for (const [id, a] of Object.entries(indice)) {
+    if (!a || a.borrado) continue;
+    const c = await dbLeer("apunte:" + id);
+    const refs = [];
+    const buscar = (x) => { if (Array.isArray(x)) { if (x[1] === "c" && typeof x[0] === "string") refs.push(x[0]); else x.forEach(buscar); } else if (x && typeof x === "object") Object.values(x).forEach(buscar); };
+    if (c && c.b) buscar(c.b);
+    const vistos = new Set(), l = [];
+    refs.forEach(t => (Refs.parse(t).refs || []).forEach(r => { const pid = pidDe(r); if (pid && !vistos.has(pid)) { vistos.add(pid); l.push({ pid, ref: refDe(r) }); } }));
+    if (l.length) grupos.push({ ti: a.ti || "Sin título", l });
+  }
+  return grupos;
+}
+function candidatosDia(dias) {
+  const l = [];
+  for (let i = 0; i < dias; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const vd = versiculoDelDia(d), r = vd && Refs.parse(vd.cita).refs[0], pid = pidDe(r);
+    if (pid && !l.some(x => x.pid === pid)) l.push({ pid, ref: refDe(r), sub: i === 0 ? "Hoy" : i === 1 ? "Ayer" : d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "short" }) });
+  }
+  return l;
+}
+// Agregar solos: según los interruptores; nunca vuelve a agregar lo que quitaste
+async function agregarSolos() {
+  const aj = Juegos.ajustes();
+  let n = 0;
+  if (aj.dest) candidatosDest().forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dest")) n++; });
+  if (aj.dia) candidatosDia(1).forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dia")) n++; });
+  if (aj.apu) (await candidatosApu()).forEach(g => g.l.forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "apu")) n++; }));
+  return n;
+}
+
 let elegidos = new Map(), fuente = "cita";
 function abrirAgregar() {
   elegidos = new Map();
@@ -463,6 +533,14 @@ function filaElegible(pid, ref, sub, origen) {
   return `<label class="jg-elegir${ya ? " ya" : ""}"><input type="checkbox" data-pid="${esc(pid)}" data-ref="${esc(ref)}" data-o="${origen}"${ya ? " disabled checked" : elegidos.has(pid) ? " checked" : ""}><span><b>${esc(ref)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${ya ? "<small>Ya está en tus juegos</small>" : ""}</span></label>`;
 }
 function conectarChecks() {
+  const t = $("ag-todos");
+  if (t) t.addEventListener("click", () => {
+    const cs = [...$("ag-cuerpo").querySelectorAll("input[data-pid]:not(:disabled)")];
+    const todos = cs.every(c => c.checked);
+    cs.forEach(c => { c.checked = !todos; if (c.checked) elegidos.set(c.dataset.pid, [c.dataset.ref, c.dataset.o]); else elegidos.delete(c.dataset.pid); });
+    t.textContent = todos ? "Elegir todos" : "Quitar todos";
+    contar();
+  });
   $("ag-cuerpo").querySelectorAll("input[data-pid]").forEach(c => c.addEventListener("change", () => {
     if (c.checked) elegidos.set(c.dataset.pid, [c.dataset.ref, c.dataset.o]); else elegidos.delete(c.dataset.pid);
     contar();
@@ -482,44 +560,25 @@ async function ponerFuente(f) {
       $("ag-ok").textContent = elegidos.size ? "✓ " + [...elegidos.values()].map(x => x[0]).join(" · ") : ($("ag-cita").value.trim() ? "Escribe la cita así: Jn 3:16 o Salmos 23:1-3" : "");
       contar();
     });
-    setTimeout(() => $("ag-cita").focus(), 120);
+    setTimeout(() => { const c = $("ag-cita"); if (c) c.focus(); }, 120);
   } else if (f === "dest") {
-    const marcas = leerLS("miDiario.biblia.marcas", {}), nombres = leerLS("miDiario.biblia.categorias", null);
-    const NOMBRES = ["Amarillo", "Rosa", "Azul", "Verde", "Rhema", "Morado"];
-    const l = Object.entries(marcas).filter(([k, m]) => m && !m.borrado && (m.c != null || m.n || m.e)).map(([k]) => k)
-      .sort((a, b) => ordenBiblico(a) - ordenBiblico(b));
-    cuerpo.innerHTML = l.length ? `<div class="jg-elegibles">${l.map(k => { const [b, c, v] = k.split("."), m = marcas[k]; const cat = m.c != null ? ((nombres && nombres[m.c]) || NOMBRES[m.c] || "") : "Con comentario"; return filaElegible(`${b}.${c}.${v}`, Refs.formato({ b, c1: +c, v1: +v, c2: +c, v2: +v }), cat, "dest"); }).join("")}</div>`
+    const l = candidatosDest();
+    cuerpo.innerHTML = l.length ? botonTodos() + `<div class="jg-elegibles">${l.map(x => filaElegible(x.pid, x.ref, x.sub, "dest")).join("")}</div>`
       : '<p class="jg-nota">No tienes versículos destacados todavía.</p>';
     conectarChecks();
   } else if (f === "apu") {
     cuerpo.innerHTML = '<p class="jg-nota">Buscando citas en tus apuntes…</p>';
-    const indice = leerLS("miDiario.apuntes.indice", {}), grupos = [];
-    for (const [id, a] of Object.entries(indice)) {
-      if (!a || a.borrado) continue;
-      const c = await dbLeer("apunte:" + id);
-      const refs = [];
-      const buscar = (x) => { if (Array.isArray(x)) { if (x[1] === "c" && typeof x[0] === "string") refs.push(x[0]); else x.forEach(buscar); } else if (x && typeof x === "object") Object.values(x).forEach(buscar); };
-      if (c && c.b) buscar(c.b);
-      const vistos = new Set(), filas = [];
-      refs.forEach(t => (Refs.parse(t).refs || []).forEach(r => { const pid = pidDe(r); if (pid && !vistos.has(pid)) { vistos.add(pid); filas.push(filaElegible(pid, refDe(r), "", "apu")); } }));
-      if (filas.length) grupos.push(`<p class="jg-grupo">${esc(a.ti || "Sin título")}</p>${filas.join("")}`);
-    }
+    const grupos = await candidatosApu();
     if (fuente !== "apu") return;
-    cuerpo.innerHTML = grupos.length ? `<div class="jg-elegibles">${grupos.join("")}</div>` : '<p class="jg-nota">No encontré citas bíblicas en tus apuntes de este dispositivo.</p>';
+    cuerpo.innerHTML = grupos.length ? botonTodos() + `<div class="jg-elegibles">${grupos.map(g => `<p class="jg-grupo">${esc(g.ti)}</p>` + g.l.map(x => filaElegible(x.pid, x.ref, "", "apu")).join("")).join("")}</div>`
+      : '<p class="jg-nota">No encontré citas bíblicas en tus apuntes de este dispositivo.</p>';
     conectarChecks();
   } else if (f === "dia") {
-    const filas = [];
-    for (let i = 0; i < 14; i++) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      const vd = versiculoDelDia(d);
-      const r = vd && Refs.parse(vd.cita).refs[0];
-      const pid = pidDe(r);
-      if (pid && !filas.some(f => f.includes(`data-pid="${pid}"`))) filas.push(filaElegible(pid, refDe(r), i === 0 ? "Hoy" : i === 1 ? "Ayer" : d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "short" }), "dia"));
-    }
-    cuerpo.innerHTML = `<div class="jg-elegibles">${filas.join("")}</div>`;
+    cuerpo.innerHTML = botonTodos() + `<div class="jg-elegibles">${candidatosDia(14).map(x => filaElegible(x.pid, x.ref, x.sub, "dia")).join("")}</div>`;
     conectarChecks();
   }
 }
+function botonTodos() { return '<button class="jg-link jg-todos" id="ag-todos">Elegir todos</button>'; }
 function versiculoDelDia(fecha) {   // el mismo cálculo que el inicio
   const lista = window.VERSICULOS || [];
   if (!lista.length) return null;
@@ -593,3 +652,8 @@ document.addEventListener("juegos-sincronizados", () => { if (vista === "menu") 
 history.replaceState({ v: "menu" }, "", "#menu");
 mostrar("menu");
 Juegos.sincronizar();
+// cuando llegan los datos de la nube (o de inmediato si no hay), se suman los versículos nuevos
+let yaAgregue = false;
+async function agregarAlAbrir() { if (yaAgregue) return; yaAgregue = true; const n = await agregarSolos(); if (n && vista === "menu") pintarMenu(); if (n && vista === "versos") pintarVersos(); }
+document.addEventListener("juegos-sincronizados", agregarAlAbrir, { once: true });
+setTimeout(agregarAlAbrir, 4000);

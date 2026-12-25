@@ -33,14 +33,26 @@ const Juegos = (() => {
     return lista.map(p => Object.assign({ tipo: "p" }, p));
   }
   // ---------- Mis versículos para memorizar ----------
-  function versiculos() {
-    return Object.entries(datos.regs).filter(([k, r]) => k.startsWith("v:") && r && !r.borrado)
+  function versiculos(memorizados) {
+    return Object.entries(datos.regs).filter(([k, r]) => k.startsWith("v:") && r && !r.borrado && !!r.mem === !!memorizados)
       .map(([k, r]) => ({ tipo: "v", id: "v-" + k.slice(2), pid: k.slice(2), ref: r.ref, o: r.o || "", f: r.f || "" }))
       .sort((a, b) => (b.f || "").localeCompare(a.f || ""));
   }
   const tieneVersiculo = (pid) => { const r = datos.regs["v:" + pid]; return !!(r && !r.borrado); };
   function agregarVersiculo(pid, ref, origen) { if (!tieneVersiculo(pid)) poner("v:" + pid, { ref, o: origen || "", f: hoy() }); }
   function quitarVersiculo(pid) { poner("v:" + pid, { borrado: true }); }
+  // «Ya lo memoricé»: sale de los juegos y queda en Memorizados; «Lo olvidé» lo devuelve
+  function memorizado(pid, si) { const r = datos.regs["v:" + pid]; if (r && !r.borrado) poner("v:" + pid, Object.assign({}, r, { mem: si ? hoy() : undefined })); }
+
+  // ---------- Agregar solos: destacados, citas de apuntes y versículo del día ----------
+  const ajustes = () => Object.assign({ dest: true, apu: false, dia: false }, (datos.regs.ajustes || {}).auto || {});
+  function ponerAjustes(a) { poner("ajustes", Object.assign({}, datos.regs.ajustes || {}, { auto: a })); }
+  // agrega lo que falte; nunca lo que quitaste a mano (queda como borrado)
+  function agregarSiFalta(pid, ref, origen) {
+    if (datos.regs["v:" + pid]) return false;
+    poner("v:" + pid, { ref, o: origen, f: hoy(), auto: 1 });
+    return true;
+  }
   const estado = (id) => datos.regs["p:" + id] || null;
   const nivel = (id) => (estado(id) || {}).nv || 0;
   function etapa(id) {   // 🌱 nuevo o aprendiendo · 🌿 va bien · 🌳 lo domina
@@ -109,5 +121,5 @@ const Juegos = (() => {
     finally { subiendo = false; }
   }
 
-  return { versiculos, tieneVersiculo, agregarVersiculo, quitarVersiculo, personajes, estado, nivel, etapa, repasoDeHoy, registrar, guardarPersonaje, quitarPersonaje, sincronizar, hoy };
+  return { versiculos, tieneVersiculo, agregarVersiculo, quitarVersiculo, memorizado, ajustes, ponerAjustes, agregarSiFalta, personajes, estado, nivel, etapa, repasoDeHoy, registrar, guardarPersonaje, quitarPersonaje, sincronizar, hoy };
 })();
