@@ -271,3 +271,5 @@ body.menu-open .scrim { opacity: 1; pointer-events: auto; }
 .secciones button { border: 1.5px solid transparent; border-radius: 12px; background: #ffffff; padding: 9px 4px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--texto); cursor: pointer; }
 .secciones button.activo { border-color: var(--texto); }
 .tiles.sin-seccion .t-calendario { grid-column: 1 / -1; }
+.topbar .today { margin-left: auto; }
+.topbar .racha-chip { margin-left: 10px; }

@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 33;
+const VERSION_API = 34;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -117,7 +117,8 @@ function doPost(e) {
       'cuadernos.archivos': (d) => archivosCuadernos_(d),
       'cuadernos.leer': (d) => leerCuaderno_(d),
       'cuadernos.guardar': (d) => guardarCuaderno_(d),
-      'cuadernos.borrar': (d) => borrarCuaderno_(d)
+      'cuadernos.borrar': (d) => borrarCuaderno_(d),
+      'racha.sincronizar': (d) => sincronizarRacha_(d)
     };
     const accion = acciones[pedido.accion];
     if (!accion) return json_({ ok: false, error: 'Acción desconocida: ' + pedido.accion });
@@ -1870,6 +1871,41 @@ function borrarCuaderno_(d) {
   f.setTrashed(true);
   if (pdf) { try { DriveApp.getFileById(pdf).setTrashed(true); } catch (e) {} }
   return { borrado: true };
+}
+
+/* RACHA DE ESTUDIO: segundos activos por día y dispositivo (Biblia + Apuntes).
+ * Cada dispositivo suma lo suyo; el total del día es la suma de todos. */
+const COLUMNAS_RACHA = ['Fecha', 'Dispositivo', 'Segundos'];
+function sincronizarRacha_(d) {
+  const libro = abrirLibro_();
+  const h = asegurarHoja_(libro, 'Racha', COLUMNAS_RACHA, [110, 160, 90]);
+  const filas = h.getLastRow() > 1 ? h.getRange(2, 1, h.getLastRow() - 1, 3).getValues() : [];
+  const fila = {}, dias = {};
+  filas.forEach((f, i) => {
+    const fecha = f[0] instanceof Date ? Utilities.formatDate(f[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(f[0]).replace(/^'/, '').slice(0, 10);
+    const k = fecha + '|' + f[1];
+    fila[k] = i + 2;
+    (dias[fecha] || (dias[fecha] = {}))[f[1]] = Number(f[2]) || 0;
+  });
+  const nuevas = [];
+  Object.keys(d.dias || {}).forEach(fecha => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return;
+    Object.keys(d.dias[fecha] || {}).forEach(dev => {
+      const seg = Math.round(Number(d.dias[fecha][dev]) || 0);
+      const actual = (dias[fecha] || {})[dev] || 0;
+      if (seg <= actual) return;   // cada dispositivo solo suma: gana el número mayor
+      (dias[fecha] || (dias[fecha] = {}))[dev] = seg;
+      const k = fecha + '|' + dev;
+      if (fila[k]) h.getRange(fila[k], 3).setValue(seg);
+      else nuevas.push([fecha, dev, seg]);
+    });
+  });
+  if (nuevas.length) h.getRange(h.getLastRow() + 1, 1, nuevas.length, 3).setValues(nuevas);
+  // minutos mínimos: gana el cambio más reciente
+  const ajustes = leerAjustes_(libro);
+  let meta = ajustes.racha || null;
+  if (d.meta && (!meta || (d.meta.t || 0) > (meta.t || 0))) { meta = { min: Number(d.meta.min) || 10, t: d.meta.t }; guardarAjuste_(libro, 'racha', meta); }
+  return { dias: dias, meta: meta };
 }
 
 function sincronizarTrabajo_(d) {
