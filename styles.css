@@ -113,6 +113,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   align-items: flex-end;
   padding: 8px 4px 14px;
 }
+.greeting-cq { width: 108px; height: 108px; object-fit: contain; margin-left: auto; flex: none; transform-origin: 60% 100%; animation: cq-hola 1.4s ease .4s 1; }
+@keyframes cq-hola { 25% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
 .greeting h1 {
   font-family: var(--f-saludo);
   font-size: clamp(2.8rem, 13vw, 3.6rem);
