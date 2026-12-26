@@ -208,7 +208,7 @@ function pintarCamino() {
   const todas = estaciones();
   const espera = caminoEnEspera();
   $("btn-repaso").classList.toggle("urgente", espera);
-  const cont = $("camino");
+  const cont = $("camino-lista");
   cont.innerHTML = "";
   let n = 0, actualEl = null;
   INGLES.forEach((u, ui) => {
