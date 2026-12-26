@@ -1,4 +1,4 @@
-// ===== Mi Diario — Libros: biblioteca =====
+// ===== Bambú — Libros: biblioteca =====
 const $ = (id) => document.getElementById(id);
 
 try {

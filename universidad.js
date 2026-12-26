@@ -1,4 +1,4 @@
-// ===== Mi Diario — Universidad (beta) =====
+// ===== Bambú — Universidad (beta) =====
 const $ = (id) => document.getElementById(id);
 try {
   const ses = JSON.parse(localStorage.getItem("miDiario.sesion"));

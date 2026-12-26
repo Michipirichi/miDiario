@@ -1,4 +1,4 @@
-// ===== Mi Diario — Subrayados de todos los libros =====
+// ===== Bambú — Subrayados de todos los libros =====
 const $ = (id) => document.getElementById(id);
 try {
   const ses = JSON.parse(localStorage.getItem("miDiario.sesion"));

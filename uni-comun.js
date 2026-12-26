@@ -1,4 +1,4 @@
-// ===== Mi Diario — Universidad: malla, registros de notas y cálculos =====
+// ===== Bambú — Universidad: malla, registros de notas y cálculos =====
 // Lo usan universidad.js y calendario.js. Requiere nube.js.
 
 const Uni = (() => {

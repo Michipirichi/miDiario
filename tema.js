@@ -1,4 +1,4 @@
-// ===== Mi Diario — paleta de colores y modo claro / oscuro / según el sistema =====
+// ===== Bambú — paleta de colores y modo claro / oscuro / según el sistema =====
 // Se carga en el <head> (después de las hojas de estilo) para pintar todo antes de mostrar la página.
 // Cada paleta reemplaza los 6 colores de la app (--c-denim, --c-polar, …) y los fondos que salen de ellos.
 // «Algodón» es la paleta original: no cambia nada.

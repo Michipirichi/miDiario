@@ -1,6 +1,6 @@
 {
-  "name": "Mi Diario",
-  "short_name": "Mi Diario",
+  "name": "Bambú",
+  "short_name": "Bambú",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

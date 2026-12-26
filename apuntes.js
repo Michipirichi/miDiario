@@ -1,4 +1,4 @@
-// ===== Mi Diario — Apuntes (carpetas, series y editor) =====
+// ===== Bambú — Apuntes (carpetas, series y editor) =====
 const $ = (id) => document.getElementById(id);
 
 // ---------- Sesión ----------

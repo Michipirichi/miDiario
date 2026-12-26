@@ -478,7 +478,7 @@ function cambiarNombre() {
   nombre = n.trim().slice(0, 120);
   pintarNombre(); renombrar = true; cambio();
 }
-function pintarNombre() { $("cz-nombre").textContent = nombre; document.title = nombre + " · Mi Diario"; }
+function pintarNombre() { $("cz-nombre").textContent = nombre; document.title = nombre + " · Bambú"; }
 $("cz-nombre").addEventListener("click", cambiarNombre);
 $("cz-op-nombre").addEventListener("click", () => { cerrarMenu(); cambiarNombre(); });
 $("cz-op-eliminar").addEventListener("click", async () => {

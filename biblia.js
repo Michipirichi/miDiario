@@ -1,4 +1,4 @@
-// ===== Mi Diario — Lector de la Biblia (Reina-Valera 1909) =====
+// ===== Bambú — Lector de la Biblia (Reina-Valera 1909) =====
 
 // Texto de dominio público, del repositorio open-bibles (formato USFX).
 const FUENTES = [
@@ -1545,7 +1545,7 @@ $("comp-renovar").addEventListener("click", () => pedirCompartir({ activar: true
 $("comp-copiar").addEventListener("click", async () => {
   const url = $("comp-link").value;
   if (!url) return;
-  if (navigator.share) { try { await navigator.share({ title: "Mis comentarios de estudio", text: "Mis comentarios de estudio de la Biblia para Mi Diario", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  if (navigator.share) { try { await navigator.share({ title: "Mis comentarios de estudio", text: "Mis comentarios de estudio de la Biblia para Bambú", url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); mostrarAviso("Enlace copiado", 1800); }
   catch (e) { $("comp-link").select(); mostrarAviso("Mantén presionado el enlace para copiarlo", 2500); }
 });

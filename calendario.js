@@ -1,4 +1,4 @@
-// ===== Mi Diario — Calendario (Google Calendar) y horario de clases =====
+// ===== Bambú — Calendario (Google Calendar) y horario de clases =====
 const $ = (id) => document.getElementById(id);
 
 // ---------- Sesión ----------

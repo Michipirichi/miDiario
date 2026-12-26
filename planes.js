@@ -1,4 +1,4 @@
-// ===== Mi Diario — planes de estudio en el celular =====
+// ===== Bambú — planes de estudio en el celular =====
 const $ = (id) => document.getElementById(id);
 const NOMBRE = Refs.NOMBRE;
 

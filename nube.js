@@ -1,4 +1,4 @@
-// ===== Mi Diario — conexión con el script de Google =====
+// ===== Bambú — conexión con el script de Google =====
 const Nube = {
   // La dirección de fábrica está en config.js. Quien usa su propio Google la pega al entrar
   // y queda guardada en su celular (miDiario.script).

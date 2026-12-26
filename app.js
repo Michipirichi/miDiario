@@ -1,4 +1,4 @@
-// ===== Mi Diario — lógica de la página principal =====
+// ===== Bambú — lógica de la página principal =====
 
 const CLAVE_SESION = "miDiario.sesion";
 

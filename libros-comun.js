@@ -1,4 +1,4 @@
-// ===== Mi Diario — Libros: datos compartidos por la biblioteca y el lector =====
+// ===== Bambú — Libros: datos compartidos por la biblioteca y el lector =====
 // Requiere nube.js (y JSZip para leer EPUB).
 
 const Libros = (() => {

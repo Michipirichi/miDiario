@@ -1,4 +1,4 @@
-/* ===== Mi Diario — Trabajo (usa la base de Universidad) ===== */
+/* ===== Bambú — Trabajo (usa la base de Universidad) ===== */
 .t-n-chico { font-size: 1.35rem; }
 .t-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--r-s1); border-radius: 14px; padding: 4px; margin: 4px 0 12px; }
 .t-seg button { border: 0; border-radius: 10px; background: transparent; color: var(--r-tx); font: inherit; font-weight: 700; padding: 8px; }

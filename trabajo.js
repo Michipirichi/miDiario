@@ -1,4 +1,4 @@
-// ===== Mi Diario — Trabajo: horario fijo y turnos, pendientes, reuniones y entregas, sueldo =====
+// ===== Bambú — Trabajo: horario fijo y turnos, pendientes, reuniones y entregas, sueldo =====
 const $ = (id) => document.getElementById(id);
 try {
   const ses = JSON.parse(localStorage.getItem("miDiario.sesion"));

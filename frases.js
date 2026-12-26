@@ -1,4 +1,4 @@
-// ===== Mi Diario — frases destacadas de los estudios =====
+// ===== Bambú — frases destacadas de los estudios =====
 // Se usa en planes.html (para destacar) y en biblia.html (para la lista de Mis destacados).
 // Cada frase: { p: plan, pn: nombre del plan, d: día, dn: número del día, dt: título del día, x: texto,
 //               n: comentario (opcional), doc: id del Google Doc de origen, t: fecha }

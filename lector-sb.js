@@ -1,4 +1,4 @@
-// ===== Mi Diario — Subrayados y comentarios en el lector =====
+// ===== Bambú — Subrayados y comentarios en el lector =====
 // Usa lo de lector.js: idLibro, libro, tipo, cap, total, nombreCap, mostrarCapitulo, irAPagina, aviso, abrirHoja, cerrarHojas.
 const SB = (() => {
   const COLORES = Libros.COLORES_SB;

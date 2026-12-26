@@ -1,4 +1,4 @@
-// ===== Mi Diario — funciones de planes compartidas por el editor y el celular =====
+// ===== Bambú — funciones de planes compartidas por el editor y el celular =====
 (function (global) {
   const nuevoId = (p) => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
   const contarPalabras = (bloques) => bloques.reduce((n, [, x]) => n + x.split(/\s+/).filter(Boolean).length, 0);

@@ -1,4 +1,4 @@
-// ===== Mi Diario — Finanzas =====
+// ===== Bambú — Finanzas =====
 const $ = (id) => document.getElementById(id);
 try {
   const ses = JSON.parse(localStorage.getItem("miDiario.sesion"));

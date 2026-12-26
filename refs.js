@@ -1,4 +1,4 @@
-// ===== Mi Diario — lectura de citas bíblicas en español =====
+// ===== Bambú — lectura de citas bíblicas en español =====
 // Entiende cosas como: "Mr. 1:1-8; 2:1-3; Is. 40:3", "Marcos 1:1—2:12", "1 Co. 13", "Jn 3:16, 18-20"
 (function (global) {
   const LIBROS = [

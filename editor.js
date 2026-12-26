@@ -1,4 +1,4 @@
-// ===== Mi Diario — editor de planes (escritorio) =====
+// ===== Bambú — editor de planes (escritorio) =====
 const $ = (id) => document.getElementById(id);
 const CLAVE_EDITOR = "miDiario.editor.clave";
 

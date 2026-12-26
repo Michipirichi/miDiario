@@ -1,4 +1,4 @@
-// ===== Mi Diario — Lector de libros (PDF y EPUB) =====
+// ===== Bambú — Lector de libros (PDF y EPUB) =====
 const $ = (id) => document.getElementById(id);
 const idLibro = new URLSearchParams(location.search).get("id") || "";
 // dentro de un apunte (pantalla dividida) el lector va sin botón de volver
@@ -454,7 +454,7 @@ $("btn-apuntes").addEventListener("click", async () => { await pintarApuntesDelL
   if (!libro) { location.replace("libros.html"); return; }
   tipo = libro.tipo;
   $("titulo").textContent = libro.n;
-  document.title = libro.n + " · Mi Diario";
+  document.title = libro.n + " · Bambú";
   // primero trae dónde ibas en otro aparato (si hay internet, sin hacer esperar mucho)
   if (Nube.activa() && navigator.onLine) await Promise.race([Libros.sincronizar().catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
   const e = Libros.estado(idLibro);
