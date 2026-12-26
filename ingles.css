@@ -66,6 +66,7 @@ body.en-modo-lec .en-cab { display: none; }
 .en-barra i { display: block; height: 100%; width: 0; background: var(--en-menta); border-radius: 99px; transition: width .35s; }
 .en-mini-flor svg { display: block; }
 .en-cuerpo { padding-bottom: 150px; }
+.en-otra { display: inline-block; background: color-mix(in srgb, var(--en-mal) 14%, var(--r-s2)); color: var(--en-mal); font-weight: 700; font-size: .85rem; border-radius: 99px; padding: 4px 11px; margin-bottom: 8px; }
 .en-etq { font-weight: 700; font-size: 1.15rem; margin: 4px 0 18px; }
 .en-tarjeta { background: var(--r-s2); border-radius: 20px; padding: 22px 18px; text-align: center; }
 .en-escena { font-size: 3.2rem; text-align: center; margin: 4px 0 14px; letter-spacing: 4px; }

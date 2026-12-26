@@ -290,9 +290,10 @@ $("btn-repaso").addEventListener("click", () => {
 
 function progreso() {
   let hechos;
-  if (ses.tipo === "lec") hechos = Object.values(ses.aciertos).reduce((a, b) => a + Math.min(3, b), 0);
+  if (ses.tipo === "lec") hechos = Object.values(ses.aciertos).reduce((a, b) => a + Math.min(3, b), 0) + (ses.otrasHechas || 0);
   else hechos = ses.i;
-  $("lec-barra").style.width = Math.min(100, hechos / ses.total * 100) + "%";
+  const total = ses.total + (ses.tipo === "lec" ? (ses.otras || 0) : 0);
+  $("lec-barra").style.width = Math.min(100, hechos / total * 100) + "%";
 }
 function paso() {
   progreso();
@@ -301,7 +302,14 @@ function paso() {
   if (ses.tipo === "lec" && ses.fase === "intro") return presentar(ses.items[ses.intro]);
   if (ses.tipo === "lec") {
     const faltan = ses.items.filter(it => ses.aciertos[it.id] < 3);
-    if (!faltan.length) return terminar();
+    if (!faltan.length) {
+      // al final vuelven, tal cual, los ejercicios en que te equivocaste
+      const r = (ses.repetir || []).shift();
+      if (!r) return terminar();
+      ejercicio(r.it, r.tipo);
+      ses.actual.otra = true;
+      return marcarOtraVez();
+    }
     // el que menos lleva, sin repetir el anterior si se puede
     const cand = faltan.filter(it => it.id !== ses.ultimo);
     const pool = (cand.length ? cand : faltan);
@@ -314,7 +322,9 @@ function paso() {
   if (ses.i >= ses.cola.length) return terminar();
   const c = ses.cola[ses.i];
   ejercicio(c.it, c.t);
+  if (c.otra) { ses.actual.otra = true; marcarOtraVez(); }
 }
+function marcarOtraVez() { $("lec-cuerpo").insertAdjacentHTML("afterbegin", '<p class="en-otra">🔁 Otra vez: la que te equivocaste</p>'); }
 
 // ---------- Presentar las 5 nuevas ----------
 function presentar(it) {
@@ -461,13 +471,21 @@ function responder(acerto, correcta, boton, esHablar, saltado) {
   if (!acerto) {
     ses.errores++;
     if (!esHablar && ses.tipo !== "diario") cambiarFlor(-1);   // en el repaso diario no se pierden pétalos
-  } else if (ses.tipo !== "lec") ses.buenas++;
-  if (ses.tipo === "lec") { if (acerto && !saltado) ses.aciertos[it.id]++; else if (saltado) ses.aciertos[it.id]++; }
-  else { if (!saltado) registrar(it.id, acerto); ses.i++; }
+  } else if (ses.tipo !== "lec" && !ses.actual.otra) ses.buenas++;
+  const otra = !!ses.actual.otra, tipoAct = ses.actual.tipo;
+  if (ses.tipo === "lec") {
+    if (otra) { if (acerto) ses.otrasHechas = (ses.otrasHechas || 0) + 1; }
+    else ses.aciertos[it.id]++;   // la palabra avanza igual; el ejercicio fallado se repite al final
+    if (!acerto) { (ses.repetir = ses.repetir || []).push({ it, tipo: tipoAct }); if (!otra) ses.otras = (ses.otras || 0) + 1; }
+  } else {
+    if (!saltado && !otra) registrar(it.id, acerto);   // para el repaso cuenta solo el primer intento
+    if (!acerto) { ses.cola.push({ it, t: tipoAct, otra: true }); ses.total = ses.cola.length; }
+    ses.i++;
+  }
   decir(correcta.length < 90 ? correcta : it.en);
   pie(`<div class="en-pie-txt">${acerto ? (saltado ? "Lo practicamos otro día 🙂" : mezclar(["¡Bien!", "¡Excelente!", "¡Eso!", "¡Muy bien!"])[0]) : "Respuesta correcta:"}${acerto ? "" : `<b>${esc(correcta)}</b>`}<small>${esc(it.en)} = ${esc(it.es)}</small></div><button class="en-btn" id="pie-sig">Continuar</button>`, acerto ? "bien" : "mal");
   $("pie-sig").addEventListener("click", () => {
-    if (ses.tipo === "lec" && flor().p === 0 && ses.items.some(x => ses.aciertos[x.id] < 3)) aviso("Te quedaste sin pétalos, pero puedes terminar esta lección 🌸", 3000);
+    if (ses.tipo === "lec" && flor().p === 0 && (ses.items.some(x => ses.aciertos[x.id] < 3) || (ses.repetir || []).length)) aviso("Te quedaste sin pétalos, pero puedes terminar esta lección 🌸", 3000);
     paso();
   });
 }
@@ -490,13 +508,13 @@ function terminar() {
     if (!ses.repetida) poner("r:" + ses.u.id, { f: hoy(), g, e: ses.errores }); else sumarDia(0, g);
     sumarDia(1, 0);
     titulo = `¡Unidad «${ses.u.n}» completada!`;
-    extra = `${ses.buenas} de ${ses.total} correctas`;
+    extra = `${ses.buenas} de ${ses.cola.filter(c => !c.otra).length} correctas`;
   } else if (ses.tipo === "diario") {
     g = ses.buenas;
     sumarDia(0, g);
     cambiarFlor(+1);
     titulo = "¡Repaso listo!";
-    extra = `${ses.buenas} de ${ses.total} correctas · recuperaste un pétalo 🌸`;
+    extra = `${ses.buenas} de ${ses.cola.filter(c => !c.otra).length} correctas · recuperaste un pétalo 🌸`;
   } else if (ses.tipo === "bonus") {
     g = ses.repetida ? 3 : 15;
     if (!ses.repetida) poner("b:" + ses.u.id, { f: hoy(), g }); else sumarDia(0, g);
