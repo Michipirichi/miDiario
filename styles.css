@@ -168,6 +168,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 }
 .tile:active { transform: scale(.97); }
 .tile svg { width: 28px; height: 28px; }
+.tile .tile-cq { width: 64px; height: 64px; object-fit: contain; margin: -10px 0 -6px; }
 .t-finanzas   { background: var(--denim); }
 .t-universidad{ background: var(--polar); }
 .t-biblia     { background: var(--mauvelous); }
