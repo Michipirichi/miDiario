@@ -184,3 +184,5 @@ body.en-modo-lec .en-cab { display: none; }
 .en-cuqui.chico { width: 46px; height: 46px; }
 .en-cuqui.repaso { width: 50px; height: 44px; margin: -6px 0; }
 .en-cuqui.bonus { width: 96px; height: 96px; margin: 4px auto 0; }
+.en-repaso.urgente { box-shadow: 0 0 0 3px var(--en-acc); }
+.en-est.actual.espera::before { content: "Repaso primero"; position: absolute; top: -24px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--r-s2); color: var(--r-tx); font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }

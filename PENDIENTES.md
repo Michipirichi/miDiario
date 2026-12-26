@@ -87,5 +87,6 @@
 - [ ] Inglés: dibujos para las unidades 2 y 3 (hoy con emojis)
 - [x] Inglés: Cuqui, el panda (diseño de Michi) con caras seria, feliz y triste
 - [x] Inglés: más caras de Cuqui (pensando, audífonos, celebrando, leyendo, durmiendo)
+- [x] Inglés: «Repaso primero» — con repasos pendientes, el camino espera una sesión de repaso al día (menos el bonus)
 - [ ] Inglés parte 2: unidades 4-10 (planes, emociones, universidad, papers y presentaciones, laboratorio, anatomía, electrónica y equipos médicos)
 - [ ] Inglés: decidir para qué usar las gemas (comprar pétalos, etc.)

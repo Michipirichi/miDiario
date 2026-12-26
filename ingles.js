@@ -97,10 +97,13 @@ function svgFlor(p, tam) {
 
 // ---------- Gemas y racha ----------
 function gemas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d|g):/.test(k) ? (r.g || 0) : 0), 0); }
-function sumarDia(lecciones, g) {
+function sumarDia(lecciones, g, repaso) {
   const k = "d:" + hoy(), d = reg(k) || { n: 0, g: 0 };
-  poner(k, { n: (d.n || 0) + lecciones, g: (d.g || 0) + g });
+  poner(k, { n: (d.n || 0) + lecciones, g: (d.g || 0) + g, rep: !!(d.rep || repaso) });
 }
+// Primero el repaso: si hay repasos pendientes y hoy no has hecho ninguna sesión, el camino espera
+const repasoHoy = () => !!(reg("d:" + hoy()) || {}).rep;
+const caminoEnEspera = () => !repasoHoy() && pendientesRepaso().length > 0;
 function racha() {
   const cumple = (f) => { const d = reg("d:" + f); return d && d.n > 0; };
   const d = new Date();
@@ -203,6 +206,8 @@ function pintarCamino() {
   const zz = $("btn-repaso").querySelector(".en-cuqui"); if (zz) zz.remove();
   if (!pend) $("btn-repaso").insertAdjacentHTML("afterbegin", cuquiImg("durmiendo", "repaso"));
   const todas = estaciones();
+  const espera = caminoEnEspera();
+  $("btn-repaso").classList.toggle("urgente", espera);
   const cont = $("camino");
   cont.innerHTML = "";
   let n = 0, actualEl = null;
@@ -241,7 +246,7 @@ function pintarCamino() {
       b.setAttribute("aria-label", e.tipo === "rev" ? "Repaso de la unidad" : e.tipo === "gram" ? "Gramática" : `Lección ${e.i + 1}: ${e.le.n}`);
       b.addEventListener("click", () => abrirEstacion(e, st));
       pista.appendChild(b);
-      if (st === "actual") actualEl = b;
+      if (st === "actual") { actualEl = b; if (espera) b.classList.add("espera"); }
     });
     const bonusOk = !!reg("b:" + u.id), bonusAbierto = !!reg("l:" + u.lecciones[2].id);
     const bb = document.createElement("button");
@@ -255,7 +260,8 @@ function pintarCamino() {
     n += mias.length;
   });
   cont.insertAdjacentHTML("beforeend", '<p class="en-mas">Pronto: más unidades (universidad, papers, laboratorio, anatomía y electrónica) 🌱</p>');
-  if (actualEl && !window._scrollCamino) setTimeout(() => { const r = actualEl.getBoundingClientRect(); if (r.bottom > innerHeight - 40) actualEl.scrollIntoView({ block: "center" }); }, 60);
+  if (actualEl && !window._scrollCamino && !espera) setTimeout(() => { const r = actualEl.getBoundingClientRect(); if (r.bottom > innerHeight - 40) actualEl.scrollIntoView({ block: "center" }); }, 250);
+  if (espera) window.scrollTo(0, 0);
 }
 window.addEventListener("scroll", () => { if (vista === "camino") window._scrollCamino = scrollY; }, { passive: true });
 
@@ -268,6 +274,13 @@ function sinPetalosHtml() {
 }
 function abrirEstacion(e, st) {
   if (st === "bloq") { aviso("Primero completa la estación anterior 🔒"); return; }
+  if (st === "actual" && caminoEnEspera()) {
+    const n = pendientesRepaso().length;
+    abrirHoja(`<div class="en-sinflor">${cuquiImg("pensando", "")}<p class="en-nota"><b>Primero el repaso de hoy.</b> Tienes ${n} ${n === 1 ? "pendiente" : "pendientes"}. Al terminar una sesión de repaso se abre el camino${n > 20 ? " (repasas 20 y el resto queda para después)" : ""}.</p></div>
+      <button id="est-rep" class="en-btn">Ir al repaso</button>`);
+    $("est-rep").addEventListener("click", () => { cerrarHoja(); $("btn-repaso").click(); });
+    return;
+  }
   const sinFlor = flor().p === 0;
   if (e.tipo === "gram") {
     abrirHoja(`<p class="en-hoja-sub">Unidad ${INGLES.indexOf(e.u) + 1} · Gramática</p><p class="hoja-titulo">Descubre la diferencia</p>
@@ -624,7 +637,7 @@ function terminar() {
     extra = "Estas frases pasan a tu repaso de inglés";
   } else if (ses.tipo === "diario") {
     g = ses.buenas;
-    sumarDia(0, g);
+    sumarDia(0, g, true);
     cambiarFlor(+1);
     titulo = "¡Repaso listo!";
     extra = `${ses.buenas} de ${ses.cola.filter(c => !c.otra).length} correctas · recuperaste un pétalo 🌸`;
