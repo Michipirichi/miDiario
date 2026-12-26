@@ -29,6 +29,20 @@ let movs = leer("miDiario.fin.movs", {});
 let config = leer("miDiario.fin.config", {});
 let pend = leer("miDiario.fin.pend", { movs: [], config: [] });
 const vivos = () => Object.entries(movs).filter(([, m]) => m && !m.borrado);
+// ---------- Cuqui emergente: triste con un gasto, feliz con un ingreso, celebrando al pagar, diezmar o ahorrar ----------
+["triste", "feliz", "celebrando"].forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });
+let tCuqui = 0;
+function cuquiSale(cara, texto) {
+  let el = $("cuqui-pop");
+  if (!el) { el = document.createElement("div"); el.id = "cuqui-pop"; el.className = "cuqui-pop"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  el.innerHTML = `<img src="icons/cuqui-${cara}.png" alt=""><span></span>`;
+  el.querySelector("span").textContent = texto;
+  el.className = "cuqui-pop " + cara;
+  void el.offsetWidth;
+  el.classList.add("ver");
+  clearTimeout(tCuqui);
+  tCuqui = setTimeout(() => el.classList.remove("ver"), cara === "celebrando" ? 2400 : 1800);
+}
 function guardarTodo() { guardarLS("miDiario.fin.movs", movs); guardarLS("miDiario.fin.config", config); guardarLS("miDiario.fin.pend", pend); }
 function cambiarMov(id, datos) {
   movs[id] = datos ? Object.assign({}, datos, { t: ahoraT(movs[id]) }) : { borrado: true, t: ahoraT(movs[id]) };
@@ -431,7 +445,11 @@ $("hm-guardar").addEventListener("click", () => {
   if (!id) id = nuevoId("m");
   cambiarMov(id, datos);
   if (datos.cat) { ultimaCat[tipoSel] = datos.cat; guardarLS("miDiario.fin.ultimaCat", ultimaCat); }
-  if (!movEditado) aviso(tipoSel === "transf" ? "Transferencia anotada" : tipoSel === "ingreso" ? "Ingreso anotado" : "Gasto anotado");
+  if (!movEditado) {
+    if (tipoSel === "ingreso") cuquiSale("feliz", "Ingreso anotado");
+    else if (tipoSel === "gasto") cuquiSale("triste", "Gasto anotado");
+    else aviso("Transferencia anotada");
+  }
   if (mesDe(datos.f) !== mesSel) mesSel = mesDe(datos.f);
   cerrarHoja();
 });
@@ -448,7 +466,7 @@ function pagar(f) {
     // el diezmo se paga siempre completo
     if (!confirm("¿Diste el diezmo de " + plata(f.monto) + "?")) return;
     cambiarMov(nuevoId("m"), { tipo: "gasto", monto: f.monto, desc: "Diezmo", cat: "diezmo", cuenta: "banco", hacia: "", f: hoyIso(), sinDA: false });
-    aviso("Diezmo anotado");
+    cuquiSale("celebrando", "¡Diezmo entregado!");
     pintar();
     return;
   }
@@ -471,11 +489,11 @@ $("hp-guardar").addEventListener("click", () => {
   if (!f || !n) { aviso("Escribe el monto"); return; }
   if (f.tipo === "ahorro") {
     cambiarMov(nuevoId("m"), { tipo: "transf", monto: n, desc: "", cat: "", cuenta: "banco", hacia: "alcancia", f: fecha, sinDA: false });
-    aviso("Pasaste " + plata(n) + " a la alcancía");
+    cuquiSale("celebrando", "¡Guardaste " + plata(n) + " en la alcancía!");
   } else {
     const d = config["deuda:" + f.id];
     cambiarMov(nuevoId("m"), { tipo: "gasto", monto: n, desc: d.n, cat: d.cat || "otros", cuenta: "banco", hacia: "", f: fecha, sinDA: false, deuda: f.id });
-    aviso(n < f.monto ? "Abono anotado" : "¡Pagado!");
+    if (n < f.monto) cuquiSale("feliz", "Abono anotado"); else cuquiSale("celebrando", "¡Pagado!");
   }
   cerrarHoja();
 });
