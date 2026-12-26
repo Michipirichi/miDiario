@@ -283,3 +283,8 @@ body.menu-open .scrim { opacity: 1; pointer-events: auto; }
 .t-juegos small { font-size: .78rem; font-weight: 600; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t-juegos svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .t-juegos .tj-flecha { width: 20px; height: 20px; opacity: .6; }
+/* Cuadros con Cuqui: el nombre al lado, cuadros más bajos */
+.tiles { flex: 0 0 auto; grid-template-rows: auto auto auto auto; }
+.tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 8px 12px; min-height: 76px; }
+.tile .tile-cq { width: 58px; height: 58px; margin: 0; flex: none; }
+.tile > span { line-height: 1.15; }
