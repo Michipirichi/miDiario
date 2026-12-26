@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="biblia.css?v=20261226b">
-  <link rel="stylesheet" href="finanzas.css?v=20261226b">
+  <link rel="stylesheet" href="finanzas.css?v=20261226c">
   <script src="tema.js"></script>
 </head>
 <body>
@@ -76,7 +76,7 @@
   <section id="hoja-mov" class="hoja hoja-alta" hidden aria-label="Movimiento">
     <div class="hoja-asa"></div>
     <div id="hm-tipo" class="seg seg3">
-      <button data-t="gasto">Gasto</button><button data-t="ingreso">Ingreso</button><button data-t="transf">Transferencia</button>
+      <button data-t="gasto">Gasto</button><button data-t="ingreso">Ingreso</button><button data-t="transf" id="hm-op-transf" hidden>Transferencia</button>
     </div>
     <div class="monto-fila"><span>$</span><input id="hm-monto" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
     <input id="hm-desc" class="campo" type="text" maxlength="120" placeholder="Descripción (opcional)">
@@ -183,6 +183,6 @@
 
   <script src="config.js"></script>
   <script src="nube.js"></script>
-  <script src="finanzas.js?v=20261226b"></script>
+  <script src="finanzas.js?v=20261226c"></script>
 </body>
 </html>

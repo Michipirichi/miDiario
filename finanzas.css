@@ -128,3 +128,4 @@
 .cuqui-pop.triste.ver img { animation: cq-baja .6s ease; }
 @keyframes cq-brinco { 50% { transform: translateY(-18px) rotate(-4deg); } }
 @keyframes cq-baja { 40% { transform: translateY(6px); } }
+#hm-tipo { width: 100%; margin-bottom: 8px; }

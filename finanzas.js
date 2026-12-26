@@ -396,6 +396,9 @@ function abrirMov(id, pre) {
   const m = id ? movs[id] : Object.assign({ tipo: "gasto", monto: 0, desc: "", cat: "", cuenta: "banco", hacia: "", f: hoyIso(), sinDA: false }, pre || {});
   tipoSel = m.tipo === "ajuste" ? "gasto" : m.tipo;
   catSel = m.cat || "";
+  // Transferencia ya no se ofrece; solo aparece al editar una que ya existía
+  $("hm-op-transf").hidden = m.tipo !== "transf";
+  $("hm-tipo").classList.toggle("seg3", m.tipo === "transf");
   $("hm-monto").value = m.monto ? miles(m.monto) : "";
   $("hm-desc").value = m.desc || "";
   $("hm-fecha").value = m.f;
