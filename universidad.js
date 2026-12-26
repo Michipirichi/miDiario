@@ -12,6 +12,24 @@ const MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const fmt = Uni.fmt, num = Uni.numero;
+// ---------- Cuqui según la nota: 1–3,9 triste · 4–4,9 serio · 5–5,9 feliz · 6–7 celebrando ----------
+const caraNota = (n) => n < 3.95 ? "triste" : n < 4.95 ? "serio" : n < 5.95 ? "feliz" : "celebrando";
+["triste", "serio", "feliz", "celebrando"].forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });
+let tCuqui = 0;
+function cuquiNota(n) {
+  if (n == null) return;
+  const cara = caraNota(n);
+  const txt = { triste: "Ánimo, la próxima sube", serio: "Aprobada", feliz: "¡Bien!", celebrando: "¡Excelente!" }[cara];
+  let el = $("cuqui-pop");
+  if (!el) { el = document.createElement("div"); el.id = "cuqui-pop"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  el.className = "cuqui-pop " + cara;
+  el.innerHTML = `<img src="icons/cuqui-${cara}.png" alt=""><span></span>`;
+  el.querySelector("span").textContent = fmt(n) + " · " + txt;
+  void el.offsetWidth;
+  el.classList.add("ver");
+  clearTimeout(tCuqui);
+  tCuqui = setTimeout(() => el.classList.remove("ver"), cara === "celebrando" ? 2400 : 1800);
+}
 let tAviso;
 function aviso(t, ms) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tAviso); tAviso = setTimeout(() => el.classList.remove("show"), ms || 2400); }
 
@@ -277,6 +295,7 @@ $("hr-nota").addEventListener("change", () => {
   const n = Uni.leerNota(v);
   if (v && n == null) { aviso("La nota debe ser entre 1,0 y 7,0"); return; }
   const cambios = { nota: v ? String(n) : "" };
+  if (v) cuquiNota(n);
   const rec = Uni.registro(hojaCod);
   if (n != null && (!rec.estado || rec.estado === "cursando")) cambios.estado = n >= 3.95 ? "aprobado" : "reprobado";
   Uni.guardar(hojaCod, cambios);
@@ -324,6 +343,8 @@ function filaRamo(k, color, extra) {
 function pintarNotas() {
   const p = Uni.promedios();
   $("pg-n").textContent = (p.global == null ? "—" : fmt2(p.global));
+  const cqG = $("pg-cq");
+  if (cqG) { cqG.hidden = p.global == null; if (p.global != null) cqG.src = `icons/cuqui-${caraNota(p.global)}.png`; }
   $("pg-s").textContent = p.n ? "Ponderado por créditos · " + p.n + (p.n === 1 ? " ramo" : " ramos") : "Pon tus notas finales en la Malla o aquí";
   $("pg-periodos").innerHTML = Object.entries(p.porPeriodo).filter(([per]) => per).sort((a, b) => b[0].localeCompare(a[0]))
     .map(([per, x]) => `<span>${esc(per)} · ${fmt(x.prom)}</span>`).join("");
@@ -390,6 +411,7 @@ function pintarRamo() {
       const v = e.target.value.trim(), n = Uni.leerNota(v);
       if (v && n == null) { aviso("La nota debe ser entre 1,0 y 7,0"); pintarRamo(); return; }
       cambiarEval(ev.id, { nota: v ? String(n) : "" });
+      if (v) cuquiNota(n);
     });
     d.querySelector(".quitar").addEventListener("click", () => {
       if (!confirm("¿Quitar «" + (ev.n || "Evaluación") + "»?" + (ev.ev ? " (El evento sigue en tu calendario.)" : ""))) return;
@@ -465,6 +487,7 @@ $("ex-nota").addEventListener("change", () => {
   const v = $("ex-nota").value.trim(), n = Uni.leerNota(v);
   if (v && n == null) { aviso("La nota debe ser entre 1,0 y 7,0"); pintarRamo(); return; }
   Uni.guardar(ramoAbierto, { exN: v ? String(n) : "" }); marcarPendiente(); pintarRamo();
+  if (v) cuquiNota(n);
 });
 $("nota-manual").addEventListener("change", () => {
   const v = $("nota-manual").value.trim(), n = Uni.leerNota(v);
@@ -473,6 +496,7 @@ $("nota-manual").addEventListener("change", () => {
   const cambios = { nota: v ? String(n) : "" };
   if (n != null && (!r.estado || r.estado === "cursando")) cambios.estado = n >= 3.95 ? "aprobado" : "reprobado";
   Uni.guardar(ramoAbierto, cambios); marcarPendiente(); pintarRamo();
+  if (v) cuquiNota(n);
 });
 
 // ==========================================================

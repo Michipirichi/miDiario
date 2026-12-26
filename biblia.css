@@ -467,3 +467,14 @@ body.con-estudio .volver-cita { bottom: calc(var(--pe-alto, 40vh) + 14px); }
 .rbar-cq { width: 34px; height: 34px; object-fit: contain; flex: none; margin-left: 2px; }
 @media (max-width: 380px) { .rbar-cq { width: 28px; height: 28px; } }
 @media (max-width: 520px) { .rbar-cq.solo-ancho { display: none; } }
+
+/* Cuqui emergente */
+.cuqui-pop { position: fixed; left: 50%; top: 42%; z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; opacity: 0; transform: translate(-50%, -40%) scale(.7); transition: opacity .25s, transform .3s cubic-bezier(.3,1.5,.5,1); }
+.cuqui-pop.ver { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cuqui-pop img { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(60,40,60,.2)); }
+.cuqui-pop span { background: var(--r-s2, #fff); color: var(--r-tx, #3f3a4d); font-weight: 700; padding: 8px 14px; border-radius: 14px; box-shadow: 0 4px 14px rgba(60,40,60,.15); text-align: center; max-width: 80vw; }
+.cuqui-pop.celebrando.ver img { animation: cq-brinco .5s ease 2; }
+.cuqui-pop.triste.ver img { animation: cq-baja .6s ease; }
+@keyframes cq-brinco { 50% { transform: translateY(-18px) rotate(-4deg); } }
+@keyframes cq-baja { 40% { transform: translateY(6px); } }
+.cuqui-pop span { white-space: nowrap; }

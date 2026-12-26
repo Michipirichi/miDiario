@@ -157,3 +157,5 @@ h2 { font-size: 1.1rem; margin: 0; }
 
 .malla-opcion { text-align: center; margin: 22px 0 8px; }
 .malla-opcion .chip-link { font-size: .78rem; }
+.prom-global { position: relative; padding-right: 108px; }
+.pg-cq { position: absolute; right: 8px; bottom: 6px; width: 96px; height: 96px; object-fit: contain; }
