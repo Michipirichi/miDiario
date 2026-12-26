@@ -126,3 +126,5 @@ body.juegos { font-family: var(--f-ui); background: var(--r-bg); color: var(--r-
 .jg-olvide { border: 0; background: var(--r-s2); color: var(--r-tx); border-radius: 8px; font: inherit; font-size: .8rem; font-weight: 700; padding: 5px 10px; }
 .jg-todos { display: block; margin: -4px 0 6px auto; }
 .jg-ok-mem { font-size: .82rem; font-weight: 700; }
+.jg-cuqui { background: none !important; }
+.jg-cuqui img { width: 52px; height: 52px; object-fit: contain; }

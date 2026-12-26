@@ -43,6 +43,24 @@ function escenaDe(it, grande) {
   if (typeof Escenas !== "undefined" && Escenas.tiene(it.id)) return `<div class="en-escena dib${grande ? " grande" : ""}">${Escenas.svg(it.id)}</div>`;
   return it.e ? `<div class="en-escena${grande ? " grande" : ""}">${esc(it.e)}</div>` : "";
 }
+// ---------- Cuqui, el panda que da la lección ----------
+const CUQUI = ["serio", "feliz", "triste"];
+CUQUI.forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });   // precargar las caras
+const cuquiImg = (cara, clase, id) => `<img ${id ? `id="${id}" ` : ""}class="en-cuqui ${clase || ""}" src="icons/cuqui-${cara}.png" alt="Cuqui">`;
+// En los ejercicios sin dibujo, Cuqui hace la pregunta con un globo de diálogo
+function ponerCuqui() {
+  const c = $("lec-cuerpo");
+  if ($("cq") || c.querySelector(".en-escena")) return;
+  const e = c.querySelector(".en-etq");
+  if (!e) return;
+  e.outerHTML = `<div class="en-cq-fila">${cuquiImg("serio", "", "cq")}<div class="en-cq-globo">${e.innerHTML}</div></div>`;
+}
+// Al responder: cambia de cara (o aparece chiquito en la barra de abajo si había dibujo)
+function reaccionCuqui(cara) {
+  const q = $("cq");
+  if (q) { q.src = `icons/cuqui-${cara}.png`; q.classList.remove("salta"); void q.offsetWidth; q.classList.add("salta"); return ""; }
+  return cuquiImg(cara, "mini");
+}
 // Todas las palabras, con su unidad y lección
 const ITEMS = {};
 INGLES.forEach(u => u.lecciones.forEach(l => l.items.forEach(it => { ITEMS[it.id] = Object.assign({ u: u.id, l: l.id }, it); })));
@@ -242,7 +260,7 @@ function abrirHoja(html) { $("hoja-est").innerHTML = '<div class="hoja-asa"></di
 function cerrarHoja() { $("velo").hidden = true; $("hoja-est").hidden = true; }
 $("velo").addEventListener("click", cerrarHoja);
 function sinPetalosHtml() {
-  return `<p class="en-nota">Tu flor no tiene pétalos 🥀. Vuelve uno en ${Math.ceil(proximoPetalo() / 60000)} min, o haz el repaso para recuperar uno ahora.</p>`;
+  return `<div class="en-sinflor">${cuquiImg("triste", "")}<p class="en-nota">Tu flor no tiene pétalos 🥀. Vuelve uno en ${Math.ceil(proximoPetalo() / 60000)} min, o haz el repaso para recuperar uno ahora.</p></div>`;
 }
 function abrirEstacion(e, st) {
   if (st === "bloq") { aviso("Primero completa la estación anterior 🔒"); return; }
@@ -361,7 +379,7 @@ function marcarOtraVez() { $("lec-cuerpo").insertAdjacentHTML("afterbegin", '<p 
 function presentar(it) {
   $("lec-cuerpo").innerHTML = `<p class="en-etq">Nueva ${ses.intro + 1} de ${ses.items.length}</p>
     <div class="en-tarjeta">
-      ${escenaDe(it)}
+      ${escenaDe(it) || `<div class="en-escena cq">${cuquiImg("serio", "grande")}</div>`}
       <p class="en-palabra">${esc(it.en)} <button class="en-oir" data-t="${esc(it.en)}" aria-label="Escuchar">🔊</button></p>
       <p class="en-trad">${esc(it.es)}</p>
       <div class="en-ejemplo"><p>${esc(it.x[0])} <button class="en-oir mini" data-t="${esc(it.x[0])}" aria-label="Escuchar el ejemplo">🔊</button></p><small>${esc(it.x[1])}</small></div>
@@ -402,7 +420,8 @@ function distractores(it, campo, n) {
   mezclar(mismaUnidad).concat(mezclar(otras)).forEach(x => { const v = normal(x[campo]); if (r.length < n && !vistos.has(v)) { vistos.add(v); r.push(x); } });
   return r;
 }
-function ejercicio(it, tipo) {
+function ejercicio(it, tipo) { ejercicioBase(it, tipo); ponerCuqui(); }
+function ejercicioBase(it, tipo) {
   ses.actual = { it, tipo };
   const c = $("lec-cuerpo");
   const opcionesHtml = (ops, campo) => `<div class="en-ops">${ops.map(o => `<button class="en-op" data-v="${esc(o[campo])}">${esc(o[campo])}</button>`).join("")}</div>`;
@@ -563,7 +582,8 @@ function responder(acerto, correcta, boton, esHablar, saltado) {
     ses.i++;
   }
   decir(correcta.length < 90 ? correcta : it.en);
-  pie(`<div class="en-pie-txt">${acerto ? (saltado ? "Lo practicamos otro día 🙂" : mezclar(["¡Bien!", "¡Excelente!", "¡Eso!", "¡Muy bien!"])[0]) : "Respuesta correcta:"}${acerto ? "" : `<b>${esc(correcta)}</b>`}${it.gram ? "" : `<small>${esc(it.en)} = ${esc(it.es)}</small>`}</div><button class="en-btn" id="pie-sig">Continuar</button>`, acerto ? "bien" : "mal");
+  const mini = reaccionCuqui(saltado ? "serio" : acerto ? "feliz" : "triste");
+  pie(`<div class="en-pie-fila">${mini}<div class="en-pie-txt">${acerto ? (saltado ? "Lo practicamos otro día 🙂" : mezclar(["¡Bien!", "¡Excelente!", "¡Eso!", "¡Muy bien!"])[0]) : "Respuesta correcta:"}${acerto ? "" : `<b>${esc(correcta)}</b>`}${it.gram ? "" : `<small>${esc(it.en)} = ${esc(it.es)}</small>`}</div></div><button class="en-btn" id="pie-sig">Continuar</button>`, acerto ? "bien" : "mal");
   $("pie-sig").addEventListener("click", () => {
     if (ses.tipo === "lec" && flor().p === 0 && (ses.items.some(x => ses.aciertos[x.id] < 3) || (ses.repetir || []).length)) aviso("Te quedaste sin pétalos, pero puedes terminar esta lección 🌸", 3000);
     paso();
@@ -612,12 +632,13 @@ function terminar() {
   }
   const r = racha();
   $("v-fin").innerHTML = `<div class="en-fin">
-      <div class="en-fin-flor">${svgFlor(flor().p, 92)}</div>
+      <div class="en-fin-cq">${cuquiImg("feliz", "fin")}</div>
       <p class="en-fin-tit">${esc(titulo)}</p>
       <p class="en-fin-sub">${esc(extra)}</p>
-      <div class="en-fin-stats"><span><b>+${g}</b> gemas 💎</span><span><b>${r.n}</b> ${r.n === 1 ? "día" : "días"} de racha ${r.hoyOk ? "♥" : "♡"}</span></div>
+      <div class="en-fin-stats"><span><b>+${g}</b> gemas 💎</span><span><b>${r.n}</b> ${r.n === 1 ? "día" : "días"} de racha ${r.hoyOk ? "♥" : "♡"}</span><span class="en-fin-flor">${svgFlor(flor().p, 22)} <b>${flor().p}</b>/6</span></div>
       <button class="en-btn" id="fin-ok">Continuar</button>
     </div>`;
+  if (ses.errores === 0 && ses.tipo !== "bonus") $("v-fin").querySelector(".en-fin-sub").textContent += " · A Cuqui le encantó";
   ses = null;
   history.replaceState({ v: "fin" }, "", "#fin");
   mostrar("fin");
@@ -680,9 +701,11 @@ function pasoBonus() {
     ses.respondido = true;
     if (ok) ses.buenas++; else ses.errores++;
     ses.i++;
-    pie(`<div class="en-pie-txt">${ok ? "¡Bien!" : "Así va:"}<small>${esc(it.en)}</small></div><button class="en-btn" id="pie-sig">Continuar</button>`, ok ? "bien" : "mal");
+    const mini = reaccionCuqui(ok ? "feliz" : "triste");
+    pie(`<div class="en-pie-fila">${mini}<div class="en-pie-txt">${ok ? "¡Bien!" : "Así va:"}<small>${esc(it.en)}</small></div></div><button class="en-btn" id="pie-sig">Continuar</button>`, ok ? "bien" : "mal");
     $("pie-sig").addEventListener("click", pasoBonus);
   };
+  setTimeout(ponerCuqui, 0);
   if (c.t === "bonus_oir") {
     cuerpo.innerHTML = `<p class="en-etq">Escucha el versículo mientras lo lees</p><div class="en-parlante"><button class="en-oir grande" data-t="${esc(it.en)}">🔊</button><button class="en-oir lento" data-t="${esc(it.en)}">🐢</button></div><p class="en-verso">${esc(it.en)}</p><p class="en-pista">${esc(it.es)}</p>`;
     conectarOir(); decir(it.en, true);
@@ -716,6 +739,7 @@ function pasoBonus() {
     }));
   } else if (c.t === "hablar") {
     ejercicio(it, "hablar");
+    ponerCuqui();
     // al responder, vuelve al bonus
     const viejo = responder;
     responder = function (acerto, correcta, boton, esHablar, saltado) { responder = viejo; ses.respondido = false; seguir(acerto || saltado); };
