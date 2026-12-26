@@ -30,11 +30,12 @@
         <span class="jg-repaso-tit">Repaso de hoy</span>
         <span id="repaso-sub" class="jg-repaso-sub"></span>
         <span class="jg-repaso-btn">Empezar</span>
+        <img class="jg-repaso-cq" src="icons/cuqui-durmiendo.png" alt="">
       </button>
 
       <h2 class="h-sec">Juegos</h2>
       <div class="jg-juego">
-        <span class="jg-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M11 6.5c.3-.9 1.9-1 2 .1.1.8-1 1-1 1.8M12 10.2v.1"/></svg></span>
+        <span class="jg-ic jg-cuqui"><img src="icons/cuqui-biblico.png" alt=""></span>
         <div class="jg-juego-txt"><b>¿Quién soy?</b><small id="quien-stats"></small></div>
       </div>
       <div class="jg-libre">
@@ -44,7 +45,7 @@
       <button id="btn-mis" class="jg-link">Ver y editar personajes ›</button>
 
       <h2 class="h-sec">Versículos</h2>
-      <button id="btn-versos" class="jg-versos"><span class="jg-ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 7v7M8.5 9.5h5"/></svg></span><span class="jg-juego-txt"><b>Mis versículos</b><small id="versos-stats"></small></span><span class="jg-flecha">›</span></button>
+      <button id="btn-versos" class="jg-versos"><span class="jg-ic jg-cuqui"><img src="icons/cuqui-leyendo.png" alt=""></span><span class="jg-juego-txt"><b>Mis versículos</b><small id="versos-stats"></small></span><span class="jg-flecha">›</span></button>
       <div id="juegos-v" class="jg-lista-v"></div>
 
       <h2 class="h-sec">Inglés</h2>
@@ -55,6 +56,7 @@
     <section id="v-juego" class="vista" hidden>
       <div class="jg-progreso"><span id="jg-cuenta"></span><span id="jg-vale"></span></div>
       <div class="jg-barra"><i id="jg-barra"></i></div>
+      <div class="jg-cq-fila"><img id="jg-cq" class="jg-cq" src="icons/cuqui-pensando.png" alt="Cuqui"><div id="jg-cq-txt" class="jg-cq-globo"></div></div>
       <div id="jg-pistas" class="jg-pistas"></div>
       <button id="jg-otra" class="jg-otra">Ver otra pista <small>(vale menos)</small></button>
       <div id="jg-resp"></div>

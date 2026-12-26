@@ -128,3 +128,15 @@ body.juegos { font-family: var(--f-ui); background: var(--r-bg); color: var(--r-
 .jg-ok-mem { font-size: .82rem; font-weight: 700; }
 .jg-cuqui { background: none !important; }
 .jg-cuqui img { width: 52px; height: 52px; object-fit: contain; }
+.jg-repaso { position: relative; }
+.jg-repaso-cq { display: none; position: absolute; right: 12px; bottom: 6px; width: 74px; height: 64px; object-fit: contain; }
+.jg-repaso.listo .jg-repaso-cq { display: block; }
+.jg-repaso.listo .jg-repaso-sub { padding-right: 76px; }
+.jg-cq-fila { display: flex; align-items: flex-end; gap: 6px; margin: 4px 0 12px; }
+.jg-cq { width: 78px; height: 78px; object-fit: contain; flex: none; }
+.jg-cq.salta { animation: jg-salta .45s ease; }
+@keyframes jg-salta { 40% { transform: translateY(-10px) scale(1.04); } }
+.jg-cq-globo { position: relative; flex: 1; background: var(--r-s2); border: 2px solid var(--r-s1); border-radius: 16px; padding: 10px 13px; font-weight: 700; margin-bottom: 24px; }
+.jg-cq-globo::before { content: ""; position: absolute; left: -10px; bottom: 12px; border: 8px solid transparent; border-right: 10px solid var(--r-s1); border-left: 0; }
+.jg-cq-globo::after { content: ""; position: absolute; left: -6px; bottom: 14px; border: 6px solid transparent; border-right: 8px solid var(--r-s2); border-left: 0; }
+.jg-fin-cq { display: block; width: 150px; height: 150px; object-fit: contain; margin: 0 auto 6px; animation: jg-salta .6s ease 2; }

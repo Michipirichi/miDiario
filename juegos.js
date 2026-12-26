@@ -158,13 +158,22 @@ function turno() {
   $("jg-otra").hidden = true;
   $("jg-vale").textContent = "";
   $("jg-pistas").innerHTML = ""; $("jg-resp").innerHTML = "";
-  if (x.tipo === "p") return turnoPersonaje(x);
+  if (x.tipo === "p") { cuqui("pensando", "¿Quién será? Lee las pistas…"); return turnoPersonaje(x); }
   const j = juegoDe(x);
+  cuqui("leyendo", JV[j].d);
   sesion.juegoActual = j;
   $("titulo").textContent = JV[j].n;
   ({ ordenar: jOrdenar, completar: jCompletar, letras: jLetras, donde: jDonde, memoria: jMemoria })[j](x, textos[x.pid]);
 }
 
+// ---------- Cuqui acompaña: da la consigna y reacciona ----------
+["pensando", "leyendo", "feliz", "triste", "celebrando"].forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });
+function cuqui(cara, txt) {
+  const q = $("jg-cq");
+  q.src = `icons/cuqui-${cara}.png`;
+  if (txt != null) $("jg-cq-txt").textContent = txt;
+  if (cara === "feliz" || cara === "triste") { q.classList.remove("salta"); void q.offsetWidth; q.classList.add("salta"); }
+}
 // ======================= ¿Quién soy? =======================
 const modoDe = (p) => sesion.modo || (Juegos.nivel(p.id) >= 2 ? "esc" : "alt");
 const valor = () => Math.max(1, 4 - sesion.pistas);
@@ -252,6 +261,7 @@ function terminarTurno(acerto, pistas, puntos, titulo, extra) {
     const despues = Juegos.etapa(x.id);
     if (antes !== despues) { cambio = `${ETAPA[antes]} → ${ETAPA[despues]}`; sesion.cambios.push([x.tipo === "p" ? x.n : x.ref, despues]); }
   }
+  cuqui(acerto ? "feliz" : "triste", acerto ? "¡Bien!" : "La próxima sale 🙂");
   const r = $("jg-resultado");
   r.hidden = false;
   r.className = "jg-resultado " + (acerto ? "bien" : "mal");
@@ -271,7 +281,7 @@ function fin() {
   const s = sesion, total = s.lista.length;
   const crecieron = s.cambios.filter(c => c[1] === "planta" || c[1] === "arbol");
   $("v-fin").innerHTML = `<div class="jg-fin">
-      <p class="jg-fin-emoji">${s.aciertos === total ? "🏆" : s.aciertos >= total / 2 ? "🌿" : "🌱"}</p>
+      <img class="jg-fin-cq" src="icons/cuqui-${s.aciertos === total ? "celebrando" : "feliz"}.png" alt="Cuqui">
       <p class="jg-fin-tit">${s.aciertos} de ${total} correctos</p>
       <p class="jg-fin-sub">${s.puntos} punto${s.puntos === 1 ? "" : "s"}${s.repaso ? "" : " · juego libre (no cambia tu repaso)"}</p>
       ${crecieron.length ? `<p class="jg-fin-crec">Crecieron: ${crecieron.map(c => esc(c[0]) + " " + ETAPA[c[1]]).join(", ")}</p>` : ""}
