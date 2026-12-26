@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 35;
+const VERSION_API = 36;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -119,7 +119,8 @@ function doPost(e) {
       'cuadernos.guardar': (d) => guardarCuaderno_(d),
       'cuadernos.borrar': (d) => borrarCuaderno_(d),
       'racha.sincronizar': (d) => sincronizarRacha_(d),
-      'juegos.sincronizar': (d) => sincronizarJuegos_(d)
+      'juegos.sincronizar': (d) => sincronizarJuegos_(d),
+      'ingles.sincronizar': (d) => sincronizarIngles_(d)
     };
     const accion = acciones[pedido.accion];
     if (!accion) return json_({ ok: false, error: 'Acción desconocida: ' + pedido.accion });
@@ -1689,7 +1690,7 @@ function json_(obj) {
 //  BIBLIA EN LÍNEA (NTV, NBLA) — API.Bible, plan gratuito no comercial
 //  La clave se guarda en Propiedades del script como APIBIBLE_KEY (nunca en la página).
 // ==========================================================
-const BIBLIAS_EN_LINEA_ = { ntv: '826f63861180e056-01', nbla: 'ce11b813f9a27e20-01' };
+const BIBLIAS_EN_LINEA_ = { ntv: '826f63861180e056-01', nbla: 'ce11b813f9a27e20-01', web: '9879dbb7cfe39e4d-01' };
 
 function llamarApiBible_(ruta) {
   const clave = PROPS.getProperty('APIBIBLE_KEY');
@@ -1878,6 +1879,16 @@ function borrarCuaderno_(d) {
 const COLUMNAS_JUEGOS = ['Id', 'Datos', 'Actualizado', 'Borrado'];
 function sincronizarJuegos_(d) {
   const h = asegurarHoja_(abrirLibro_(), 'Juegos', COLUMNAS_JUEGOS, [160, 520, 130, 70]);
+  const regs = mezclarTabla_(h, COLUMNAS_JUEGOS, d.regs,
+    f => { if (esVerdad_(f[3])) return { borrado: true, t: Number(f[2]) || 0 }; let x = {}; try { x = JSON.parse(f[1] || '{}'); } catch (e) {} x.t = Number(f[2]) || 0; return x; },
+    (id, x) => { const datos = Object.assign({}, x); delete datos.t; delete datos.borrado; return [id, x.borrado ? '' : JSON.stringify(datos), x.t || 0, !!x.borrado]; },
+    x => { const l = JSON.parse(JSON.stringify(x)); l.t = Number(x.t) || Date.now(); return l; });
+  return { regs: regs };
+}
+
+/* INGLÉS: avance del camino, repaso de palabras, flor de vidas y gemas. */
+function sincronizarIngles_(d) {
+  const h = asegurarHoja_(abrirLibro_(), 'Ingles', COLUMNAS_JUEGOS, [160, 520, 130, 70]);
   const regs = mezclarTabla_(h, COLUMNAS_JUEGOS, d.regs,
     f => { if (esVerdad_(f[3])) return { borrado: true, t: Number(f[2]) || 0 }; let x = {}; try { x = JSON.parse(f[1] || '{}'); } catch (e) {} x.t = Number(f[2]) || 0; return x; },
     (id, x) => { const datos = Object.assign({}, x); delete datos.t; delete datos.borrado; return [id, x.borrado ? '' : JSON.stringify(datos), x.t || 0, !!x.borrado]; },

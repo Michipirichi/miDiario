@@ -36,6 +36,13 @@ $("btn-atras").addEventListener("click", () => { if (vista === "menu") location.
 
 // ---------- Menú ----------
 function pintarMenu() {
+  try {   // resumen del inglés (lo guarda ingles.js)
+    const ing = JSON.parse(localStorage.getItem("miDiario.ingles") || "{}").regs || {};
+    const hoyS = Juegos.hoy();
+    const lec = Object.keys(ing).filter(k => /^l:/.test(k) && !ing[k].borrado).length;
+    const rep = Object.keys(ing).filter(k => /^w:/.test(k) && ing[k].prox && ing[k].prox <= hoyS).length;
+    $("ingles-stats").textContent = lec ? `${lec} ${lec === 1 ? "lección" : "lecciones"}${rep ? ` · ${rep} para repasar` : ""}` : "Camino por unidades, con repaso";
+  } catch (e) {}
   const rep = Juegos.repasoDeHoy();
   const nuevos = rep.filter(p => !Juegos.estado(p.id)).length, toca = rep.length - nuevos;
   $("repaso-sub").textContent = rep.length

@@ -1,0 +1,624 @@
+// ===== Inglés: camino por unidades, lecciones estilo Memrise y repaso inteligente =====
+// Cada lección enseña 5 palabras o frases y las repite hasta que cada una salga bien 3 veces.
+// Después pasan al repaso de inglés (vuelven en 1, 3, 7… días). La flor tiene 6 pétalos:
+// cada error en una lección quita uno y vuelve uno cada 30 minutos (o al terminar un repaso).
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mezclar = (l) => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+function aviso(t, ms) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("ver"), ms || 2500); }
+const fecha = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const hoy = () => fecha(new Date());
+const enDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return fecha(d); };
+const PETALOS = 6, PERIODO = 30 * 60 * 1000;
+const INTERVALOS = [1, 1, 3, 7, 14, 30, 60, 120];
+
+// ---------------------------------------------------------------
+//  Datos (con sincronización, como los otros juegos)
+// ---------------------------------------------------------------
+const CLAVE = "miDiario.ingles";
+const leerLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+let datos = leerLS(CLAVE, { regs: {}, pend: {} });
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {} };
+const reg = (k) => { const r = datos.regs[k]; return r && !r.borrado ? r : null; };
+function poner(k, r) { r = Object.assign({}, r); r.t = Date.now(); datos.regs[k] = r; datos.pend[k] = r; guardar(); programarSync(); }
+let timerSync = 0, subiendo = false;
+function programarSync() { clearTimeout(timerSync); timerSync = setTimeout(sincronizar, 1500); }
+async function sincronizar() {
+  if (typeof Nube === "undefined" || !Nube.activa || !Nube.activa() || subiendo) return;
+  subiendo = true;
+  const enviados = Object.assign({}, datos.pend);
+  try {
+    const r = await Nube.llamar("ingles.sincronizar", { regs: enviados });
+    Object.keys(enviados).forEach(id => { if (datos.pend[id] && datos.pend[id].t === enviados[id].t) delete datos.pend[id]; });
+    Object.entries(r.regs || {}).forEach(([id, x]) => { if (!datos.pend[id]) datos.regs[id] = x; });
+    guardar();
+    if (vista === "camino") pintarCamino();
+  } catch (e) {}
+  finally { subiendo = false; }
+}
+
+// Todas las palabras, con su unidad y lección
+const ITEMS = {};
+INGLES.forEach(u => u.lecciones.forEach(l => l.items.forEach(it => { ITEMS[it.id] = Object.assign({ u: u.id, l: l.id }, it); })));
+
+// ---------- Flor (vidas) ----------
+function flor() {
+  const f = reg("flor") || { p: PETALOS, b: Date.now() };
+  const ganados = Math.floor((Date.now() - f.b) / PERIODO);
+  return { p: Math.min(PETALOS, f.p + ganados), b: f.b, ganados };
+}
+function cambiarFlor(delta) {
+  const f = flor();
+  const p = Math.max(0, Math.min(PETALOS, f.p + delta));
+  // la cuenta de 30 minutos sigue donde iba (o parte ahora, si la flor estaba completa)
+  const b = f.p >= PETALOS ? Date.now() : f.b + f.ganados * PERIODO;
+  poner("flor", { p, b });
+  pintarStats();
+}
+function proximoPetalo() { const f = flor(); if (f.p >= PETALOS) return 0; return PERIODO - ((Date.now() - f.b) % PERIODO); }
+function svgFlor(p, tam) {
+  let h = `<svg viewBox="-32 -32 64 64" width="${tam}" height="${tam}" aria-hidden="true">`;
+  for (let i = 0; i < PETALOS; i++) {
+    const lleno = i < p;
+    h += `<ellipse cx="0" cy="-16" rx="8" ry="13" transform="rotate(${i * 60})" ${lleno ? 'fill="var(--en-petalo)"' : 'fill="none" stroke="var(--r-mu)" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="2 3"'}/>`;
+  }
+  return h + '<circle r="7" fill="#f2c94c"/></svg>';
+}
+
+// ---------- Gemas y racha ----------
+function gemas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d):/.test(k) ? (r.g || 0) : 0), 0); }
+function sumarDia(lecciones, g) {
+  const k = "d:" + hoy(), d = reg(k) || { n: 0, g: 0 };
+  poner(k, { n: (d.n || 0) + lecciones, g: (d.g || 0) + g });
+}
+function racha() {
+  const cumple = (f) => { const d = reg("d:" + f); return d && d.n > 0; };
+  const d = new Date();
+  const hoyOk = cumple(fecha(d));
+  if (!hoyOk) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (cumple(fecha(d))) { n++; d.setDate(d.getDate() - 1); }
+  return { n, hoyOk };
+}
+function pintarStats() {
+  const r = racha(), f = flor();
+  $("st-racha").innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8.6a4 4 0 0 1 7 2.2C19 15.6 12 20 12 20z" fill="${r.hoyOk ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${r.n}`;
+  $("st-gemas").innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z" fill="currentColor" opacity=".9"/><path d="M3 9h18M9 4l3 16 3-16" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/></svg>${gemas()}`;
+  $("st-flor").innerHTML = svgFlor(f.p, 26) + f.p;
+  const mf = $("lec-flor"); if (mf) mf.innerHTML = svgFlor(f.p, 24);
+}
+$("st-flor").addEventListener("click", () => {
+  const f = flor(), ms = proximoPetalo();
+  aviso(f.p >= PETALOS ? "Tu flor está completa 🌸" : `Tienes ${f.p} de 6 pétalos. El próximo vuelve en ${Math.ceil(ms / 60000)} min (o al terminar un repaso).`, 3500);
+});
+$("st-racha").addEventListener("click", () => { const r = racha(); aviso(r.hoyOk ? `¡Racha de ${r.n} días! Hoy ya cumpliste ♥` : `Racha: ${r.n} días. Completa una lección hoy para sumar ♥`, 3200); });
+$("st-gemas").addEventListener("click", () => aviso(`Tienes ${gemas()} gemas 💎. Las ganas en lecciones, bonus y repasos.`, 3000));
+
+// ---------- Repaso inteligente ----------
+function registrar(id, acerto) {
+  const e = Object.assign({ nv: 0, ok: 0, mal: 0, ini: hoy() }, reg("w:" + id) || {});
+  delete e.t;
+  if (acerto) { e.ok++; e.nv = Math.min(INTERVALOS.length - 1, e.nv + 1); }
+  else { e.mal++; e.nv = Math.max(1, e.nv - 2); }
+  e.prox = enDias(acerto ? INTERVALOS[e.nv] : 1);
+  poner("w:" + id, e);
+}
+const pendientesRepaso = () => Object.keys(ITEMS).filter(id => { const e = reg("w:" + id); return e && e.prox <= hoy(); });
+
+// ---------------------------------------------------------------
+//  Voz: escuchar (voz del celular) y hablar (micrófono)
+// ---------------------------------------------------------------
+let vozEn = null;
+function elegirVoz() { const v = (speechSynthesis.getVoices ? speechSynthesis.getVoices() : []); vozEn = v.find(x => /en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
+if (window.speechSynthesis) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+function decir(t, lento) {
+  if (!window.speechSynthesis) { aviso("Este navegador no puede leer en voz alta"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t.replace(/…/g, "..."));
+  u.lang = "en-US"; if (vozEn) u.voice = vozEn;
+  u.rate = lento ? .62 : .92;
+  speechSynthesis.speak(u);
+}
+const Reconoce = window.SpeechRecognition || window.webkitSpeechRecognition;
+const puedeHablar = () => !!Reconoce && navigator.onLine && localStorage.getItem("miDiario.ingles.sinHablar") !== "1";
+const puedeEscuchar = () => !!window.speechSynthesis;
+
+// ---------------------------------------------------------------
+//  Camino
+// ---------------------------------------------------------------
+let vista = "camino";
+function mostrar(v) {
+  vista = v;
+  document.querySelectorAll(".vista").forEach(s => s.hidden = s.id !== "v-" + v);
+  document.body.classList.toggle("en-modo-lec", v === "leccion");
+  if (v === "camino") pintarCamino();
+  window.scrollTo(0, v === "camino" ? (window._scrollCamino || 0) : 0);
+}
+function ir(v) { history.pushState({ v }, "", "#" + v); mostrar(v); }
+window.addEventListener("popstate", (e) => {
+  const v = (e.state && e.state.v) || "camino";
+  if (vista === "leccion" && v !== "leccion" && ses && !ses.terminada && !confirm("¿Salir de la lección? Se pierde el avance de esta lección.")) { history.pushState({ v: "leccion" }, "", "#leccion"); return; }
+  if (v !== "leccion") { ses = null; speechSynthesis && speechSynthesis.cancel(); }
+  mostrar(v === "leccion" && !ses ? "camino" : v);
+});
+$("btn-atras").addEventListener("click", () => { if (vista === "camino") location.href = "juegos.html"; else history.back(); });
+$("lec-salir").addEventListener("click", () => history.back());
+
+// Orden de las estaciones: lecciones 1-5, el bonus (al lado de la 4) y el repaso de la unidad
+function estaciones() {
+  const l = [];
+  INGLES.forEach(u => {
+    u.lecciones.forEach((le, i) => l.push({ tipo: "lec", u, le, i, k: "l:" + le.id }));
+    l.push({ tipo: "rev", u, k: "r:" + u.id });
+  });
+  return l;
+}
+function estado(est, todas) {
+  const hecho = !!reg(est.k);
+  if (hecho) return "hecho";
+  const i = todas.indexOf(est);
+  if (i === 0) return "actual";
+  const prev = todas[i - 1];
+  return reg(prev.k) ? "actual" : "bloq";
+}
+const OFFSETS = [0, 62, 88, 62, 0, -62, -88, -62];
+function pintarCamino() {
+  pintarStats();
+  const pend = pendientesRepaso().length;
+  $("repaso-sub").textContent = pend ? `${pend} para repasar hoy · te devuelve un pétalo 🌸` : "Al día. Lo que aprendas en las lecciones aparecerá aquí.";
+  $("btn-repaso").classList.toggle("vacio", !pend);
+  const todas = estaciones();
+  const cont = $("camino");
+  cont.innerHTML = "";
+  let n = 0, actualEl = null;
+  INGLES.forEach((u, ui) => {
+    const cab = document.createElement("div");
+    cab.className = "en-unidad";
+    cab.innerHTML = `<small>Unidad ${ui + 1} · ${esc(u.cat)}</small><b>${esc(u.n)}</b>`;
+    cont.appendChild(cab);
+    const pista = document.createElement("div");
+    pista.className = "en-pista";
+    const mias = todas.filter(e => e.u === u);
+    const alto = 96, ancho = 340;
+    const pts = mias.map((e, i) => [ancho / 2 + OFFSETS[(n + i) % OFFSETS.length], 50 + i * alto]);
+    // línea que une las estaciones (menta lo recorrido, gris lo que falta)
+    let svg = `<svg class="en-linea" viewBox="0 0 ${ancho} ${pts.length * alto + 10}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2;
+      const hecho = estado(mias[i - 1], todas) === "hecho";
+      svg += `<path d="M${x0} ${y0} C ${x0} ${my}, ${x1} ${my}, ${x1} ${y1}" fill="none" stroke="${hecho ? "var(--en-menta)" : "var(--r-s1)"}" stroke-width="12" stroke-linecap="round"/>`;
+    }
+    // el bonus va al costado de la lección 4, unido con puntitos
+    const p4 = pts[3], bx = p4[0] + (p4[0] > ancho / 2 ? -96 : 96);
+    svg += `<path d="M${p4[0]} ${p4[1]} L ${bx} ${p4[1]}" stroke="var(--r-s1)" stroke-width="6" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+    svg += "</svg>";
+    pista.innerHTML = svg;
+    pista.style.height = (pts.length * alto + 10) + "px";
+    mias.forEach((e, i) => {
+      const st = estado(e, todas);
+      const b = document.createElement("button");
+      b.className = `en-est ${st} ${e.tipo}`;
+      b.style.left = (pts[i][0] / ancho * 100) + "%"; b.style.top = pts[i][1] + "px";
+      b.innerHTML = e.tipo === "rev" ? '<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2"/><path d="M19 4v5h-5M5 20v-5h5"/></svg>'
+        : st === "hecho" ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        : st === "actual" ? '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
+      b.setAttribute("aria-label", e.tipo === "rev" ? "Repaso de la unidad" : `Lección ${e.i + 1}: ${e.le.n}`);
+      b.addEventListener("click", () => abrirEstacion(e, st));
+      pista.appendChild(b);
+      if (st === "actual") actualEl = b;
+    });
+    const bonusOk = !!reg("b:" + u.id), bonusAbierto = !!reg("l:" + u.lecciones[2].id);
+    const bb = document.createElement("button");
+    bb.className = "en-est bonus " + (bonusOk ? "hecho" : bonusAbierto ? "abierto" : "bloq");
+    bb.style.left = (bx / ancho * 100) + "%"; bb.style.top = p4[1] + "px";
+    bb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></svg>';
+    bb.setAttribute("aria-label", "Bonus bíblico");
+    bb.addEventListener("click", () => abrirBonus(u, bonusOk, bonusAbierto));
+    pista.appendChild(bb);
+    cont.appendChild(pista);
+    n += mias.length;
+  });
+  cont.insertAdjacentHTML("beforeend", '<p class="en-mas">Pronto: más unidades (universidad, papers, laboratorio, anatomía y electrónica) 🌱</p>');
+  if (actualEl && !window._scrollCamino) setTimeout(() => { const r = actualEl.getBoundingClientRect(); if (r.bottom > innerHeight - 40) actualEl.scrollIntoView({ block: "center" }); }, 60);
+}
+window.addEventListener("scroll", () => { if (vista === "camino") window._scrollCamino = scrollY; }, { passive: true });
+
+// ---------- Hoja de una estación ----------
+function abrirHoja(html) { $("hoja-est").innerHTML = '<div class="hoja-asa"></div>' + html; $("velo").hidden = false; $("hoja-est").hidden = false; }
+function cerrarHoja() { $("velo").hidden = true; $("hoja-est").hidden = true; }
+$("velo").addEventListener("click", cerrarHoja);
+function sinPetalosHtml() {
+  return `<p class="en-nota">Tu flor no tiene pétalos 🥀. Vuelve uno en ${Math.ceil(proximoPetalo() / 60000)} min, o haz el repaso para recuperar uno ahora.</p>`;
+}
+function abrirEstacion(e, st) {
+  if (st === "bloq") { aviso("Primero completa la estación anterior 🔒"); return; }
+  const sinFlor = flor().p === 0;
+  if (e.tipo === "lec") {
+    abrirHoja(`<p class="en-hoja-sub">Unidad ${INGLES.indexOf(e.u) + 1} · Lección ${e.i + 1}</p><p class="hoja-titulo">${esc(e.le.n)}</p>
+      <div class="en-prev">${e.le.items.map(it => `<span>${esc(it.e || "")} ${esc(it.en)}</span>`).join("")}</div>
+      ${sinFlor ? sinPetalosHtml() : ""}
+      <button id="est-ir" class="en-btn" ${sinFlor ? "disabled" : ""}>${st === "hecho" ? "Practicar de nuevo" : "Empezar"}</button>
+      ${sinFlor ? '<button id="est-rep" class="en-btn sec">Ir al repaso</button>' : ""}`);
+    if (!sinFlor) $("est-ir").addEventListener("click", () => { cerrarHoja(); empezarLeccion(e.le, st === "hecho"); });
+  } else {
+    const items = e.u.lecciones.flatMap(l => l.items);
+    abrirHoja(`<p class="en-hoja-sub">Unidad ${INGLES.indexOf(e.u) + 1}</p><p class="hoja-titulo">Repaso de la unidad</p>
+      <p class="en-nota">Repasa lo más importante de «${esc(e.u.n)}» con ejercicios más difíciles. Al terminarla, se abre la siguiente unidad.</p>
+      ${sinFlor ? sinPetalosHtml() : ""}
+      <button id="est-ir" class="en-btn" ${sinFlor ? "disabled" : ""}>${st === "hecho" ? "Repasar de nuevo" : "Empezar"}</button>
+      ${sinFlor ? '<button id="est-rep" class="en-btn sec">Ir al repaso</button>' : ""}`);
+    if (!sinFlor) $("est-ir").addEventListener("click", () => { cerrarHoja(); empezarRepasoUnidad(e.u, items, st === "hecho"); });
+  }
+  const r = $("est-rep"); if (r) r.addEventListener("click", () => { cerrarHoja(); $("btn-repaso").click(); });
+}
+
+// ---------------------------------------------------------------
+//  Sesiones: lección, repaso de unidad, repaso diario y bonus
+// ---------------------------------------------------------------
+let ses = null;
+// tipos de ejercicio según cuántas veces ya acertaste ese ítem en la sesión
+function tiposPara(it, c) {
+  const l = [];
+  if (c === 0) { if (it.e) l.push("escena"); l.push("en_es"); }
+  else if (c === 1) { if (puedeEscuchar()) l.push("escuchar"); l.push("es_en"); if (huecoDe(it)) l.push("completar"); }
+  else { l.push("escribir"); l.push("ordenar"); if (puedeHablar()) l.push("hablar"); if (puedeEscuchar()) l.push("dictado"); }
+  return l;
+}
+function empezarLeccion(le, repetida) {
+  ses = { tipo: "lec", le, items: le.items.slice(), aciertos: {}, errores: 0, ultimo: null, repetida, fase: "intro", intro: 0, pasos: 0 };
+  le.items.forEach(it => ses.aciertos[it.id] = 0);
+  ses.total = le.items.length * 3;
+  ir("leccion");
+  pintarStats();
+  paso();
+}
+function empezarRepasoUnidad(u, items, repetida) {
+  const elegidos = mezclar(items).slice(0, 12);
+  ses = { tipo: "rev", u, cola: elegidos.map(it => ({ it, t: mezclar(["escribir", "ordenar", "completar", "es_en", puedeHablar() ? "hablar" : "dictado"].filter(t => t !== "completar" || huecoDe(it)))[0] })), i: 0, errores: 0, buenas: 0, repetida };
+  ses.total = ses.cola.length;
+  ir("leccion"); pintarStats(); paso();
+}
+$("btn-repaso").addEventListener("click", () => {
+  const ids = mezclar(pendientesRepaso()).slice(0, 20);
+  if (!ids.length) { aviso("Nada para repasar hoy. ¡Sigue con el camino! 🌱"); return; }
+  const tipoPorNivel = (it) => { const nv = (reg("w:" + it.id) || {}).nv || 1; const op = nv <= 2 ? ["en_es", "es_en", puedeEscuchar() ? "escuchar" : "es_en"] : nv === 3 ? ["completar", "escribir", "es_en"] : ["escribir", "ordenar", puedeHablar() ? "hablar" : "dictado"]; return mezclar(op.filter(t => t !== "completar" || huecoDe(it)))[0]; };
+  ses = { tipo: "diario", cola: ids.map(id => ({ it: ITEMS[id], t: tipoPorNivel(ITEMS[id]) })), i: 0, errores: 0, buenas: 0 };
+  ses.total = ses.cola.length;
+  ir("leccion"); pintarStats(); paso();
+});
+
+function progreso() {
+  let hechos;
+  if (ses.tipo === "lec") hechos = Object.values(ses.aciertos).reduce((a, b) => a + Math.min(3, b), 0);
+  else hechos = ses.i;
+  $("lec-barra").style.width = Math.min(100, hechos / ses.total * 100) + "%";
+}
+function paso() {
+  progreso();
+  $("lec-pie").hidden = true;
+  const cuerpo = $("lec-cuerpo");
+  if (ses.tipo === "lec" && ses.fase === "intro") return presentar(ses.items[ses.intro]);
+  if (ses.tipo === "lec") {
+    const faltan = ses.items.filter(it => ses.aciertos[it.id] < 3);
+    if (!faltan.length) return terminar();
+    // el que menos lleva, sin repetir el anterior si se puede
+    const cand = faltan.filter(it => it.id !== ses.ultimo);
+    const pool = (cand.length ? cand : faltan);
+    const min = Math.min(...pool.map(it => ses.aciertos[it.id]));
+    const it = mezclar(pool.filter(x => ses.aciertos[x.id] === min))[0];
+    ses.ultimo = it.id;
+    const tipos = tiposPara(it, ses.aciertos[it.id]);
+    return ejercicio(it, mezclar(tipos)[0]);
+  }
+  if (ses.i >= ses.cola.length) return terminar();
+  const c = ses.cola[ses.i];
+  ejercicio(c.it, c.t);
+}
+
+// ---------- Presentar las 5 nuevas ----------
+function presentar(it) {
+  $("lec-cuerpo").innerHTML = `<p class="en-etq">Nueva ${ses.intro + 1} de ${ses.items.length}</p>
+    <div class="en-tarjeta">
+      ${it.e ? `<div class="en-escena">${esc(it.e)}</div>` : ""}
+      <p class="en-palabra">${esc(it.en)} <button class="en-oir" data-t="${esc(it.en)}" aria-label="Escuchar">🔊</button></p>
+      <p class="en-trad">${esc(it.es)}</p>
+      <div class="en-ejemplo"><p>${esc(it.x[0])} <button class="en-oir mini" data-t="${esc(it.x[0])}" aria-label="Escuchar el ejemplo">🔊</button></p><small>${esc(it.x[1])}</small></div>
+    </div>`;
+  conectarOir();
+  decir(it.en);
+  pie(`<button class="en-btn" id="pie-sig">${ses.intro + 1 < ses.items.length ? "Siguiente" : "¡A practicar!"}</button>`, "neutro");
+  $("pie-sig").addEventListener("click", () => {
+    ses.intro++;
+    if (ses.intro >= ses.items.length) ses.fase = "practica";
+    paso();
+  });
+}
+function conectarOir() { document.querySelectorAll(".en-oir").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); decir(b.dataset.t, b.classList.contains("lento")); })); }
+function pie(html, tipo) { const p = $("lec-pie"); p.className = "en-pie " + (tipo || ""); p.innerHTML = html; p.hidden = false; }
+
+// ---------- Ejercicios ----------
+const nucleo = (t) => String(t).replace(/^to\s+/i, "").replace(/[….?!]+$/g, "").trim();
+const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "'").replace(/[^a-z0-9ñ' ]/g, " ").replace(/\s+/g, " ").trim();
+function distancia(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+// ¿dónde aparece la palabra en el ejemplo? (para «completar»)
+function huecoDe(it) {
+  const n = normal(nucleo(it.en)).split(" ")[0];
+  if (!n || n.length < 3) return null;
+  const w = it.x[0].split(" ");
+  const i = w.findIndex(p => normal(p).startsWith(n.slice(0, Math.max(3, n.length - 2))));
+  return i >= 0 ? i : null;
+}
+function distractores(it, campo, n) {
+  const mismaUnidad = Object.values(ITEMS).filter(x => x.id !== it.id && x.u === it.u);
+  const otras = Object.values(ITEMS).filter(x => x.id !== it.id && x.u !== it.u);
+  const vistos = new Set([normal(it[campo])]), r = [];
+  mezclar(mismaUnidad).concat(mezclar(otras)).forEach(x => { const v = normal(x[campo]); if (r.length < n && !vistos.has(v)) { vistos.add(v); r.push(x); } });
+  return r;
+}
+function ejercicio(it, tipo) {
+  ses.actual = { it, tipo };
+  const c = $("lec-cuerpo");
+  const opcionesHtml = (ops, campo) => `<div class="en-ops">${ops.map(o => `<button class="en-op" data-v="${esc(o[campo])}">${esc(o[campo])}</button>`).join("")}</div>`;
+  const conectarOps = (correcta) => c.querySelectorAll(".en-op").forEach(b => b.addEventListener("click", () => {
+    if (ses.respondido) return;
+    responder(normal(b.dataset.v) === normal(correcta), correcta, b);
+  }));
+  ses.respondido = false;
+  if (tipo === "escena") {
+    const conEscena = Object.values(ITEMS).filter(x => x.id !== it.id && x.e);
+    const ops = mezclar([it].concat(mezclar(conEscena.filter(x => x.u === it.u)).concat(mezclar(conEscena)).filter((x, i, a) => a.findIndex(y => y.id === x.id) === i).slice(0, 2)));
+    c.innerHTML = `<p class="en-etq">¿Qué corresponde a la escena?</p><div class="en-escena grande">${esc(it.e)}</div>${opcionesHtml(ops, "en")}`;
+    conectarOps(it.en);
+  } else if (tipo === "en_es") {
+    c.innerHTML = `<p class="en-etq">¿Qué significa?</p><p class="en-palabra">${esc(it.en)} <button class="en-oir" data-t="${esc(it.en)}">🔊</button></p>${opcionesHtml(mezclar([it].concat(distractores(it, "es", 3))), "es")}`;
+    conectarOir(); conectarOps(it.es);
+  } else if (tipo === "es_en") {
+    c.innerHTML = `<p class="en-etq">¿Cómo se dice en inglés?</p><p class="en-palabra es">${esc(it.es)}</p>${opcionesHtml(mezclar([it].concat(distractores(it, "en", 3))), "en")}`;
+    conectarOps(it.en);
+  } else if (tipo === "escuchar") {
+    c.innerHTML = `<p class="en-etq">Escucha y elige lo que oíste</p><div class="en-parlante"><button class="en-oir grande" data-t="${esc(it.en)}">🔊</button><button class="en-oir lento" data-t="${esc(it.en)}">🐢</button></div>${opcionesHtml(mezclar([it].concat(distractores(it, "en", 3))), "en")}`;
+    conectarOir(); conectarOps(it.en); decir(it.en);
+  } else if (tipo === "completar") {
+    const w = it.x[0].split(" "), h = huecoDe(it);
+    const palabra = w[h].replace(/[^\p{L}\p{N}'’]+$/u, ""), punt = w[h].slice(palabra.length);
+    const comunes = /^(i|im|i'm|a|an|the|on|in|of|to|for|at|my|it|is|be|do|get|so|and|or|out|up)$/;
+    const otras = distractores(it, "en", 10).map(x => normal(nucleo(x.en)).split(" ").find(p => p.length > 2 && !comunes.test(p))).filter(x => x && x !== normal(palabra)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
+    c.innerHTML = `<p class="en-etq">Completa la frase</p><p class="en-frase">${w.map((p, i) => i === h ? `<span class="en-hueco">_____</span>${esc(punt)}` : esc(p)).join(" ")}</p><p class="en-pista">${esc(it.x[1])}</p>
+      <div class="en-ops">${mezclar([palabra].concat(otras)).map(o => `<button class="en-op" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    conectarOps(palabra);
+  } else if (tipo === "escribir" || tipo === "dictado") {
+    const dict = tipo === "dictado";
+    c.innerHTML = dict
+      ? `<p class="en-etq">Escucha y escribe</p><div class="en-parlante"><button class="en-oir grande" data-t="${esc(it.en)}">🔊</button><button class="en-oir lento" data-t="${esc(it.en)}">🐢</button></div>`
+      : `<p class="en-etq">Escríbelo en inglés</p>${it.e ? `<div class="en-escena">${esc(it.e)}</div>` : ""}<p class="en-palabra es">${esc(it.es)}</p>`;
+    c.insertAdjacentHTML("beforeend", `<input id="en-txt" class="en-campo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="En inglés…" enterkeyhint="done"><button class="en-btn" id="en-comprobar">Comprobar</button><button class="en-link" id="en-nose">No lo sé</button>`);
+    conectarOir(); if (dict) decir(it.en);
+    const revisar = (txt) => {
+      const r = normal(txt), ok = [it.en, nucleo(it.en)].some(x => { const y = normal(x); return r === y || (y.length > 4 && distancia(r, y) <= Math.floor(y.length / 8)); });
+      $("en-txt").disabled = true; $("en-comprobar").remove(); $("en-nose").remove();
+      responder(ok, it.en);
+    };
+    $("en-comprobar").addEventListener("click", () => { const t = $("en-txt").value.trim(); if (!t) { aviso("Escribe tu respuesta o toca «No lo sé»"); return; } revisar(t); });
+    $("en-txt").addEventListener("keydown", (e) => { if (e.key === "Enter") $("en-comprobar") && $("en-comprobar").click(); });
+    $("en-nose").addEventListener("click", () => revisar(""));
+    setTimeout(() => $("en-txt") && $("en-txt").focus(), 100);
+  } else if (tipo === "ordenar") {
+    const palabras = it.x[0].split(" ");
+    let fichas = mezclar(palabras.map((p, i) => ({ p, i })));
+    if (fichas.every((f, i) => f.i === i)) fichas.reverse();
+    const armado = [];
+    c.innerHTML = `<p class="en-etq">Ordena la frase</p><p class="en-pista">${esc(it.x[1])}</p><div class="en-armado" id="en-armado"></div><div class="en-fichas" id="en-fichas"></div><button class="en-btn" id="en-comprobar" disabled>Comprobar</button>`;
+    const pintar = () => {
+      $("en-armado").innerHTML = armado.map((f, j) => `<button class="en-ficha puesta" data-j="${j}">${esc(f.p)}</button>`).join("") || '<span class="en-vacio">Toca las palabras en orden…</span>';
+      $("en-fichas").innerHTML = fichas.map((f, j) => `<button class="en-ficha${f.usada ? " usada" : ""}" data-j="${j}"${f.usada ? " disabled" : ""}>${esc(f.p)}</button>`).join("");
+      $("en-comprobar").disabled = armado.length !== palabras.length;
+      $("en-armado").querySelectorAll(".puesta").forEach(b => b.addEventListener("click", () => { if (ses.respondido) return; const f = armado.splice(+b.dataset.j, 1)[0]; f.usada = false; pintar(); }));
+      $("en-fichas").querySelectorAll(".en-ficha:not(.usada)").forEach(b => b.addEventListener("click", () => { if (ses.respondido) return; const f = fichas[+b.dataset.j]; f.usada = true; armado.push(f); pintar(); }));
+    };
+    pintar();
+    $("en-comprobar").addEventListener("click", () => { $("en-comprobar").remove(); responder(normal(armado.map(f => f.p).join(" ")) === normal(it.x[0]), it.x[0]); });
+  } else if (tipo === "hablar") {
+    c.innerHTML = `<p class="en-etq">Dilo en voz alta</p><p class="en-frase">${esc(it.x[0])} <button class="en-oir mini" data-t="${esc(it.x[0])}">🔊</button></p><p class="en-pista">${esc(it.x[1])}</p>
+      <button class="en-mic" id="en-mic" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <p id="en-oido" class="en-nota">Toca el micrófono y lee la frase.</p><button class="en-link" id="en-saltar">Ahora no puedo hablar</button>`;
+    conectarOir();
+    let intentos = 0;
+    $("en-mic").addEventListener("click", () => {
+      if (ses.respondido) return;
+      const r = new Reconoce(); r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3;
+      $("en-mic").classList.add("oyendo"); $("en-oido").textContent = "Te escucho…";
+      r.onresult = (ev) => {
+        const alts = [...ev.results[0]].map(a => a.transcript);
+        const obj = normal(it.x[0]);
+        const sim = Math.max(...alts.map(a => { const n = normal(a); return 1 - distancia(n, obj) / Math.max(n.length, obj.length); }));
+        $("en-oido").textContent = `Te escuché: «${alts[0]}»`;
+        intentos++;
+        if (sim >= .78) responder(true, it.x[0], null, true);
+        else if (intentos >= 3) responder(false, it.x[0], null, true);
+        else $("en-oido").textContent += " · Casi, inténtalo otra vez";
+      };
+      r.onerror = () => { $("en-oido").textContent = "No te escuché bien. Inténtalo de nuevo o salta este ejercicio."; };
+      r.onend = () => $("en-mic").classList.remove("oyendo");
+      try { r.start(); } catch (e) {}
+    });
+    $("en-saltar").addEventListener("click", () => { if (ses.respondido) return; responder(true, it.x[0], null, true, true); });
+  }
+}
+
+// ---------- Responder ----------
+function responder(acerto, correcta, boton, esHablar, saltado) {
+  if (ses.respondido) return;
+  ses.respondido = true;
+  const { it } = ses.actual;
+  document.querySelectorAll(".en-op").forEach(b => { b.disabled = true; if (normal(b.dataset.v) === normal(correcta)) b.classList.add("bien"); });
+  if (boton && !acerto) boton.classList.add("mal");
+  if (!acerto) {
+    ses.errores++;
+    if (!esHablar && ses.tipo !== "diario") cambiarFlor(-1);   // en el repaso diario no se pierden pétalos
+  } else if (ses.tipo !== "lec") ses.buenas++;
+  if (ses.tipo === "lec") { if (acerto && !saltado) ses.aciertos[it.id]++; else if (saltado) ses.aciertos[it.id]++; }
+  else { if (!saltado) registrar(it.id, acerto); ses.i++; }
+  decir(correcta.length < 90 ? correcta : it.en);
+  pie(`<div class="en-pie-txt">${acerto ? (saltado ? "Lo practicamos otro día 🙂" : mezclar(["¡Bien!", "¡Excelente!", "¡Eso!", "¡Muy bien!"])[0]) : "Respuesta correcta:"}${acerto ? "" : `<b>${esc(correcta)}</b>`}<small>${esc(it.en)} = ${esc(it.es)}</small></div><button class="en-btn" id="pie-sig">Continuar</button>`, acerto ? "bien" : "mal");
+  $("pie-sig").addEventListener("click", () => {
+    if (ses.tipo === "lec" && flor().p === 0 && ses.items.some(x => ses.aciertos[x.id] < 3)) aviso("Te quedaste sin pétalos, pero puedes terminar esta lección 🌸", 3000);
+    paso();
+  });
+}
+
+// ---------- Terminar ----------
+function terminar() {
+  ses.terminada = true;
+  let g = 0, titulo = "", extra = "";
+  if (ses.tipo === "lec") {
+    g = ses.repetida ? 3 : 10 + (ses.errores === 0 ? 5 : 0);
+    if (!ses.repetida) {
+      poner("l:" + ses.le.id, { f: hoy(), g, e: ses.errores });
+      ses.items.forEach(it => { if (!reg("w:" + it.id)) poner("w:" + it.id, { nv: 1, ok: 0, mal: 0, ini: hoy(), prox: enDias(1) }); });
+      sumarDia(1, 0);
+    } else sumarDia(1, g);
+    titulo = ses.errores === 0 ? "¡Lección perfecta!" : "¡Lección completada!";
+    extra = ses.repetida ? "Práctica extra" : "Estas 5 pasan a tu repaso de inglés";
+  } else if (ses.tipo === "rev") {
+    g = ses.repetida ? 5 : 20;
+    if (!ses.repetida) poner("r:" + ses.u.id, { f: hoy(), g, e: ses.errores }); else sumarDia(0, g);
+    sumarDia(1, 0);
+    titulo = `¡Unidad «${ses.u.n}» completada!`;
+    extra = `${ses.buenas} de ${ses.total} correctas`;
+  } else if (ses.tipo === "diario") {
+    g = ses.buenas;
+    sumarDia(0, g);
+    cambiarFlor(+1);
+    titulo = "¡Repaso listo!";
+    extra = `${ses.buenas} de ${ses.total} correctas · recuperaste un pétalo 🌸`;
+  } else if (ses.tipo === "bonus") {
+    g = ses.repetida ? 3 : 15;
+    if (!ses.repetida) poner("b:" + ses.u.id, { f: hoy(), g }); else sumarDia(0, g);
+    titulo = "⭐ ¡Bonus completado!";
+    extra = ses.ref;
+  }
+  const r = racha();
+  $("v-fin").innerHTML = `<div class="en-fin">
+      <div class="en-fin-flor">${svgFlor(flor().p, 92)}</div>
+      <p class="en-fin-tit">${esc(titulo)}</p>
+      <p class="en-fin-sub">${esc(extra)}</p>
+      <div class="en-fin-stats"><span><b>+${g}</b> gemas 💎</span><span><b>${r.n}</b> ${r.n === 1 ? "día" : "días"} de racha ${r.hoyOk ? "♥" : "♡"}</span></div>
+      <button class="en-btn" id="fin-ok">Continuar</button>
+    </div>`;
+  ses = null;
+  history.replaceState({ v: "fin" }, "", "#fin");
+  mostrar("fin");
+  pintarStats();
+  $("fin-ok").addEventListener("click", () => { history.replaceState({ v: "camino" }, "", "#camino"); mostrar("camino"); });
+}
+
+// ---------------------------------------------------------------
+//  Bonus bíblico: el versículo en inglés (WEB) con su sentido en español (NTV)
+// ---------------------------------------------------------------
+let fumsListo = false;
+function contarLectura(tokens) {
+  (tokens || []).forEach(tk => {
+    if (!fumsListo) { fumsListo = true; window.fums = window.fums || function () { (window.fums.q = window.fums.q || []).push(arguments); }; const sc = document.createElement("script"); sc.src = "https://pkg.api.bible/fumsV3.min.js"; sc.async = true; document.body.appendChild(sc); }
+    try { window.fums("trackView", tk); } catch (e) {}
+  });
+}
+async function textoVersion(v, pid) {
+  const d = await Nube.llamar("biblia.pasaje", { v, ids: [pid] });
+  contarLectura(d.fums);
+  return d.partes.map(p => p[2]).join(" ").replace(/\s+/g, " ").trim();
+}
+async function abrirBonus(u, hecho, abierto) {
+  if (!abierto) { aviso("El bonus se abre al terminar la lección 3 de esta unidad ⭐"); return; }
+  if (typeof Nube === "undefined" || !Nube.activa || !Nube.activa() || !navigator.onLine) { aviso("El bonus necesita internet para traer el versículo"); return; }
+  abrirHoja(`<p class="en-hoja-sub">Bonus ⭐ · ${esc(u.bonus.ref)}</p><p class="hoja-titulo">Cargando el versículo…</p>`);
+  try {
+    const [en, es] = await Promise.all([textoVersion("web", u.bonus.pid), textoVersion("ntv", u.bonus.pid).catch(() => "")]);
+    if (!en) throw new Error("vacío");
+    abrirHoja(`<p class="en-hoja-sub">Bonus ⭐ · ${esc(u.bonus.ref)}</p>
+      <p class="en-verso">${esc(en)} <button class="en-oir mini" data-t="${esc(en)}">🔊</button></p>
+      ${es ? `<p class="en-pista">${esc(es)} <small>(NTV)</small></p>` : ""}
+      <p class="en-nota">World English Bible (dominio público).</p>
+      <button id="est-ir" class="en-btn">${hecho ? "Practicar de nuevo" : "Practicar este versículo"}</button>`);
+    conectarOir();
+    $("est-ir").addEventListener("click", () => { cerrarHoja(); empezarBonus(u, en, es, hecho); });
+  } catch (e) {
+    abrirHoja(`<p class="en-hoja-sub">Bonus ⭐</p><p class="en-nota">No pude traer el versículo${/desconocida/i.test(e.message || "") ? " (actualiza tu script de Google)" : ""}. Inténtalo más tarde.</p>`);
+  }
+}
+function empezarBonus(u, en, es, repetida) {
+  // ejercicios con el versículo: escuchar, ordenar por partes, completar y decirlo
+  const it = { id: "bonus-" + u.id, en: en, es: es || u.bonus.ref, x: [en, es || ""], u: u.id };
+  ses = { tipo: "bonus", u, ref: u.bonus.ref, repetida, cola: [], i: 0, errores: 0, buenas: 0 };
+  const palabras = en.split(" ");
+  const trozos = [];
+  for (let i = 0; i < palabras.length; i += 4) trozos.push(palabras.slice(i, i + 4).join(" "));
+  ses.cola.push({ it, t: "bonus_oir" }, { it, t: "bonus_ordenar", trozos }, { it, t: "bonus_completar" });
+  if (puedeHablar()) ses.cola.push({ it: Object.assign({}, it, { x: [palabras.slice(0, Math.min(10, palabras.length)).join(" "), ""] }), t: "hablar" });
+  ses.total = ses.cola.length;
+  ir("leccion"); pintarStats(); pasoBonus();
+}
+function pasoBonus() {
+  progreso();
+  $("lec-pie").hidden = true;
+  if (ses.i >= ses.cola.length) return terminar();
+  const c = ses.cola[ses.i], it = c.it, cuerpo = $("lec-cuerpo");
+  ses.actual = { it, tipo: c.t }; ses.respondido = false;
+  const seguir = (ok) => {
+    ses.respondido = true;
+    if (ok) ses.buenas++; else ses.errores++;
+    ses.i++;
+    pie(`<div class="en-pie-txt">${ok ? "¡Bien!" : "Así va:"}<small>${esc(it.en)}</small></div><button class="en-btn" id="pie-sig">Continuar</button>`, ok ? "bien" : "mal");
+    $("pie-sig").addEventListener("click", pasoBonus);
+  };
+  if (c.t === "bonus_oir") {
+    cuerpo.innerHTML = `<p class="en-etq">Escucha el versículo mientras lo lees</p><div class="en-parlante"><button class="en-oir grande" data-t="${esc(it.en)}">🔊</button><button class="en-oir lento" data-t="${esc(it.en)}">🐢</button></div><p class="en-verso">${esc(it.en)}</p><p class="en-pista">${esc(it.es)}</p>`;
+    conectarOir(); decir(it.en, true);
+    pie('<button class="en-btn" id="pie-sig">Listo</button>', "neutro");
+    $("pie-sig").addEventListener("click", () => { ses.i++; ses.buenas++; pasoBonus(); });
+  } else if (c.t === "bonus_ordenar") {
+    let sig = 0, errores = 0;
+    cuerpo.innerHTML = `<p class="en-etq">Arma el versículo</p><div class="en-armado verso" id="en-armado"><span class="en-vacio">Toca las partes en orden…</span></div><div class="en-fichas col" id="en-fichas"></div>`;
+    mezclar(c.trozos.map((t, i) => ({ t, i }))).forEach(f => {
+      const b = document.createElement("button"); b.className = "en-ficha"; b.textContent = f.t;
+      b.addEventListener("click", () => {
+        if (ses.respondido) return;
+        if (f.i === sig) { if (!sig) $("en-armado").innerHTML = ""; $("en-armado").insertAdjacentHTML("beforeend", esc(f.t) + " "); b.remove(); sig++; if (sig === c.trozos.length) seguir(errores <= 1); }
+        else { errores++; b.classList.remove("temblar"); void b.offsetWidth; b.classList.add("temblar"); }
+      });
+      $("en-fichas").appendChild(b);
+    });
+  } else if (c.t === "bonus_completar") {
+    const w = it.en.split(" ");
+    const cands = w.map((p, i) => [i, p.replace(/[^\p{L}'’]+/gu, "")]).filter(([, p]) => p.length >= 4);
+    const [h, palabra] = mezclar(cands)[0] || [0, w[0]];
+    const otras = mezclar(cands.filter(([, p]) => normal(p) !== normal(palabra)).map(x => x[1])).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
+    while (otras.length < 2) otras.push(["heart", "light", "word"][otras.length]);
+    cuerpo.innerHTML = `<p class="en-etq">¿Qué palabra falta?</p><p class="en-verso">${w.map((p, i) => i === h ? p.replace(palabra, "_____") : esc(p)).join(" ")}</p><div class="en-ops">${mezclar([palabra].concat(otras)).map(o => `<button class="en-op" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    cuerpo.querySelectorAll(".en-op").forEach(b => b.addEventListener("click", () => {
+      if (ses.respondido) return;
+      const ok = normal(b.dataset.v) === normal(palabra);
+      cuerpo.querySelectorAll(".en-op").forEach(z => { z.disabled = true; if (normal(z.dataset.v) === normal(palabra)) z.classList.add("bien"); });
+      if (!ok) b.classList.add("mal");
+      seguir(ok);
+    }));
+  } else if (c.t === "hablar") {
+    ejercicio(it, "hablar");
+    // al responder, vuelve al bonus
+    const viejo = responder;
+    responder = function (acerto, correcta, boton, esHablar, saltado) { responder = viejo; ses.respondido = false; seguir(acerto || saltado); };
+  }
+}
+
+// ---------------------------------------------------------------
+//  Inicio
+// ---------------------------------------------------------------
+history.replaceState({ v: "camino" }, "", "#camino");
+mostrar("camino");
+sincronizar();
+setInterval(() => { if (vista === "camino") pintarStats(); }, 60000);

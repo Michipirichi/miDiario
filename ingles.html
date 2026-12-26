@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mi Diario">
+  <title>Inglés · Mi Diario</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="biblia.css">
+  <link rel="stylesheet" href="ingles.css">
+  <script src="tema.js"></script>
+</head>
+<body class="ingles">
+  <header class="rbar en-cab">
+    <button id="btn-atras" class="ib" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="en-stats">
+      <button id="st-racha" class="en-st racha" aria-label="Racha de inglés"></button>
+      <button id="st-gemas" class="en-st gemas" aria-label="Gemas"></button>
+      <button id="st-flor" class="en-st flor" aria-label="Vidas"></button>
+    </div>
+  </header>
+
+  <main class="en">
+    <!-- Camino -->
+    <section id="v-camino" class="vista">
+      <button id="btn-repaso" class="en-repaso"><span><b>Repaso de inglés</b><small id="repaso-sub"></small></span><span class="en-flecha">›</span></button>
+      <div id="camino" class="en-camino"></div>
+    </section>
+
+    <!-- Lección / ejercicio -->
+    <section id="v-leccion" class="vista" hidden>
+      <div class="en-lec-cab">
+        <button id="lec-salir" class="en-x" aria-label="Salir">×</button>
+        <div class="en-barra"><i id="lec-barra"></i></div>
+        <span id="lec-flor" class="en-mini-flor"></span>
+      </div>
+      <div id="lec-cuerpo" class="en-cuerpo"></div>
+      <div id="lec-pie" class="en-pie" hidden></div>
+    </section>
+
+    <!-- Fin -->
+    <section id="v-fin" class="vista" hidden></section>
+  </main>
+
+  <div id="velo" class="velo" hidden></div>
+  <section id="hoja-est" class="hoja en-hoja" hidden aria-label="Estación"></section>
+  <div id="aviso" class="en-aviso" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="nube.js"></script>
+  <script src="ingles-datos.js"></script>
+  <script src="ingles.js"></script>
+</body>
+</html>

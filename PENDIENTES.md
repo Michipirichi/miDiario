@@ -81,3 +81,6 @@
 ## Juegos
 - [x] ¿Quién soy? con 104 personajes, repaso inteligente, juego libre, corregir y agregar personajes
 - [x] Juegos de versículos (NTV): Ordenar trozos, Completar, Primeras letras, ¿Dónde está?, De memoria — versículos de destacados, apuntes y versículo del día; la app elige el juego según el nivel
+- [x] Inglés parte 1: camino con estaciones (línea menta), lecciones de 5 palabras con 8 tipos de ejercicio, flor de 6 pétalos (uno cada 30 min), gemas, racha ♥, repaso aparte, bonus bíblico (WEB) y unidades 1-3 (presentarte, rutina, comida y compras)
+- [ ] Inglés parte 2: unidades 4-10 (planes, emociones, universidad, papers y presentaciones, laboratorio, anatomía, electrónica y equipos médicos)
+- [ ] Inglés: decidir para qué usar las gemas (comprar pétalos, etc.)
