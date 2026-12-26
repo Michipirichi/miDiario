@@ -44,16 +44,18 @@ function escenaDe(it, grande) {
   return it.e ? `<div class="en-escena${grande ? " grande" : ""}">${esc(it.e)}</div>` : "";
 }
 // ---------- Cuqui, el panda que da la lección ----------
-const CUQUI = ["serio", "feliz", "triste"];
+const CUQUI = ["serio", "feliz", "triste", "pensando", "audifonos", "celebrando", "leyendo", "durmiendo"];
+const CARA_EJ = { escuchar: "audifonos", dictado: "audifonos", escribir: "pensando", completar: "pensando", ordenar: "pensando" };
 CUQUI.forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });   // precargar las caras
 const cuquiImg = (cara, clase, id) => `<img ${id ? `id="${id}" ` : ""}class="en-cuqui ${clase || ""}" src="icons/cuqui-${cara}.png" alt="Cuqui">`;
 // En los ejercicios sin dibujo, Cuqui hace la pregunta con un globo de diálogo
 function ponerCuqui() {
   const c = $("lec-cuerpo");
-  if ($("cq") || c.querySelector(".en-escena")) return;
   const e = c.querySelector(".en-etq");
-  if (!e) return;
-  e.outerHTML = `<div class="en-cq-fila">${cuquiImg("serio", "", "cq")}<div class="en-cq-globo">${e.innerHTML}</div></div>`;
+  if ($("cq") || !e || e.querySelector(".en-cuqui")) return;
+  if (c.querySelector(".en-escena")) { e.insertAdjacentHTML("afterbegin", cuquiImg("pensando", "chico")); e.classList.add("con-cq"); return; }   // con escena: chiquito junto a la pregunta
+  const cara = ses && ses.tipo === "bonus" ? "leyendo" : (CARA_EJ[ses && ses.actual && ses.actual.tipo] || "serio");
+  e.outerHTML = `<div class="en-cq-fila">${cuquiImg(cara, "", "cq")}<div class="en-cq-globo">${e.innerHTML}</div></div>`;
 }
 // Al responder: cambia de cara (o aparece chiquito en la barra de abajo si había dibujo)
 function reaccionCuqui(cara) {
@@ -198,6 +200,8 @@ function pintarCamino() {
   const pend = pendientesRepaso().length;
   $("repaso-sub").textContent = pend ? `${pend} para repasar hoy · te devuelve un pétalo 🌸` : "Al día. Lo que aprendas en las lecciones aparecerá aquí.";
   $("btn-repaso").classList.toggle("vacio", !pend);
+  const zz = $("btn-repaso").querySelector(".en-cuqui"); if (zz) zz.remove();
+  if (!pend) $("btn-repaso").insertAdjacentHTML("afterbegin", cuquiImg("durmiendo", "repaso"));
   const todas = estaciones();
   const cont = $("camino");
   cont.innerHTML = "";
@@ -260,7 +264,7 @@ function abrirHoja(html) { $("hoja-est").innerHTML = '<div class="hoja-asa"></di
 function cerrarHoja() { $("velo").hidden = true; $("hoja-est").hidden = true; }
 $("velo").addEventListener("click", cerrarHoja);
 function sinPetalosHtml() {
-  return `<div class="en-sinflor">${cuquiImg("triste", "")}<p class="en-nota">Tu flor no tiene pétalos 🥀. Vuelve uno en ${Math.ceil(proximoPetalo() / 60000)} min, o haz el repaso para recuperar uno ahora.</p></div>`;
+  return `<div class="en-sinflor">${cuquiImg("durmiendo", "")}<p class="en-nota">Tu flor no tiene pétalos 🥀. Vuelve uno en ${Math.ceil(proximoPetalo() / 60000)} min, o haz el repaso para recuperar uno ahora.</p></div>`;
 }
 function abrirEstacion(e, st) {
   if (st === "bloq") { aviso("Primero completa la estación anterior 🔒"); return; }
@@ -632,7 +636,7 @@ function terminar() {
   }
   const r = racha();
   $("v-fin").innerHTML = `<div class="en-fin">
-      <div class="en-fin-cq">${cuquiImg("feliz", "fin")}</div>
+      <div class="en-fin-cq">${cuquiImg(ses.errores === 0 || ses.tipo === "rev" ? "celebrando" : "feliz", "fin")}</div>
       <p class="en-fin-tit">${esc(titulo)}</p>
       <p class="en-fin-sub">${esc(extra)}</p>
       <div class="en-fin-stats"><span><b>+${g}</b> gemas 💎</span><span><b>${r.n}</b> ${r.n === 1 ? "día" : "días"} de racha ${r.hoyOk ? "♥" : "♡"}</span><span class="en-fin-flor">${svgFlor(flor().p, 22)} <b>${flor().p}</b>/6</span></div>
@@ -669,6 +673,7 @@ async function abrirBonus(u, hecho, abierto) {
     const [en, es] = await Promise.all([textoVersion("web", u.bonus.pid), textoVersion("ntv", u.bonus.pid).catch(() => "")]);
     if (!en) throw new Error("vacío");
     abrirHoja(`<p class="en-hoja-sub">Bonus ⭐ · ${esc(u.bonus.ref)}</p>
+      ${cuquiImg("leyendo", "bonus")}
       <p class="en-verso">${esc(en)} <button class="en-oir mini" data-t="${esc(en)}">🔊</button></p>
       ${es ? `<p class="en-pista">${esc(es)} <small>(NTV)</small></p>` : ""}
       <p class="en-nota">World English Bible (dominio público).</p>

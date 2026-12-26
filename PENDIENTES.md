@@ -86,6 +86,6 @@
 - [x] Inglés: dibujos de vector (escenas.js) en el vocabulario y la gramática de la unidad 1
 - [ ] Inglés: dibujos para las unidades 2 y 3 (hoy con emojis)
 - [x] Inglés: Cuqui, el panda (diseño de Michi) con caras seria, feliz y triste
-- [ ] Inglés: más caras de Cuqui si Michi las dibuja (celebrando, pensando, escuchando, durmiendo, leyendo)
+- [x] Inglés: más caras de Cuqui (pensando, audífonos, celebrando, leyendo, durmiendo)
 - [ ] Inglés parte 2: unidades 4-10 (planes, emociones, universidad, papers y presentaciones, laboratorio, anatomía, electrónica y equipos médicos)
 - [ ] Inglés: decidir para qué usar las gemas (comprar pétalos, etc.)

@@ -180,3 +180,7 @@ body.en-modo-lec .en-cab { display: none; }
 .en-fin-flor svg { display: block; }
 .en-sinflor { display: flex; align-items: center; gap: 10px; }
 .en-sinflor .en-cuqui { width: 70px; height: 70px; }
+.en-etq.con-cq { display: flex; align-items: center; gap: 8px; }
+.en-cuqui.chico { width: 46px; height: 46px; }
+.en-cuqui.repaso { width: 50px; height: 44px; margin: -6px 0; }
+.en-cuqui.bonus { width: 96px; height: 96px; margin: 4px auto 0; }
