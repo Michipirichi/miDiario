@@ -159,3 +159,5 @@ h2 { font-size: 1.1rem; margin: 0; }
 .malla-opcion .chip-link { font-size: .78rem; }
 .prom-global { position: relative; padding-right: 108px; }
 .pg-cq { position: absolute; right: 8px; bottom: 6px; width: 96px; height: 96px; object-fit: contain; }
+.indicador.con-cq { position: relative; padding-right: 84px; min-height: 76px; }
+.indicador .ind-cq { position: absolute; right: 8px; bottom: 4px; width: 70px; height: 70px; object-fit: contain; }

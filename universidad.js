@@ -445,7 +445,11 @@ function pintarRamo() {
   else if (c.fase === "sin-porcentajes") { tit = "Ponle porcentaje a cada evaluación"; txt = "Así calculo tu promedio y lo que te falta para eximirte."; }
   else { tit = "Agrega tus evaluaciones"; txt = "Con su porcentaje y nota. Las evaluaciones del calendario aparecen aquí solas."; }
   ind.className = "indicador " + cls;
-  ind.innerHTML = `<b>${esc(tit)}</b>${txt ? `<span>${esc(txt)}</span>` : ""}`;
+  // Cuqui fijo según tu nota en el ramo: la final si ya la hay, si no el promedio que llevas
+  const notaRamo = c.final != null ? c.final : c.prom;
+  ind.classList.toggle("con-cq", notaRamo != null);
+  ind.innerHTML = `<b>${esc(tit)}</b>${txt ? `<span>${esc(txt)}</span>` : ""}` +
+    (notaRamo != null ? `<img class="ind-cq" src="icons/cuqui-${caraNota(notaRamo)}.png" alt="" aria-hidden="true">` : "");
   // resumen
   const est = c.fase === "en-curso" && c.prom != null ? fmt(c.prom) : null;
   $("ramo-resumen").innerHTML = evals.length ? (c.final != null
