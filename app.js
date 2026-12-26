@@ -176,8 +176,8 @@ function pintarSeccion() {
     const area = sec === "trabajo" ? "trabajo" : "universidad", nombre = sec === "trabajo" ? "Trabajo" : "Universidad";
     tile.dataset.area = area;
     tile.querySelector("svg").innerHTML = ICONO_SECCION[sec];
-    const cq = document.getElementById("tile-seccion-cq");   // Cuqui de Universidad; Trabajo usa su ícono por ahora
-    if (cq) { cq.hidden = sec !== "uni"; tile.querySelector("svg").style.display = sec === "uni" ? "none" : ""; }
+    const cq = document.getElementById("tile-seccion-cq");   // Cuqui de Universidad o de Trabajo
+    if (cq) { cq.src = sec === "trabajo" ? "icons/cuqui-trabajo.png" : "icons/cuqui-universidad.png"; cq.hidden = false; tile.querySelector("svg").style.display = "none"; }
     tile.querySelector("span").textContent = nombre;
     document.getElementById("nav-seccion").dataset.area = area;
     li.querySelector(".nav-seccion-n").textContent = nombre;
