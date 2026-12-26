@@ -1,10 +1,12 @@
 // ===== Inglés: unidades, lecciones y palabras (nivel intermedio) =====
 // Cada palabra o frase: id, en (inglés), es (español), e (escena con emojis, opcional)
 // y x: [ejemplo en inglés, su traducción]. Cada lección tiene 5; cada unidad, 5 lecciones,
-// un bonus bíblico (WEB) y un repaso final.
+// un bonus bíblico (WEB), una estación de gramática por contraste (gram: pares de frases
+// con escena y pista, sin explicación) y un repaso final.
 const INGLES = [
   { id: "u1", n: "Presentarte y hablar de ti", cat: "Cotidiano",
     bonus: { pid: "PSA.139.14", ref: "Salmos 139:14" },
+    gram: {"n": "Lo permanente y lo temporal", "pares": [{"id": "u1-lives-living", "a": {"en": "She lives in Valparaíso.", "e": "🏠👩", "p": "desde hace años"}, "b": {"en": "She is living in Santiago.", "e": "🧳👩🏙️", "p": "solo por este semestre"}}, {"id": "u1-works-working", "a": {"en": "He works at a hospital.", "e": "🏥👨‍⚕️", "p": "es su trabajo"}, "b": {"en": "He is working at home today.", "e": "🏠💻👨", "p": "solo hoy"}}, {"id": "u1-read-reading", "a": {"en": "I read before bed.", "e": "📖🛏️", "p": "todas las noches"}, "b": {"en": "I'm reading a great book.", "e": "📖✨", "p": "estos días, aún no lo termino"}}, {"id": "u1-speak-speaking", "a": {"en": "They speak English.", "e": "🗣️🇬🇧", "pv": true, "p": "lo saben hablar"}, "b": {"en": "They are speaking English.", "e": "🗣️👥", "pv": true, "p": "ahora mismo, en esta conversación"}}, {"id": "u1-plays-playing", "a": {"en": "My brother plays the guitar.", "e": "🎸👦", "pv": true, "p": "sabe tocar"}, "b": {"en": "My brother is playing the guitar.", "e": "🎸🎶", "pv": true, "p": "ahora, se escucha desde su pieza"}}]},
     lecciones: [
       { id: "u1l1", n: "Saludos y presentaciones", items: [
         { id: "nice-meet", en: "Nice to meet you.", es: "Mucho gusto.", e: "🤝🙂", x: ["Hi, I'm Michi. Nice to meet you.", "Hola, soy Michi. Mucho gusto."] },
@@ -34,12 +36,13 @@ const INGLES = [
         { id: "been-living", en: "I've been living here for…", es: "Llevo … viviendo aquí", e: "🏠⏳", x: ["I've been living here for two years.", "Llevo dos años viviendo aquí."] },
         { id: "used-to", en: "I used to…", es: "Antes yo solía…", e: "🕰️🎹", x: ["I used to play the piano when I was a kid.", "Antes tocaba el piano cuando era niña."] },
         { id: "planning-to", en: "I'm planning to…", es: "Estoy planeando…", e: "🗺️✏️", x: ["I'm planning to travel next summer.", "Estoy planeando viajar el próximo verano."] },
-        { id: "it-depends", en: "It depends.", es: "Depende.", e: "🤷", x: ["Do I like coffee? It depends on the day.", "¿Si me gusta el café? Depende del día."] },
-        { id: "to-be-honest", en: "To be honest…", es: "Para ser honesta…", e: "🙋‍♀️", x: ["To be honest, I'm a little nervous.", "Para ser honesta, estoy un poco nerviosa."] }] }
+        { id: "it-depends", en: "It depends.", es: "Depende.", x: ["Do I like coffee? It depends on the day.", "¿Si me gusta el café? Depende del día."] },
+        { id: "to-be-honest", en: "To be honest…", es: "Para ser honesta…", x: ["To be honest, I'm a little nervous.", "Para ser honesta, estoy un poco nerviosa."] }] }
     ] },
 
   { id: "u2", n: "Rutina diaria", cat: "Cotidiano",
     bonus: { pid: "LAM.3.22-LAM.3.23", ref: "Lamentaciones 3:22-23" },
+    gram: {"n": "Antes y ahora", "pares": [{"id": "u2-wake", "a": {"en": "I used to wake up late.", "e": "⏰😴", "p": "antes, ya no"}, "b": {"en": "I'm used to waking up early.", "e": "⏰🙂🌅", "p": "ya no me cuesta"}}, {"id": "u2-bus", "a": {"en": "She used to take the bus.", "e": "🚌👩", "p": "antes; ahora va en bici"}, "b": {"en": "She's used to taking the bus.", "e": "🚌👩🙂", "p": "lo hace siempre y no le molesta"}}, {"id": "u2-beach", "a": {"en": "We used to live near the beach.", "e": "🏖️🏠", "p": "cuando era niña"}, "b": {"en": "We're used to living near the beach.", "e": "🏖️🏠🙂", "p": "vivimos ahí y ya es normal"}}, {"id": "u2-coffee", "a": {"en": "He used to drink coffee.", "e": "☕👨", "p": "antes; ahora toma té"}, "b": {"en": "He's used to drinking coffee at night.", "e": "☕🌙", "p": "lo hace siempre, no le quita el sueño"}}, {"id": "u2-study", "a": {"en": "I used to study alone.", "e": "📚👧", "p": "antes"}, "b": {"en": "I'm used to studying in groups.", "e": "📚👭👦", "p": "ahora estudio así y me acomoda"}}]},
     lecciones: [
       { id: "u2l1", n: "La mañana", items: [
         { id: "wake-up", en: "to wake up", es: "despertar(se)", e: "⏰😴", x: ["I usually wake up at seven.", "Normalmente me despierto a las siete."] },
@@ -75,6 +78,7 @@ const INGLES = [
 
   { id: "u3", n: "Comida y compras", cat: "Cotidiano",
     bonus: { pid: "MAT.4.4", ref: "Mateo 4:4" },
+    gram: {"n": "Gustos y pedidos", "pares": [{"id": "u3-coffee", "a": {"en": "I like coffee.", "e": "☕❤️", "p": "en general"}, "b": {"en": "I'd like a coffee, please.", "e": "☕🙋", "p": "pidiendo en la cafetería"}}, {"id": "u3-pizza", "a": {"en": "She likes pizza.", "e": "🍕😋", "p": "es su comida favorita"}, "b": {"en": "She'd like some pizza.", "e": "🍕🍽️", "p": "tiene hambre ahora"}}, {"id": "u3-tea", "a": {"en": "Do you like tea?", "e": "🍵❓", "p": "preguntando por tus gustos"}, "b": {"en": "Would you like some tea?", "e": "🍵🫖", "p": "ofreciendo en la casa"}}, {"id": "u3-restaurant", "a": {"en": "We like this restaurant.", "e": "🍽️❤️", "p": "venimos seguido"}, "b": {"en": "We'd like a table for two.", "e": "🍽️👫", "p": "al llegar al restaurante"}}, {"id": "u3-shopping", "a": {"en": "He likes shopping.", "e": "🛍️😊", "p": "es su pasatiempo"}, "b": {"en": "He'd like to try this on.", "e": "👕🪞", "p": "en la tienda, ahora"}}]},
     lecciones: [
       { id: "u3l1", n: "En la cocina", items: [
         { id: "boil", en: "to boil", es: "hervir", e: "🫕🔥", x: ["Boil the water before adding the pasta.", "Hierve el agua antes de agregar la pasta."] },
