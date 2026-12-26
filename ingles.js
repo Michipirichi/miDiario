@@ -45,7 +45,7 @@ function escenaDe(it, grande) {
 }
 // ---------- Cuqui, el panda que da la lección ----------
 const CUQUI = ["serio", "feliz", "triste", "pensando", "audifonos", "celebrando", "leyendo", "durmiendo"];
-const CARA_EJ = { escuchar: "audifonos", dictado: "audifonos", escribir: "pensando", completar: "pensando", ordenar: "pensando" };
+const CARA_EJ = { escuchar: "audifonos", dictado: "audifonos", hablar: "audifonos", escribir: "pensando", completar: "pensando", ordenar: "pensando" };
 CUQUI.forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });   // precargar las caras
 const cuquiImg = (cara, clase, id) => `<img ${id ? `id="${id}" ` : ""}class="en-cuqui ${clase || ""}" src="icons/cuqui-${cara}.png" alt="Cuqui">`;
 // En los ejercicios sin dibujo, Cuqui hace la pregunta con un globo de diálogo
