@@ -83,6 +83,8 @@ function actualizarInicio() {
 
   document.getElementById("greeting-text").textContent =
     nombre ? `${saludo(ahora.getHours())}, ${nombre}` : saludo(ahora.getHours());
+  const cqSaludo = document.getElementById("greeting-cq");   // de noche, Cuqui en pijama
+  if (cqSaludo) cqSaludo.src = saludo(ahora.getHours()) === "Buenas noches" ? "icons/cuqui-pijama.png" : "icons/cuqui-saludo.png";
 
   const fechaTexto = ahora.toLocaleDateString("es-CL", {
     weekday: "long", day: "numeric", month: "long"
@@ -176,8 +178,6 @@ function pintarSeccion() {
     const area = sec === "trabajo" ? "trabajo" : "universidad", nombre = sec === "trabajo" ? "Trabajo" : "Universidad";
     tile.dataset.area = area;
     tile.querySelector("svg").innerHTML = ICONO_SECCION[sec];
-    const cq = document.getElementById("tile-seccion-cq");   // Cuqui de Universidad o de Trabajo
-    if (cq) { cq.src = sec === "trabajo" ? "icons/cuqui-trabajo.png" : "icons/cuqui-universidad.png"; cq.hidden = false; tile.querySelector("svg").style.display = "none"; }
     tile.querySelector("span").textContent = nombre;
     document.getElementById("nav-seccion").dataset.area = area;
     li.querySelector(".nav-seccion-n").textContent = nombre;

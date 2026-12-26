@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261226">
+  <link rel="stylesheet" href="styles.css?v=20261226b">
   <script src="tema.js"></script>
 </head>
 <body>
@@ -104,7 +104,7 @@
 
       <div class="greeting">
         <h1 id="greeting-text">Hola</h1>
-        <img class="greeting-cq" src="icons/cuqui-saludo.png" alt="" aria-hidden="true">
+        <img class="greeting-cq" id="greeting-cq" src="icons/cuqui-saludo.png" alt="" aria-hidden="true">
       </div>
       <p id="cumples" class="cumples" hidden></p>
 
@@ -117,28 +117,27 @@
     <!-- Mitad inferior: 4 accesos directos -->
     <main class="tiles">
       <button class="tile t-finanzas" data-area="finanzas">
-        <img class="tile-cq" src="icons/cuqui-finanzas.png" alt="" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/><path d="M6 6l9-3 1.5 3"/></svg>
         <span>Finanzas</span>
       </button>
       <button class="tile t-universidad" data-area="universidad" id="tile-seccion">
-        <svg style="display:none" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v5"/></svg>
-        <img class="tile-cq" id="tile-seccion-cq" src="icons/cuqui-universidad.png" alt="" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v5"/></svg>
         <span>Universidad</span>
       </button>
       <button class="tile t-biblia" data-area="biblia">
-        <img class="tile-cq" src="icons/cuqui-leyendo.png" alt="" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 7v7M8.5 9.5h5"/></svg>
         <span>Biblia</span>
       </button>
       <button class="tile t-apuntes" data-area="apuntes">
-        <img class="tile-cq" src="icons/cuqui-apuntes.png" alt="" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h5"/></svg>
         <span>Apuntes</span>
       </button>
       <button class="tile t-libros" data-area="libros">
-        <img class="tile-cq" src="icons/cuqui-libros.png" alt="" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4h4v16h-4zM9.5 4h4v16h-4z"/><path d="M15.2 5l3.8-1 3.5 15.4-3.8 1z"/><path d="M5.5 8v1M11.5 8v1"/></svg>
         <span>Libros</span>
       </button>
       <button class="tile t-calendario" data-area="calendario">
-        <img class="tile-cq" src="icons/cuqui-calendario.png" alt="" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="12" cy="14.5" r="1"/></svg>
         <span>Calendario</span>
       </button>
       <a class="tile t-juegos" id="tile-juegos" href="juegos.html">
@@ -157,7 +156,7 @@
   <script src="racha.js"></script>
   <script src="personajes.js"></script>
   <script src="juegos-comun.js"></script>
-  <script src="app.js?v=20261226"></script>
+  <script src="app.js?v=20261226b"></script>
   <script>
     Racha.chip(document.querySelector(".topbar"));
     // cuadro Juegos: cuántos personajes toca repasar hoy

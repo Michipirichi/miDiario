@@ -462,3 +462,8 @@ body.con-estudio .volver-cita { bottom: calc(var(--pe-alto, 40vh) + 14px); }
 .fmt:active { background: var(--r-s2); }
 .fmt-pista { font: .74rem var(--f-ui); color: var(--r-mu); }
 .comentario strong, .pe-txt strong { font-weight: 700; }
+
+/* Cuqui chico en la barra de arriba de cada sección */
+.rbar-cq { width: 34px; height: 34px; object-fit: contain; flex: none; margin-left: 2px; }
+@media (max-width: 380px) { .rbar-cq { width: 28px; height: 28px; } }
+@media (max-width: 520px) { .rbar-cq.solo-ancho { display: none; } }
