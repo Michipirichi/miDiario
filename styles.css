@@ -288,3 +288,29 @@ body.menu-open .scrim { opacity: 1; pointer-events: auto; }
 .tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 8px 12px; min-height: 76px; }
 .tile .tile-cq { width: 58px; height: 58px; margin: 0; flex: none; }
 .tile > span { line-height: 1.15; }
+
+/* ===== Inicio más compacto: el saludo cerca de arriba, todo cabe en la pantalla ===== */
+.app { height: auto; min-height: 100dvh; }
+.top { flex: 0 0 auto; }
+.greeting { flex: 0 0 auto; padding: 18px 4px 12px; align-items: center; }
+.greeting h1 { font-size: clamp(2.5rem, 11.5vw, 3.2rem); }
+.greeting-cq { width: 96px; height: 96px; }
+.tiles { margin-top: 2px; }
+
+/* ===== Modo oscuro (sigue al sistema, igual que el resto de la app) ===== */
+:root[data-modo="oscuro"] {
+  --base: var(--c-dbg, #34303d);
+  --texto: #ebe5ef;
+  --texto-suave: #b3aabd;
+  --sombra: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+:root[data-modo="oscuro"] .verse,
+:root[data-modo="oscuro"] .login-card,
+:root[data-modo="oscuro"] .sidebar,
+:root[data-modo="oscuro"] .tema,
+:root[data-modo="oscuro"] .secciones button { background: var(--c-ds2, #3b3746); color: var(--texto); }
+:root[data-modo="oscuro"] .icon-btn { background: rgba(255, 255, 255, .08); }
+:root[data-modo="oscuro"] .login-card input { background: var(--c-ds1, #433e4e); color: var(--texto); border-color: transparent; }
+:root[data-modo="oscuro"] .nav-item.active { background: var(--c-ds1, #433e4e); }
+/* los cuadros mantienen su color, un poco más apagado, con letra oscura */
+:root[data-modo="oscuro"] .tile { filter: saturate(.85) brightness(.92); color: #2c2734; }
