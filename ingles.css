@@ -186,3 +186,11 @@ body.en-modo-lec .en-cab { display: none; }
 .en-cuqui.bonus { width: 96px; height: 96px; margin: 4px auto 0; }
 .en-repaso.urgente { box-shadow: 0 0 0 3px var(--en-acc); }
 .en-est.actual.espera::before { content: "Repaso primero"; position: absolute; top: -24px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--r-s2); color: var(--r-tx); font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+/* ---------- Parejas ---------- */
+.en-parejas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.en-pcol { display: flex; flex-direction: column; gap: 8px; }
+.en-pz { border: 2px solid var(--r-s1); background: var(--r-s2); color: var(--r-tx); border-radius: 14px; padding: 12px 10px; min-height: 54px; font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; box-shadow: 0 3px 0 var(--r-s1); transition: opacity .3s; }
+.en-pz.sel { border-color: var(--en-acc); background: color-mix(in srgb, var(--en-acc) 12%, var(--r-s2)); }
+.en-pz.hecha { border-color: var(--en-bien); background: color-mix(in srgb, var(--en-bien) 14%, var(--r-s2)); opacity: .45; box-shadow: none; }
+.en-pz.mal { animation: en-temblar .35s; border-color: var(--en-mal); }

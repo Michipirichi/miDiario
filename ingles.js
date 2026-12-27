@@ -323,7 +323,7 @@ function tiposPara(it, c) {
 function empezarLeccion(le, repetida) {
   ses = { tipo: "lec", le, items: le.items.slice(), aciertos: {}, errores: 0, ultimo: null, repetida, fase: "intro", intro: 0, pasos: 0 };
   le.items.forEach(it => ses.aciertos[it.id] = 0);
-  ses.total = le.items.length * 3;
+  ses.total = le.items.length * 3 + 1;   // +1: el ejercicio de parejas
   ir("leccion");
   pintarStats();
   paso();
@@ -331,6 +331,7 @@ function empezarLeccion(le, repetida) {
 function empezarRepasoUnidad(u, items, repetida) {
   const elegidos = mezclar(items).slice(0, 12);
   ses = { tipo: "rev", u, cola: elegidos.map(it => ({ it, t: mezclar(["escribir", "ordenar", "completar", "es_en", puedeHablar() ? "hablar" : "dictado"].filter(t => t !== "completar" || huecoDe(it)))[0] })), i: 0, errores: 0, buenas: 0, repetida };
+  ses.cola.unshift({ t: "parejas", items: mezclar(items).slice(0, 5) });
   ses.total = ses.cola.length;
   ir("leccion"); pintarStats(); paso();
 }
@@ -350,13 +351,15 @@ $("btn-repaso").addEventListener("click", () => {
   const tipoPorNivel = (it) => { const nv = (reg("w:" + it.id) || {}).nv || 1; const op = nv <= 2 ? ["en_es", "es_en", puedeEscuchar() ? "escuchar" : "es_en"] : nv === 3 ? ["completar", "escribir", "es_en"] : ["escribir", "ordenar", puedeHablar() ? "hablar" : "dictado"]; return mezclar(op.filter(t => t !== "completar" || huecoDe(it)))[0]; };
   const tipoDe = (it) => it.gram ? mezclar(["cual_a", "cual_b", "unir"])[0] : tipoPorNivel(it);
   ses = { tipo: "diario", cola: ids.map(id => ({ it: itemDe(id), t: tipoDe(itemDe(id)) })), i: 0, errores: 0, buenas: 0 };
+  const vocab = ids.map(itemDe).filter(it => !it.gram);
+  if (vocab.length >= 4) ses.cola.unshift({ t: "parejas", items: mezclar(vocab).slice(0, 5) });
   ses.total = ses.cola.length;
   ir("leccion"); pintarStats(); paso();
 });
 
 function progreso() {
   let hechos;
-  if (ses.tipo === "lec") hechos = Object.values(ses.aciertos).reduce((a, b) => a + Math.min(3, b), 0) + (ses.otrasHechas || 0);
+  if (ses.tipo === "lec") hechos = Object.values(ses.aciertos).reduce((a, b) => a + Math.min(3, b), 0) + (ses.otrasHechas || 0) + (ses.parejasHecha ? 1 : 0);
   else hechos = ses.i;
   const total = ses.total + (ses.tipo === "lec" ? (ses.otras || 0) : 0);
   $("lec-barra").style.width = Math.min(100, hechos / total * 100) + "%";
@@ -367,6 +370,8 @@ function paso() {
   const cuerpo = $("lec-cuerpo");
   if (ses.tipo === "lec" && ses.fase === "intro") return presentar(ses.items[ses.intro]);
   if (ses.tipo === "lec") {
+    // cuando ya viste cada palabra una vez: unir las parejas español–inglés
+    if (!ses.parejasHecha && ses.items.every(it => ses.aciertos[it.id] >= 1)) return parejas(ses.items, () => { ses.parejasHecha = true; paso(); });
     const faltan = ses.items.filter(it => ses.aciertos[it.id] < 3);
     if (!faltan.length) {
       // al final vuelven, tal cual, los ejercicios en que te equivocaste
@@ -387,6 +392,7 @@ function paso() {
   }
   if (ses.i >= ses.cola.length) return terminar();
   const c = ses.cola[ses.i];
+  if (c.t === "parejas") return parejas(c.items, () => { ses.i++; paso(); });
   ejercicio(c.it, c.t);
   if (c.otra) { ses.actual.otra = true; marcarOtraVez(); }
 }
@@ -575,6 +581,38 @@ function ejercicioGram(it, tipo) {
     c.querySelectorAll(".en-gpista").forEach(x => x.classList.add("lit"));
     responder(normal(b.dataset.v) === normal(par[lado].en), par[lado].en, b);
   }));
+}
+
+// ---------- Parejas: une cada palabra en español con su inglés ----------
+function parejas(items, alTerminar) {
+  ses.actual = { it: items[0], tipo: "parejas" }; ses.respondido = false;
+  const c = $("lec-cuerpo"), es = mezclar(items.slice()), en = mezclar(items.slice());
+  c.innerHTML = `<p class="en-etq">Une las parejas</p>
+    <div class="en-parejas"><div class="en-pcol">${es.map(it => `<button class="en-pz" data-id="${it.id}" data-l="es">${esc(it.es)}</button>`).join("")}</div>
+    <div class="en-pcol">${en.map(it => `<button class="en-pz" data-id="${it.id}" data-l="en">${esc(it.en)}</button>`).join("")}</div></div>`;
+  ponerCuqui();
+  let sel = null, unidas = 0, fallos = 0;
+  c.querySelectorAll(".en-pz").forEach(b => b.addEventListener("click", () => {
+    if (b.classList.contains("hecha")) return;
+    if (!sel || sel.dataset.l === b.dataset.l) { if (sel) sel.classList.remove("sel"); sel = b; b.classList.add("sel"); if (b.dataset.l === "en") decir(ITEMS[b.dataset.id] ? ITEMS[b.dataset.id].en : b.textContent); return; }
+    const a = sel; sel = null; a.classList.remove("sel");
+    if (a.dataset.id === b.dataset.id) {
+      [a, b].forEach(x => { x.classList.add("hecha"); x.disabled = true; });
+      decir((ITEMS[a.dataset.id] || {}).en || "");
+      if (++unidas === items.length) fin();
+    } else {
+      [a, b].forEach(x => { x.classList.remove("mal"); void x.offsetWidth; x.classList.add("mal"); });
+      fallos++; ses.errores++;
+      if (fallos === 1 && ses.tipo !== "diario") cambiarFlor(-1);   // como mucho un pétalo por este ejercicio
+    }
+  }));
+  function fin() {
+    ses.respondido = true;
+    if (ses.tipo !== "lec" && !fallos) ses.buenas++;
+    const mini = reaccionCuqui(fallos ? "serio" : "feliz");
+    pie(`<div class="en-pie-fila">${mini}<div class="en-pie-txt">${fallos ? `Listo, con ${fallos} ${fallos === 1 ? "error" : "errores"}` : "¡Todas a la primera!"}</div></div><button class="en-btn" id="pie-sig">Continuar</button>`, fallos ? "neutro" : "bien");
+    $("pie-sig").addEventListener("click", alTerminar);
+  }
 }
 
 // ---------- Responder ----------
