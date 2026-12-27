@@ -88,5 +88,7 @@
 - [x] Inglés: Cuqui, el panda (diseño de Michi) con caras seria, feliz y triste
 - [x] Inglés: más caras de Cuqui (pensando, audífonos, celebrando, leyendo, durmiendo)
 - [x] Inglés: «Repaso primero» — con repasos pendientes, el camino espera una sesión de repaso al día (menos el bonus)
+- [x] Inglés: unidad 1 ampliada (10 lecciones, 50 palabras, 2 ejemplos extra por palabra, diálogo «En la biblioteca» con comprensión/completar/hablar, dibujos nuevos) y ejercicio de parejas
+- [ ] Inglés: ampliar igual las unidades 2 y 3 cuando Michi termine de probar la 1
 - [ ] Inglés parte 2: unidades 4-10 (planes, emociones, universidad, papers y presentaciones, laboratorio, anatomía, electrónica y equipos médicos)
 - [ ] Inglés: decidir para qué usar las gemas (comprar pétalos, etc.)

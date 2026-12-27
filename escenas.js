@@ -86,6 +86,22 @@ const Escenas = (() => {
   const bandera = (x, y) => `<rect x="${x}" y="${y}" width="26" height="16" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/><rect x="${x}" y="${y}" width="26" height="4" ${F(C.acc)}/><rect x="${x}" y="${y + 8}" width="26" height="2" ${F(C.acc)}/><rect x="${x}" y="${y + 13}" width="26" height="3" ${F(C.acc)}/><rect x="${x}" y="${y}" width="11" height="9" ${F(C.denim)}/>`;
   const puerta = (x) => `<rect x="${x - 15}" y="66" width="30" height="54" rx="2" ${F(C.libros)}/><circle cx="${x + 9}" cy="94" r="2" ${F(C.cafe)}/><rect x="${x - 12}" y="69" width="18" height="51" ${F("#3d3446")} opacity=".35"/>`;
 
+  // ---------- Piezas extra (unidad 1 ampliada) ----------
+  const pizarra = (x, y, t) => `<rect x="${x - 34}" y="${y}" width="68" height="40" rx="3" ${F("#5e7d6a")} stroke="${"#a07a5a"}" stroke-width="3"/>${texto(x, y + 25, t || "H₂O", { tam: 12, c: C.blanco })}`;
+  const diploma = (x, y) => `<rect x="${x - 16}" y="${y - 6}" width="32" height="12" rx="6" ${F("#f6ead6")} stroke="#d8c3a8" stroke-width="1.5"/><path d="M${x - 2} ${y - 6} v12 M${x + 2} ${y - 6} v12" ${T(C.acc, 2.5)}/><path d="M${x} ${y + 6} l-4 8 M${x} ${y + 6} l4 8" ${T(C.acc, 2)}/>`;
+  const monitor = (x, y) => `<rect x="${x - 20}" y="${y - 16}" width="40" height="28" rx="3" ${F(C.tinta)}/><path d="M${x - 16} ${y - 2} h8 l3 -7 l4 12 l3 -5 h14" ${T(C.menta, 1.8)}/><rect x="${x - 3}" y="${y + 12}" width="6" height="6" ${F(C.tinta)}/>`;
+  const caja = (x, y, w = 22) => `<rect x="${x - w / 2}" y="${y - w * .8}" width="${w}" height="${w * .8}" rx="2" ${F("#d9b98f")}/><path d="M${x - w / 2} ${y - w * .55} h${w} M${x} ${y - w * .8} v${w * .25}" ${T("#a07a5a", 1.3)}/>`;
+  const farol = (x) => `<rect x="${x - 1.5}" y="70" width="3" height="50" ${F(C.tinta)}/><rect x="${x - 6}" y="62" width="12" height="10" rx="2" ${F(C.sol)}/>`;
+  const ampolleta = (x, y) => `<circle cx="${x}" cy="${y}" r="9" ${F(C.sol)}/><rect x="${x - 4}" y="${y + 8}" width="8" height="5" rx="1" ${F(C.tinta)}/><path d="M${x - 15} ${y - 4} l-5 -2 M${x + 15} ${y - 4} l5 -2 M${x} ${y - 14} v-5" ${T(C.sol, 2)}/>`;
+  const torta = (x, y, t) => `<rect x="${x - 18}" y="${y - 16}" width="36" height="16" rx="3" ${F(C.rosa)}/><rect x="${x - 18}" y="${y - 20}" width="36" height="6" rx="3" ${F(C.blanco)}/><path d="M${x - 8} ${y - 20} v-8 M${x} ${y - 20} v-8 M${x + 8} ${y - 20} v-8" ${T(C.lila, 2)}/><circle cx="${x - 8}" cy="${y - 30}" r="2" ${F(C.sol)}/><circle cx="${x}" cy="${y - 30}" r="2" ${F(C.sol)}/><circle cx="${x + 8}" cy="${y - 30}" r="2" ${F(C.sol)}/>${t ? texto(x, y - 4, t, { tam: 9, c: C.blanco }) : ""}`;
+  const diana = (x, y) => `<circle cx="${x}" cy="${y}" r="16" ${F(C.blanco)} stroke="${"#c9607a"}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" ${F(C.rosa)}/><circle cx="${x}" cy="${y}" r="4" ${F(C.acc)}/><path d="M${x + 22} ${y - 14} L${x + 2} ${y - 1}" ${T(C.tinta, 2)}/><path d="M${x + 22} ${y - 14} l3 -5 M${x + 22} ${y - 14} l5 1" ${T(C.tinta, 1.5)}/>`;
+  const escalera = (x) => `<path d="M${x} 120 v-10 h18 v-14 h18 v-14 h18 v-14 h18" ${F("none")} stroke="${"#a9c3d9"}" stroke-width="6" stroke-linejoin="round"/>`;
+  const estante = (x, y) => libros(x, y, 4) + libros(x + 30, y, 3) + `<rect x="${x - 16}" y="${y}" width="62" height="4" ${F(C.cafe)}/>`;
+  const micro = (x) => `<rect x="${x - 22}" y="96" width="44" height="20" rx="5" ${F(C.sol)}/><rect x="${x - 18}" y="100" width="9" height="7" rx="1" ${F(C.blanco)}/><rect x="${x - 6}" y="100" width="9" height="7" rx="1" ${F(C.blanco)}/><rect x="${x + 6}" y="100" width="9" height="7" rx="1" ${F(C.blanco)}/><circle cx="${x - 12}" cy="117" r="4" ${F(C.tinta)}/><circle cx="${x + 12}" cy="117" r="4" ${F(C.tinta)}/>`;
+  const estrellas = (pts, c) => pts.map(([x, y, t]) => texto(x, y, "★", { tam: t || 12, c: c || C.sol })).join("");
+  const flecha = (x1, y1, x2, y2, c) => `<path d="M${x1} ${y1} L${x2} ${y2}" ${T(c || C.acc, 2.5)} stroke-dasharray="4 4"/><path d="M${x2} ${y2} l-7 -3 M${x2} ${y2} l-3 -7" ${T(c || C.acc, 2.5)}/>`;
+  const sofa = (x) => `<rect x="${x - 30}" y="98" width="60" height="16" rx="6" ${F(C.libros)}/><rect x="${x - 34}" y="92" width="10" height="24" rx="4" ${F(C.libros)}/><rect x="${x + 24}" y="92" width="10" height="24" rx="4" ${F(C.libros)}/>`;
+
   // ---------- Escenas ----------
   const P = { pelo2: "#3d3446", rubio: "#d9a95b", gris: "#b8b0bd" };
   const E = {
@@ -117,6 +133,39 @@ const Escenas = (() => {
     "been-living": () => casa(76) + persona(138, 120, 1, { r: C.rosa, largo: true, brazos: "saludo" }) + calendario(140, 14, { t: "2 años", hojas: 3, tam: 10 }),
     "used-to": () => marcoRecuerdo(20, 18, 120, 106, piano(88) + persona(58, 120, .6, { r: C.menta, largo: true, cara: "feliz" }) + nota(108, 52) + nota(120, 40)) + texto(80, 14, "antes", { tam: 10, c: C.lila }) + persona(166, 120, .95, { r: C.lila, largo: true, cara: "relajada" }),
     "planning-to": () => persona(62, 120, 1.05, { r: C.polar, largo: true, brazos: "mano" }) + mapa(98, 90) + avion(150, 40) + calendario(130, 74, { t: "Dic", tam: 10 }),
+
+    // Unidad 1 · lección 6: tu carrera
+    "year-of": () => persona(70, 120, 1.05, { r: C.lila, largo: true, brazos: "libro" }) + calendario(116, 30, { t: "2° año", hojas: 2, tam: 10 }) + libros(160, 120, 4),
+    "take-class": () => pizarra(130, 30, "H₂O") + mesa(130, 50) + libros(130, 90, 1) + persona(62, 120, 1, { r: C.polar, largo: true, brazos: "libro" }),
+    "degree": () => persona(68, 120, 1.05, { r: C.menta, largo: true, p: P.pelo2, brazos: "mano" }) + diploma(104, 92) + birrete(68, 50) + texto(150, 60, "★", { c: C.sol, tam: 20 }),
+    "graduate": () => persona(100, 120, 1.1, { r: C.tinta, largo: true, brazos: "arriba" }) + birrete(100, 46) + estrellas([[50, 40, 14], [150, 30, 16], [160, 70, 10], [40, 80, 10]]) + diploma(140, 104),
+    "passionate": () => persona(62, 120, 1.05, { r: C.lila, largo: true }) + mesa(128, 54) + monitor(128, 72) + corazon(70, 40, 1.4) + corazon(92, 28, .8, C.rosa),
+    // lección 7: dónde vives
+    "live-with": () => casa(150, .9) + persona(44, 120, 1, { r: C.denim, p: P.pelo2 }) + persona(76, 120, .95, { r: C.rosa, largo: true }) + persona(104, 120, .7, { r: C.menta, p: P.pelo2 }),
+    "neighborhood": () => casa(50, .7) + casa(112, .6) + arbol(170, .8) + farol(84) + sol(160, 24, 10),
+    "roommate": () => sofa(100) + persona(80, 112, .8, { r: C.lila, largo: true, cara: "feliz" }) + persona(120, 112, .8, { r: C.menta, largo: true, p: P.rubio, cara: "feliz", voltear: true }) + taza(100, 92) + `<rect x="40" y="22" width="34" height="28" rx="3" ${F(C.polar)} stroke="#d8c3d6" stroke-width="2"/><path d="M57 22 v28 M40 36 h34" ${T("#d8c3d6", 2)}/>`,
+    "move-to": () => persona(52, 120, 1, { r: C.rosa, largo: true, brazos: "mano" }) + caja(84, 120, 24) + caja(84, 101, 18) + maleta(110) + flecha(122, 80, 150, 80) + casa(170, .55),
+    "close-far": () => casa(38, .6) + persona(70, 120, .9, { r: C.lila, largo: true }) + `<path d="M84 118 Q120 108 150 110" ${T("#d8c3d6", 2)} stroke-dasharray="3 5"/>` + micro(124) + edificio(176, .55) + texto(176, 40, "U", { tam: 12, c: C.tinta }),
+    // lección 8: describir a otras personas
+    "friendly": () => persona(70, 120, 1, { r: C.menta, largo: true, brazos: "saludo", cara: "feliz", sonrojo: true }) + persona(140, 120, .95, { r: C.polar, p: P.pelo2, cara: "feliz", voltear: true }) + burbuja(80, 22, texto(98, 40, "Hi!"), { w: 36, h: 24, izq: true }) + corazon(110, 70, .7, C.rosa),
+    "funny": () => persona(66, 120, 1, { r: C.sol, p: P.pelo2, cara: "feliz" }) + persona(136, 120, 1, { r: C.lila, largo: true, cara: "relajada", voltear: true }) + texto(146, 44, "ha ha", { tam: 12, c: C.acc }) + texto(56, 40, "♪", { tam: 14, c: C.lila }),
+    "smart": () => persona(84, 120, 1.05, { r: C.denim, largo: true, cara: "sorpresa" }) + ampolleta(84, 30) + libros(150, 120, 5) + texto(150, 80, "A+", { tam: 12, c: C.acc }),
+    "in-twenties": () => persona(64, 120, 1.05, { r: C.rosa, largo: true, cara: "feliz" }) + mesa(132, 54) + torta(132, 90, "25") + estrellas([[110, 34, 10], [160, 28, 12]], C.lila),
+    "seem": () => persona(56, 120, 1, { r: C.polar, p: P.pelo2, cara: "serio" }) + burbuja(66, 24, texto(84, 42, "?", { tam: 15 }), { w: 34, h: 24, izq: true }) + persona(142, 120, 1, { r: C.lila, largo: true, cara: "dormida", voltear: true }) + zzz(158, 54),
+    // lección 9: mantener la conversación
+    "what-about": () => persona(60, 120, 1, { r: C.rosa, largo: true, brazos: "mano" }) + persona(140, 120, 1, { r: C.polar, p: P.pelo2, voltear: true }) + burbuja(26, 22, taza(44, 40) + corazon(56, 34, .5), { w: 40, h: 26 }) + burbuja(110, 24, texto(128, 42, "& you?", { tam: 10 }), { w: 46, h: 24, izq: true }),
+    "me-too": () => persona(70, 120, 1, { r: C.menta, largo: true, brazos: "arriba", cara: "feliz" }) + persona(130, 120, 1, { r: C.lila, largo: true, p: P.rubio, brazos: "arriba", cara: "feliz", voltear: true }) + corazon(70, 40, 1, C.acc) + corazon(130, 40, 1, C.acc),
+    "me-neither": () => persona(70, 120, 1, { r: C.polar, p: P.pelo2, cara: "serio", brazos: "cruzados" }) + persona(130, 120, 1, { r: C.rosa, largo: true, cara: "serio", brazos: "cruzados", voltear: true }) + tv(100, 40, fantasma(100, 38)) + texto(58, 44, "✕", { tam: 14, c: C.acc }) + texto(142, 44, "✕", { tam: 14, c: C.acc }),
+    "by-the-way": () => persona(80, 120, 1.05, { r: C.lila, largo: true, brazos: "saludo" }) + burbuja(96, 22, texto(114, 40, "!", { tam: 16 }), { w: 34, h: 24, izq: true }) + libros(150, 120, 2) + texto(150, 98, "lun", { tam: 9, c: C.tinta }),
+    "sounds-great": () => persona(62, 120, 1, { r: C.rosa, largo: true }) + persona(140, 120, 1, { r: C.menta, p: P.pelo2, brazos: "arriba", cara: "feliz", voltear: true }) + calendario(78, 20, { t: "Vie", tam: 11 }) + estrellas([[150, 40, 16], [168, 56, 10]]),
+    // lección 10: planes y metas
+    "goal": () => hospital(152) + persona(60, 120, 1, { r: C.menta, largo: true }) + diana(98, 54),
+    "someday": () => luna(166, 26) + estrellas([[40, 30, 12], [120, 22, 10], [90, 46, 8], [140, 54, 9]], C.sol) + persona(70, 120, 1, { r: C.lila, largo: true, cara: "relajada" }) + avion(150, 76),
+    "look-forward": () => persona(58, 120, 1, { r: C.rosa, largo: true, cara: "feliz", brazos: "arriba" }) + calendario(96, 22, { dias: 7 }) + sol(166, 28) + maleta(140) + `<path d="M120 120 q20 -10 40 0 q20 -10 40 0" ${F(C.polar)}/>`,
+    "get-better": () => escalera(70) + persona(150, 78, .85, { r: C.lila, largo: true, brazos: "arriba", cara: "feliz" }) + flecha(40, 100, 64, 70, C.menta) + texto(40, 60, "A", { tam: 12, c: C.tinta }) + texto(176, 30, "A+", { tam: 12, c: C.acc }),
+    "abroad": () => mundo(140, 62, 30) + avion(120, 30) + persona(56, 120, 1, { r: C.polar, largo: true, brazos: "mano" }) + maleta(84),
+    // Diálogo de la unidad 1: en la biblioteca
+    "dl-u1": () => estante(34, 52) + estante(140, 52) + mesa(100, 74) + libros(88, 90, 2) + laptop(116, 90) + persona(46, 120, 1, { r: C.polar, p: P.pelo2, brazos: "mano" }) + persona(156, 120, 1, { r: C.lila, largo: true, cara: "feliz", voltear: true }),
 
     // Gramática unidad 1: lo permanente y lo temporal
     "u1-lives-living-a": () => casa(62) + arbol(146) + persona(110, 120, 1, { r: C.denim, largo: true }) + calendario(16, 14, { t: "10 años", hojas: 3, tam: 9 }),

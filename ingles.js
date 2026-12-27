@@ -96,7 +96,7 @@ function svgFlor(p, tam) {
 }
 
 // ---------- Gemas y racha ----------
-function gemas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d|g):/.test(k) ? (r.g || 0) : 0), 0); }
+function gemas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d|g|dl):/.test(k) ? (r.g || 0) : 0), 0); }
 function sumarDia(lecciones, g, repaso) {
   const k = "d:" + hoy(), d = reg(k) || { n: 0, g: 0 };
   poner(k, { n: (d.n || 0) + lecciones, g: (d.g || 0) + g, rep: !!(d.rep || repaso) });
@@ -141,15 +141,26 @@ const pendientesRepaso = () => Object.keys(ITEMS).concat(Object.keys(GITEMS)).fi
 // ---------------------------------------------------------------
 //  Voz: escuchar (voz del celular) y hablar (micrófono)
 // ---------------------------------------------------------------
-let vozEn = null;
-function elegirVoz() { const v = (speechSynthesis.getVoices ? speechSynthesis.getVoices() : []); vozEn = v.find(x => /en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
+let vozEn = null, vocesEn = [];
+function elegirVoz() {
+  const v = (speechSynthesis.getVoices ? speechSynthesis.getVoices() : []);
+  vozEn = v.find(x => /en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
+  vocesEn = v.filter(x => /^en/i.test(x.lang));
+}
 if (window.speechSynthesis) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
-function decir(t, lento) {
+function decir(t, lento, quien, alTerminar) {
   if (!window.speechSynthesis) { aviso("Este navegador no puede leer en voz alta"); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t.replace(/…/g, "..."));
   u.lang = "en-US"; if (vozEn) u.voice = vozEn;
   u.rate = lento ? .62 : .92;
+  // en los diálogos, cada persona con su voz (si el celular tiene más de una) y un tono distinto
+  if (quien) {
+    const otras = vocesEn.filter(x => x !== vozEn);
+    if (quien === "b" && otras.length) u.voice = otras.find(x => /en[-_]US/i.test(x.lang)) || otras[0];
+    u.pitch = quien === "a" ? .85 : 1.2;
+  }
+  if (alTerminar) u.onend = alTerminar;
   speechSynthesis.speak(u);
 }
 const Reconoce = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -185,6 +196,7 @@ function estaciones() {
       l.push({ tipo: "lec", u, le, i, k: "l:" + le.id });
       if (i === 2 && u.gram) l.push({ tipo: "gram", u, k: "g:" + u.id });
     });
+    if (u.dialogo) l.push({ tipo: "dial", u, k: "dl:" + u.id });
     l.push({ tipo: "rev", u, k: "r:" + u.id });
   });
   return l;
@@ -239,11 +251,12 @@ function pintarCamino() {
       const b = document.createElement("button");
       b.className = `en-est ${st} ${e.tipo}`;
       b.style.left = (pts[i][0] / ancho * 100) + "%"; b.style.top = pts[i][1] + "px";
-      b.innerHTML = e.tipo === "rev" ? '<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2"/><path d="M19 4v5h-5M5 20v-5h5"/></svg>'
+      b.innerHTML = e.tipo === "dial" ? '<svg viewBox="0 0 24 24"><path d="M4 6h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2l-3-2"/></svg>'
+        : e.tipo === "rev" ? '<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2"/><path d="M19 4v5h-5M5 20v-5h5"/></svg>'
         : st === "hecho" ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
         : st === "actual" ? '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'
         : '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
-      b.setAttribute("aria-label", e.tipo === "rev" ? "Repaso de la unidad" : e.tipo === "gram" ? "Gramática" : `Lección ${e.i + 1}: ${e.le.n}`);
+      b.setAttribute("aria-label", e.tipo === "rev" ? "Repaso de la unidad" : e.tipo === "gram" ? "Gramática" : e.tipo === "dial" ? "Diálogo" : `Lección ${e.i + 1}: ${e.le.n}`);
       b.addEventListener("click", () => abrirEstacion(e, st));
       pista.appendChild(b);
       if (st === "actual") { actualEl = b; if (espera) b.classList.add("espera"); }
@@ -282,7 +295,15 @@ function abrirEstacion(e, st) {
     return;
   }
   const sinFlor = flor().p === 0;
-  if (e.tipo === "gram") {
+  if (e.tipo === "dial") {
+    const d = e.u.dialogo;
+    abrirHoja(`<p class="en-hoja-sub">Unidad ${INGLES.indexOf(e.u) + 1} · Diálogo</p><p class="hoja-titulo">${esc(d.n)}</p>
+      <p class="en-nota">Escucha la conversación entre ${esc(d.personas.a)} y ${esc(d.personas.b)}, responde preguntas sobre lo que pasó, completa algunas líneas y di una en voz alta.</p>
+      ${sinFlor ? sinPetalosHtml() : ""}
+      <button id="est-ir" class="en-btn dial" ${sinFlor ? "disabled" : ""}>${st === "hecho" ? "Practicar de nuevo" : "Empezar"}</button>
+      ${sinFlor ? '<button id="est-rep" class="en-btn sec">Ir al repaso</button>' : ""}`);
+    if (!sinFlor) $("est-ir").addEventListener("click", () => { cerrarHoja(); empezarDialogo(e.u, st === "hecho"); });
+  } else if (e.tipo === "gram") {
     abrirHoja(`<p class="en-hoja-sub">Unidad ${INGLES.indexOf(e.u) + 1} · Gramática</p><p class="hoja-titulo">Descubre la diferencia</p>
       <p class="en-nota">Frases casi iguales. Mira bien la escena: solo una calza.</p>
       ${sinFlor ? sinPetalosHtml() : ""}
@@ -316,7 +337,7 @@ let ses = null;
 function tiposPara(it, c) {
   const l = [];
   if (c === 0) { if (tieneEscena(it)) l.push("escena"); l.push("en_es"); }
-  else if (c === 1) { if (puedeEscuchar()) l.push("escuchar"); l.push("es_en"); if (huecoDe(it)) l.push("completar"); }
+  else if (c === 1) { if (puedeEscuchar()) l.push("escuchar"); l.push("es_en"); if (huecoDe(it) != null || (it.xs || []).some(x => huecoDe(Object.assign({}, it, { x })) != null)) l.push("completar"); }
   else { l.push("escribir"); l.push("ordenar"); if (puedeHablar()) l.push("hablar"); if (puedeEscuchar()) l.push("dictado"); }
   return l;
 }
@@ -329,7 +350,7 @@ function empezarLeccion(le, repetida) {
   paso();
 }
 function empezarRepasoUnidad(u, items, repetida) {
-  const elegidos = mezclar(items).slice(0, 12);
+  const elegidos = mezclar(items).slice(0, 15);
   ses = { tipo: "rev", u, cola: elegidos.map(it => ({ it, t: mezclar(["escribir", "ordenar", "completar", "es_en", puedeHablar() ? "hablar" : "dictado"].filter(t => t !== "completar" || huecoDe(it)))[0] })), i: 0, errores: 0, buenas: 0, repetida };
   ses.cola.unshift({ t: "parejas", items: mezclar(items).slice(0, 5) });
   ses.total = ses.cola.length;
@@ -393,6 +414,7 @@ function paso() {
   if (ses.i >= ses.cola.length) return terminar();
   const c = ses.cola[ses.i];
   if (c.t === "parejas") return parejas(c.items, () => { ses.i++; paso(); });
+  if (ses.tipo === "dial") { pasoDialogo(c); if (c.otra) marcarOtraVez(); return; }
   ejercicio(c.it, c.t);
   if (c.otra) { ses.actual.otra = true; marcarOtraVez(); }
 }
@@ -405,10 +427,22 @@ function presentar(it) {
       ${escenaDe(it) || `<div class="en-escena cq">${cuquiImg("serio", "grande")}</div>`}
       <p class="en-palabra">${esc(it.en)} <button class="en-oir" data-t="${esc(it.en)}" aria-label="Escuchar">🔊</button></p>
       <p class="en-trad">${esc(it.es)}</p>
-      <div class="en-ejemplo"><p>${esc(it.x[0])} <button class="en-oir mini" data-t="${esc(it.x[0])}" aria-label="Escuchar el ejemplo">🔊</button></p><small>${esc(it.x[1])}</small></div>
+      <div class="en-ejemplo" id="en-ejemplo"><p>${esc(it.x[0])} <button class="en-oir mini" data-t="${esc(it.x[0])}" aria-label="Escuchar el ejemplo">🔊</button></p><small>${esc(it.x[1])}</small></div>
+      ${it.xs && it.xs.length ? `<button class="en-link" id="en-otro-ej">Otro ejemplo (1 de ${it.xs.length + 1})</button>` : ""}
     </div>`;
   conectarOir();
   decir(it.en);
+  const otro = $("en-otro-ej");
+  if (otro) {
+    const todos = [it.x].concat(it.xs); let k = 0;
+    otro.addEventListener("click", () => {
+      k = (k + 1) % todos.length;
+      $("en-ejemplo").innerHTML = `<p>${esc(todos[k][0])} <button class="en-oir mini" data-t="${esc(todos[k][0])}" aria-label="Escuchar el ejemplo">🔊</button></p><small>${esc(todos[k][1])}</small>`;
+      otro.textContent = `Otro ejemplo (${k + 1} de ${todos.length})`;
+      $("en-ejemplo").querySelector(".en-oir").addEventListener("click", (ev) => { ev.stopPropagation(); decir(todos[k][0]); });
+      decir(todos[k][0]);
+    });
+  }
   pie(`<button class="en-btn" id="pie-sig">${ses.intro + 1 < ses.items.length ? "Siguiente" : "¡A practicar!"}</button>`, "neutro");
   $("pie-sig").addEventListener("click", () => {
     ses.intro++;
@@ -443,7 +477,14 @@ function distractores(it, campo, n) {
   mezclar(mismaUnidad).concat(mezclar(otras)).forEach(x => { const v = normal(x[campo]); if (r.length < n && !vistos.has(v)) { vistos.add(v); r.push(x); } });
   return r;
 }
-function ejercicio(it, tipo) { ejercicioBase(it, tipo); ponerCuqui(); }
+function ejercicio(it, tipo) {
+  // con varios ejemplos, cada ejercicio de frase usa uno al azar (y si se repite al final, el mismo)
+  if (it.xs && !it._ej && (tipo === "completar" || tipo === "ordenar" || tipo === "hablar")) {
+    const ops = [it.x].concat(it.xs).filter(x => tipo !== "completar" || huecoDe(Object.assign({}, it, { x })) != null);
+    if (ops.length) it = Object.assign({}, it, { x: mezclar(ops)[0], _ej: 1 });
+  }
+  ejercicioBase(it, tipo); ponerCuqui();
+}
 function ejercicioBase(it, tipo) {
   ses.actual = { it, tipo };
   const c = $("lec-cuerpo");
@@ -583,6 +624,102 @@ function ejercicioGram(it, tipo) {
   }));
 }
 
+// ---------- Diálogo: escuchar y leer, comprensión, completar y decir una línea ----------
+function empezarDialogo(u, repetida) {
+  const d = u.dialogo;
+  const cola = [{ t: "leer" }]
+    .concat(d.preguntas.map((x, k) => ({ t: "preg", k })))
+    .concat(d.completar.map((x, k) => ({ t: "comp", k })));
+  if (d.hablar != null) cola.push({ t: "habla" });
+  ses = { tipo: "dial", u, d, cola, i: 0, errores: 0, buenas: 0, repetida, total: cola.length };
+  ir("leccion"); pintarStats(); paso();
+}
+const lineaHtml = (d, l, k, conEs) => `<div class="en-dl ${l.q}" data-k="${k}"><button class="en-oir mini" data-k="${k}" aria-label="Escuchar">🔊</button><div><span class="en-dl-q">${esc(d.personas[l.q])}</span><p>${esc(l.en)}</p><small${conEs ? "" : " hidden"}>${esc(l.es)}</small></div></div>`;
+function pasoDialogo(c) {
+  const d = ses.d, cuerpo = $("lec-cuerpo");
+  ses.actual = { it: { id: "dial", en: "", es: "" }, tipo: c.t }; ses.respondido = false;
+  if (c.t === "leer") {
+    let conEs = false;
+    cuerpo.innerHTML = `<p class="en-etq">Escucha la conversación</p>
+      ${typeof Escenas !== "undefined" && Escenas.tiene("dl-" + ses.u.id) ? `<div class="en-escena dib">${Escenas.svg("dl-" + ses.u.id)}</div>` : ""}
+      <div class="en-dl-barra"><button class="en-chip" id="dl-todo">▶ Escuchar todo</button><button class="en-chip" id="dl-es">Ver en español</button></div>
+      <div class="en-dlista" id="dl-lista">${d.lineas.map((l, k) => lineaHtml(d, l, k, false)).join("")}</div>
+      <p class="en-nota">Toca una línea para ver su traducción. Puedes escucharla las veces que quieras.</p>`;
+    ponerCuqui();
+    const lista = $("dl-lista");
+    lista.querySelectorAll(".en-dl").forEach(el => el.addEventListener("click", () => { const sm = el.querySelector("small"); sm.hidden = !sm.hidden; }));
+    lista.querySelectorAll(".en-oir").forEach(b => b.addEventListener("click", (ev) => { ev.stopPropagation(); const l = d.lineas[+b.dataset.k]; decir(l.en, false, l.q); }));
+    $("dl-es").addEventListener("click", () => { conEs = !conEs; lista.querySelectorAll("small").forEach(sm => sm.hidden = !conEs); $("dl-es").textContent = conEs ? "Ocultar español" : "Ver en español"; });
+    $("dl-todo").addEventListener("click", () => {
+      const sigue = (k) => {
+        lista.querySelectorAll(".en-dl").forEach(el => el.classList.toggle("hablando", +el.dataset.k === k));
+        if (k >= d.lineas.length) return;
+        const el = lista.querySelector(`[data-k="${k}"]`); el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        decir(d.lineas[k].en, false, d.lineas[k].q, () => setTimeout(() => sigue(k + 1), 350));
+      };
+      sigue(0);
+    });
+    pie('<button class="en-btn" id="pie-sig">Ya lo leí, sigamos</button>', "neutro");
+    $("pie-sig").addEventListener("click", () => { speechSynthesis && speechSynthesis.cancel(); ses.i++; ses.buenas++; paso(); });
+    return;
+  }
+  if (c.t === "preg") {
+    const q = d.preguntas[c.k];
+    const ops = mezclar(q.ops.map((o, j) => ({ o, ok: j === 0 })));
+    cuerpo.innerHTML = `<p class="en-etq">${esc(q.q)}</p><div class="en-ops">${ops.map(x => `<button class="en-op" data-ok="${x.ok ? 1 : 0}">${esc(x.o)}</button>`).join("")}</div>
+      <button class="en-link" id="dl-ver">Ver la conversación</button><div id="dl-ver-c"></div>`;
+    ponerCuqui();
+    $("dl-ver").addEventListener("click", () => { $("dl-ver-c").innerHTML = `<div class="en-dlista chica">${d.lineas.map((l, k) => lineaHtml(d, l, k, false)).join("")}</div>`; $("dl-ver").remove(); $("dl-ver-c").querySelectorAll(".en-oir").forEach(b => b.addEventListener("click", () => { const l = d.lineas[+b.dataset.k]; decir(l.en, false, l.q); })); });
+    cuerpo.querySelectorAll(".en-op").forEach(b => b.addEventListener("click", () => {
+      if (ses.respondido) return;
+      cuerpo.querySelectorAll(".en-op").forEach(x => { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("bien"); });
+      const ok = b.dataset.ok === "1"; if (!ok) b.classList.add("mal");
+      respDialogo(ok, q.ops[0], c);
+    }));
+    return;
+  }
+  if (c.t === "comp") {
+    const q = d.completar[c.k], l = d.lineas[q.l];
+    let partes = l.en; q.h.forEach((w, j) => { partes = partes.replace(new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), "§" + j + "§"); });
+    const llenos = q.h.map(() => null);
+    cuerpo.innerHTML = `<p class="en-etq">Completa lo que dijo ${esc(d.personas[l.q])}</p>
+      <p class="en-frase" id="dl-frase"></p><p class="en-pista">${esc(l.es)}</p>
+      <div class="en-fichas" id="dl-fichas"></div><button class="en-btn" id="en-comprobar" disabled>Comprobar</button>`;
+    ponerCuqui();
+    const fichas = mezclar(q.h.concat(q.d || []));
+    const pintar = () => {
+      $("dl-frase").innerHTML = esc(partes).replace(/§(\d+)§/g, (m, j) => llenos[+j] != null ? `<button class="en-hueco lleno" data-j="${j}">${esc(llenos[+j])}</button>` : `<span class="en-hueco">_____</span>`);
+      const usadas = llenos.filter(x => x != null);
+      $("dl-fichas").innerHTML = fichas.map((f, j) => `<button class="en-ficha${usadas.includes(f) ? " usada" : ""}" data-f="${esc(f)}" ${usadas.includes(f) ? "disabled" : ""}>${esc(f)}</button>`).join("");
+      $("en-comprobar") && ($("en-comprobar").disabled = llenos.some(x => x == null));
+      $("dl-frase").querySelectorAll(".lleno").forEach(b => b.addEventListener("click", () => { if (ses.respondido) return; llenos[+b.dataset.j] = null; pintar(); }));
+      $("dl-fichas").querySelectorAll(".en-ficha:not(.usada)").forEach(b => b.addEventListener("click", () => { if (ses.respondido) return; const j = llenos.indexOf(null); if (j >= 0) { llenos[j] = b.dataset.f; pintar(); } }));
+    };
+    pintar();
+    $("en-comprobar").addEventListener("click", () => { $("en-comprobar").remove(); respDialogo(llenos.every((x, j) => x === q.h[j]), l.en, c, l.q); });
+    return;
+  }
+  if (c.t === "habla") {
+    const l = d.lineas[d.hablar];
+    if (!puedeHablar()) { ses.i++; return paso(); }
+    ejercicioBase({ id: "dial-h", en: l.en, es: l.es, x: [l.en, l.es] }, "hablar");
+    cuerpo.querySelector(".en-etq").textContent = `Ahora eres ${d.personas[l.q]}: dilo en voz alta`;
+    ponerCuqui();
+    const viejo = responder;
+    responder = function (acerto, correcta, boton, esHablar, saltado) { responder = viejo; respDialogo(acerto || !!saltado, l.en, c, l.q, true); };
+  }
+}
+function respDialogo(ok, correcta, c, quien, esHablar) {
+  ses.respondido = true;
+  if (!ok) { ses.errores++; if (!esHablar) cambiarFlor(-1); ses.cola.push(Object.assign({}, c, { otra: true })); ses.total = ses.cola.length; }
+  else if (!c.otra) ses.buenas++;
+  ses.i++;
+  if (correcta) decir(correcta, false, quien);
+  const mini = reaccionCuqui(ok ? "feliz" : "triste");
+  pie(`<div class="en-pie-fila">${mini}<div class="en-pie-txt">${ok ? mezclar(["¡Bien!", "¡Eso!", "¡Muy bien!"])[0] : "Respuesta correcta:"}${ok ? "" : `<b>${esc(correcta)}</b>`}</div></div><button class="en-btn" id="pie-sig">Continuar</button>`, ok ? "bien" : "mal");
+  $("pie-sig").addEventListener("click", paso);
+}
+
 // ---------- Parejas: une cada palabra en español con su inglés ----------
 function parejas(items, alTerminar) {
   ses.actual = { it: items[0], tipo: "parejas" }; ses.respondido = false;
@@ -664,6 +801,11 @@ function terminar() {
     sumarDia(1, 0);
     titulo = `¡Unidad «${ses.u.n}» completada!`;
     extra = `${ses.buenas} de ${ses.cola.filter(c => !c.otra).length} correctas`;
+  } else if (ses.tipo === "dial") {
+    g = ses.repetida ? 5 : 15 + (ses.errores === 0 ? 5 : 0);
+    if (!ses.repetida) { poner("dl:" + ses.u.id, { f: hoy(), g, e: ses.errores }); sumarDia(1, 0); } else sumarDia(1, g);
+    titulo = ses.errores === 0 ? "¡Diálogo perfecto!" : "¡Diálogo completado!";
+    extra = `${ses.d.personas.a} y ${ses.d.personas.b} te esperan en el repaso de la unidad`;
   } else if (ses.tipo === "gram") {
     g = ses.repetida ? 3 : 10 + (ses.errores === 0 ? 5 : 0);
     if (!ses.repetida) {

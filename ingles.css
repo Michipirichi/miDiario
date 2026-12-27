@@ -194,3 +194,21 @@ body.en-modo-lec .en-cab { display: none; }
 .en-pz.sel { border-color: var(--en-acc); background: color-mix(in srgb, var(--en-acc) 12%, var(--r-s2)); }
 .en-pz.hecha { border-color: var(--en-bien); background: color-mix(in srgb, var(--en-bien) 14%, var(--r-s2)); opacity: .45; box-shadow: none; }
 .en-pz.mal { animation: en-temblar .35s; border-color: var(--en-mal); }
+
+/* ---------- Diálogo (celeste) ---------- */
+.en-est.dial { background: color-mix(in srgb, var(--c-polar, #bed1e3) 45%, var(--r-s1)); color: #fff; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-polar, #bed1e3) 55%, #000 12%); }
+.en-est.dial.hecho, .en-est.dial.actual { background: var(--c-denim, #92a1c3); color: #fff; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-denim, #92a1c3) 70%, #000); }
+.en-est.dial.actual::after { border-color: color-mix(in srgb, var(--c-denim, #92a1c3) 50%, transparent); }
+.en-btn.dial { background: var(--c-denim, #92a1c3); box-shadow: 0 4px 0 color-mix(in srgb, var(--c-denim, #92a1c3) 70%, #000); }
+.en-dl-barra { display: flex; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
+.en-chip { border: 0; background: var(--r-s2); color: var(--r-tx); font: inherit; font-weight: 700; font-size: .88rem; border-radius: 99px; padding: 8px 14px; cursor: pointer; box-shadow: 0 2px 0 var(--r-s1); }
+.en-dlista { display: flex; flex-direction: column; gap: 8px; }
+.en-dlista.chica { margin-top: 10px; font-size: .92rem; }
+.en-dl { display: flex; gap: 8px; align-items: flex-start; max-width: 88%; border-radius: 16px; padding: 9px 12px; cursor: pointer; transition: box-shadow .2s; }
+.en-dl.a { background: var(--r-s2); border: 2px solid var(--r-s1); }
+.en-dl.b { background: color-mix(in srgb, var(--c-polar, #bed1e3) 45%, var(--r-s2)); margin-left: auto; }
+.en-dl.hablando { box-shadow: 0 0 0 3px var(--en-acc); }
+.en-dl p { margin: 0; font-weight: 600; line-height: 1.4; }
+.en-dl small { display: block; color: var(--r-mu); margin-top: 3px; }
+.en-dl-q { font-size: .74rem; font-weight: 700; color: var(--en-acc); }
+.en-hueco.lleno { color: var(--r-tx); border: 0; border-bottom: 3px solid var(--en-acc); background: none; font: inherit; font-weight: 700; padding: 0 4px; cursor: pointer; }
