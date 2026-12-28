@@ -96,7 +96,7 @@
 - [x] Inglés: tiara para Cuqui (20 💎), ajustada con Python a las 8 poses; cabeza y cuerpo se combinan
 - [x] Inglés: vestido también en Cuqui jugando y leyendo (se borra donde va el control o el libro y vuelven las mangas)
 - [x] Ropa de Cuqui también en el inicio (vestido saludando dibujado por Michi), Finanzas (billetera, encabezado y avisos) y Libros (cuqui-ropa.js común)
-- [ ] Volver a poner precio al vestido (ahora gratis para probar): en cuqui-ropa.js, vestido c: 150 y colores extra c: 20
+- [x] Vestido de vuelta con precio (150 💎 rosa, 20 💎 cada color extra) después de probarlo gratis
 - [x] Ropa en los encabezados de Apuntes, Calendario, Trabajo y Universidad (sin tiara: birrete); el bíblico queda sin ropa
 - [x] Nueva Cuqui celebrando (sentada, brazos arriba, confeti), con vestido y tiara ajustados
 - [x] Vestido en Cuqui durmiendo: dibujado por Michi, extraído comparando con el Cuqui original

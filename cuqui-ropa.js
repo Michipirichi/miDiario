@@ -9,11 +9,10 @@ const CuquiRopa = (() => {
   const TODAS = ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo", "saludo", "finanzas", "libros", "apuntes", "calendario", "trabajo"];
   const ROPA = [
     { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
-    // GRATIS POR AHORA para probar (precio normal: 150 💎 y 20 💎 cada color extra)
-    { id: "vestido", n: "Vestido", c: 0, zona: "cuerpo",
+    { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
-      colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 0, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 0, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 0, hex: "#f5e08f" }] }
+      colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] }
   ];
   const V = "?v=13";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
