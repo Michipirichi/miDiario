@@ -254,6 +254,29 @@ const Escenas = (() => {
   const mayor = (x, y) => texto(x, y, ">", { tam: 18, c: C.acc });
   const numUno = (x, y) => corona(x, y);
 
+  // ---------- Piezas extra (unidad 10) ----------
+  const COBRE = "#d08a4e", GRIS = "#8b8595";
+  const bateria = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-12" y="-22" width="24" height="44" rx="3" ${F(C.tinta)}/><rect x="-5" y="-26" width="10" height="5" rx="1" ${F(GRIS)}/><rect x="-12" y="-22" width="24" height="14" rx="3" ${F(C.sol)}/>${texto(0, 8, "+", { tam: 12, c: C.blanco })}</g>`;
+  const led = (x, y, c, on) => `${on ? `<circle cx="${x}" cy="${y - 8}" r="14" ${F(c || C.acc)} opacity=".25"/>` : ""}<path d="M${x - 7} ${y} v-10 a7 7 0 0 1 14 0 v10 z" ${F(c || C.acc)} opacity="${on ? 1 : .55}"/><rect x="${x - 9}" y="${y}" width="18" height="3" ${F(c || C.acc)}/><path d="M${x - 3} ${y + 3} v14 M${x + 3} ${y + 3} v10" ${T(GRIS, 1.5)}/>`;
+  const resistor = (x, y, rot) => `<g transform="rotate(${rot || 0} ${x} ${y})"><path d="M${x - 30} ${y} h60" ${T(GRIS, 1.8)}/><rect x="${x - 14}" y="${y - 6}" width="28" height="12" rx="5" ${F("#e7cfa3")}/><path d="M${x - 8} ${y - 6} v12 M${x - 2} ${y - 6} v12 M${x + 4} ${y - 6} v12" ${T(C.acc, 2)}/><path d="M${x + 9} ${y - 6} v12" ${T(C.sol, 2)}/></g>`;
+  const interruptor = (x, y, on) => `<rect x="${x - 14}" y="${y - 20}" width="28" height="40" rx="4" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><rect x="${x - 6}" y="${on ? y - 14 : y}" width="12" height="14" rx="2" ${F(on ? C.menta : GRIS)}/>`;
+  const enchufe = (x, y) => `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" rx="6" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><circle cx="${x - 6}" cy="${y}" r="3" ${F(C.tinta)}/><circle cx="${x + 6}" cy="${y}" r="3" ${F(C.tinta)}/>`;
+  const clavija = (x, y, rot) => `<g transform="rotate(${rot || 0} ${x} ${y})"><rect x="${x - 8}" y="${y - 10}" width="16" height="16" rx="3" ${F(C.tinta)}/><path d="M${x - 4} ${y - 10} v-7 M${x + 4} ${y - 10} v-7" ${T(GRIS, 2)}/><path d="M${x} ${y + 6} q0 20 -24 24" ${T(C.tinta, 2.5)}/></g>`;
+  const multimetro = (x, y) => `<rect x="${x - 18}" y="${y - 30}" width="36" height="56" rx="5" ${F(C.sol)}/><rect x="${x - 12}" y="${y - 24}" width="24" height="12" rx="1" ${F("#cfe0c8")}/>${texto(x, y - 15, "5.02", { tam: 7, c: C.tinta })}<circle cx="${x}" cy="${y + 4}" r="8" ${F(C.tinta)}/><path d="M${x} ${y + 4} l4 -5" ${T(C.blanco, 1.5)}/><path d="M${x - 8} ${y + 26} q-6 14 -18 16 M${x + 8} ${y + 26} q6 14 18 16" ${T(C.acc, 2)}/>`;
+  const cautin = (x, y) => `<rect x="${x - 34}" y="${y - 5}" width="34" height="10" rx="4" ${F(C.denim)}/><path d="M${x} ${y} h22" ${T(GRIS, 4)}/><path d="M${x + 22} ${y} l8 2" ${T(GRIS, 2)}/><path d="M${x + 30} ${y - 4} q-3 -6 0 -10" ${T("#b8c7d6", 1.2)}/>`;
+  const destornillador = (x, y, rot) => `<g transform="rotate(${rot || 0} ${x} ${y})"><rect x="${x - 30}" y="${y - 6}" width="26" height="12" rx="5" ${F(C.acc)}/><path d="M${x - 4} ${y} h30" ${T(GRIS, 3)}/></g>`;
+  const onda = (x, y, w, tipo, c) => { let d = `M${x} ${y}`; for (let i = 0; i <= w; i += 2) { const t = i / w; let v = Math.sin(t * Math.PI * (tipo === "alta" ? 10 : 4)) * 12; if (tipo === "ruido") v += Math.sin(i * 7.3) * 5 + Math.cos(i * 3.1) * 3; if (tipo === "grande") v *= 1.8; d += ` L${x + i} ${y - v}`; } return `<path d="${d}" ${T(c || C.denim, 2)}/>`; };
+  const ecg = (x, y, w, c) => { let d = `M${x} ${y}`; for (let k = 0; k < w; k += 30) d += ` h10 l3 -4 l3 4 l3 6 l3 -24 l3 28 l3 -6 h${30 - 28}`; return `<path d="${d}" ${T(c || C.menta, 2)}/>`; };
+  const pantallaMed = (x, y, w, h, dentro) => `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="5" ${F(C.tinta)}/><rect x="${x - w / 2 + 4}" y="${y - h / 2 + 4}" width="${w - 8}" height="${h - 8}" rx="3" ${F("#2c2733")}/>${dentro || ""}`;
+  const chip = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-18" y="-14" width="36" height="28" rx="3" ${F(C.tinta)}/>${[-12, -4, 4, 12].map(d => `<path d="M${d} -14 v-6 M${d} 14 v6" ${T(GRIS, 2)}/>`).join("")}<circle cx="-12" cy="-8" r="2" ${F(GRIS)}/></g>`;
+  const rayo = (x, y, s = 1, c) => `<path d="M${x + 4 * s} ${y - 16 * s} l-12 ${18 * s} h${9 * s} l-5 ${14 * s} l14 -${20 * s} h-${9 * s} z" ${F(c || C.sol)}/>`;
+  const tierra = (x, y) => `<path d="M${x} ${y - 16} v14 M${x - 12} ${y - 2} h24 M${x - 8} ${y + 4} h16 M${x - 4} ${y + 10} h8" ${T(C.tinta, 2.5)}/>`;
+  const foco = (x, y, w) => `<path d="M${x - 6} 0 h12 L${x + w} ${y} H${x - w} Z" fill="${C.sol}" opacity=".22"/><ellipse cx="${x}" cy="${y}" rx="${w}" ry="6" fill="${C.sol}" opacity=".3"/>`;
+  const ventilador = (x, y) => `<rect x="${x - 22}" y="${y - 50}" width="44" height="50" rx="5" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/>` + pantallaMed(x, y - 36, 34, 22, onda(x - 13, y - 36, 26, "", C.polar)) + `<path d="M${x + 22} ${y - 14} q20 0 22 -24" ${T("#b8c7d6", 4)}/><rect x="${x - 4}" y="${y}" width="8" height="10" ${F(GRIS)}/><rect x="${x - 16}" y="${y + 10}" width="32" height="4" rx="2" ${F(GRIS)}/>`;
+  const desfib = (x, y) => `<rect x="${x - 24}" y="${y - 30}" width="48" height="36" rx="5" ${F(C.acc)}/>` + rayo(x, y - 12, .9, C.blanco) + `<rect x="${x - 30}" y="${y + 10}" width="16" height="10" rx="3" ${F(C.tinta)}/><rect x="${x + 14}" y="${y + 10}" width="16" height="10" rx="3" ${F(C.tinta)}/><path d="M${x - 22} ${y + 10} q0 -10 6 -14 M${x + 22} ${y + 10} q0 -10 -6 -14" ${T(C.tinta, 2)}/>`;
+  const bomba = (x, y) => `<path d="M${x} ${y - 70} v100" ${T(GRIS, 2.5)}/><path d="M${x - 10} ${y - 70} h20" ${T(GRIS, 2.5)}/><rect x="${x - 26}" y="${y - 66}" width="16" height="24" rx="4" ${F("#e8f2fa")} stroke="#b8c7d6"/><rect x="${x + 2}" y="${y - 30}" width="30" height="24" rx="3" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><rect x="${x + 6}" y="${y - 26}" width="22" height="8" rx="1" ${F(C.tinta)}/>${texto(x + 17, y - 20, "5 ml/h", { tam: 5, c: C.menta })}<path d="M${x - 18} ${y - 42} q0 14 20 18" ${T("#b8c7d6", 1.5)}/>`;
+  const engranaje = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" ${F("none")} stroke="${c || GRIS}" stroke-width="${r * .5}" stroke-dasharray="${r * .5} ${r * .38}"/><circle cx="${x}" cy="${y}" r="${r * .7}" ${F(c || GRIS)}/><circle cx="${x}" cy="${y}" r="${r * .28}" ${F(C.blanco)}/>`;
+
   // ---------- Escenas ----------
   const P = { pelo2: "#3d3446", rubio: "#d9a95b", gris: "#b8b0bd" };
   const E = {
@@ -838,6 +861,71 @@ const Escenas = (() => {
     "u9-skin-b": () => cuerpo(100, 12, .9, "", `<g transform="scale(1)"><circle cx="0" cy="12" r="10.5" fill="none" stroke="${C.acc}" stroke-width="1.5"/><path d="M-16.5 28 Q0 23.5 16.5 28 L13.5 68.5 H-13.5 Z" fill="none" stroke="${C.acc}" stroke-width="1.5"/></g>`) + numUno(160, 40) + texto(160, 70, "kg", { tam: 12, c: C.acc }),
     // Diálogo unidad 9
     "dl-u9": () => hospital(170).replace(/<rect/, '<rect opacity=".9"') + doctora(120, 120, .95, { voltear: true, cara: "feliz", brazos: "mano" }) + persona(56, 120, .95, { r: C.lila, largo: true, cara: "serio" }),
+
+    // ===== Unidad 10 · Electrónica y equipos médicos =====
+    "voltage": () => bateria(70, 70, 1.4) + texto(136, 62, "9 V", { tam: 18, c: C.acc }) + rayo(136, 94, .8),
+    "current": () => `<rect x="40" y="40" width="120" height="56" rx="6" ${F("none")} stroke="${COBRE}" stroke-width="4"/>` + [[70, 40, 0], [130, 40, 0], [160, 68, 90], [100, 96, 180], [40, 68, 270]].map(([x, y, r]) => `<path d="M${x - 5} ${y - 5} l6 5 l-6 5" ${T(C.sol, 3)} transform="rotate(${r} ${x} ${y})"/>`).join("") + texto(100, 74, "A", { tam: 16, c: C.acc }),
+    "resistance": () => resistor(100, 60) + texto(100, 92, "Ω", { tam: 20, c: C.acc }),
+    "circuit": () => `<rect x="40" y="36" width="120" height="64" rx="4" ${F("none")} stroke="${COBRE}" stroke-width="3"/>` + bateria(40, 68, .6) + led(160, 50, C.acc, true).replace(/<path d="M157[^>]*\/>/, "") + interruptor(100, 100, true).replace(/height="40"/, 'height="24"').replace(/y="80"/, 'y="88"'),
+    "battery": () => bateria(100, 66, 1.7),
+    "wire": () => `<path d="M30 80 q40 -50 70 -10 t70 -20" ${T(C.acc, 6)}/><path d="M170 50 h12" ${T(COBRE, 3)}/><path d="M30 80 l-10 4" ${T(COBRE, 3)}/>`,
+    "switch": () => interruptor(70, 64, false) + flecha(94, 64, 110, 64, C.lila) + interruptor(134, 64, true) + texto(70, 104, "OFF", { tam: 8, c: C.tinta }) + texto(134, 104, "ON", { tam: 8, c: "#4f9a74" }),
+    "sensor": () => chip(100, 70, 1.2).replace(/<circle cx="-12"[^>]*\/>/, `<circle cx="0" cy="0" r="7" fill="#7fa8e6"/>`) + `<path d="M124 54 q8 16 0 32 M132 46 q14 24 0 48" ${T(C.acc, 2)}/>`,
+    "resistor": () => resistor(100, 64, -10),
+    "led": () => led(76, 80, C.acc, true) + led(124, 80, C.menta, true),
+    "multimeter": () => multimetro(100, 70),
+    "soldering-iron": () => cautin(100, 60) + `<rect x="40" y="88" width="120" height="16" rx="2" ${F("#6b9a6b")}/>` + [60, 80, 100, 120, 140].map(x => `<circle cx="${x}" cy="96" r="3" ${F("#e7cfa3")}/>`).join(""),
+    "screwdriver": () => destornillador(110, 64, -25) + `<circle cx="140" cy="94" r="7" ${F(GRIS)}/><path d="M136 94 h8" ${T(C.blanco, 1.5)}/>`,
+    "plug-in": () => enchufe(140, 60) + clavija(108, 66, 90) + flecha(80, 40, 114, 50, "#4f9a74"),
+    "unplug": () => enchufe(150, 60) + clavija(96, 66, 90) + flecha(110, 40, 76, 40, C.acc),
+    "signal": () => onda(30, 64, 140, "", C.denim) + `<path d="M30 92 h140" ${T(C.tinta, 1)}/>`,
+    "noise": () => onda(30, 64, 140, "ruido", "#a7a2b0"),
+    "filter": () => onda(20, 64, 56, "ruido", "#a7a2b0") + `<rect x="82" y="44" width="36" height="40" rx="4" ${F(C.lila)}/>` + texto(100, 69, "≈", { tam: 16, c: C.blanco }) + onda(124, 64, 56, "", C.denim),
+    "amplify": () => onda(20, 64, 50, "", C.denim) + `<path d="M80 44 L120 64 L80 84 Z" ${F(C.sol)}/>` + onda(128, 64, 56, "grande", C.denim),
+    "frequency": () => onda(30, 44, 140, "", C.denim) + onda(30, 92, 140, "alta", C.acc) + texto(186, 48, "Hz", { tam: 8, c: C.tinta }),
+    "patient-monitor": () => pantallaMed(100, 60, 110, 74, ecg(52, 50, 96, C.menta) + texto(70, 82, "72", { tam: 12, c: C.menta }) + texto(110, 82, "98%", { tam: 10, c: "#7fa8e6" }) + texto(140, 82, "120", { tam: 9, c: C.sol })),
+    "ecg": () => `<rect x="30" y="34" width="140" height="60" ${F("#fdebef")}/>` + [0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${30 + i * 20} 34 v60" ${T("#f1c5cf", 1)}/>`).join("") + ecg(30, 74, 140, ROJO),
+    "ventilator": () => ventilador(80, 100) + `<rect x="130" y="96" width="60" height="12" rx="4" ${F(C.polar)}/>` + persona(146, 104, .45, { r: C.lila, largo: true, cara: "dormida" }),
+    "defibrillator": () => desfib(100, 70),
+    "infusion-pump": () => bomba(100, 96),
+    "turn-on": () => monitor(130, 60) + persona(56, 120, 1, { r: LAB, brazos: "mano" }) + `<circle cx="130" cy="88" r="5" ${F("#4f9a74")}/>` + `<path d="M126 84 v-4" ${T(C.blanco, 1.5)}/>`,
+    "turn-off": () => `<rect x="110" y="44" width="40" height="28" rx="3" ${F("#2c2733")}/><rect x="127" y="72" width="6" height="6" ${F(C.tinta)}/>` + persona(56, 120, 1, { r: LAB, brazos: "mano" }) + `<circle cx="130" cy="88" r="5" ${F(GRIS)}/>`,
+    "settings": () => engranaje(80, 64, 22) + engranaje(126, 50, 13, C.lila) + `<path d="M120 84 h40 M120 96 h40" ${T("#d8c3d6", 3)}/><circle cx="136" cy="84" r="5" ${F(C.acc)}/><circle cx="148" cy="96" r="5" ${F(C.acc)}/>`,
+    "display": () => pantallaMed(100, 62, 96, 60, texto(100, 70, "37.2 °C", { tam: 14, c: C.menta })),
+    "alarm": () => pantallaMed(100, 70, 80, 50, ecg(64, 74, 72, C.acc)) + `<circle cx="100" cy="30" r="10" ${F(C.acc)}/>` + `<path d="M80 22 l-8 -6 M120 22 l8 -6 M78 34 h-10 M122 34 h10" ${T(C.acc, 2)}/>`,
+    "maintenance": () => monitor(90, 64) + destornillador(140, 96, -40) + calendario(140, 20, { t: "Mes", tam: 9 }) + engranaje(46, 100, 10),
+    "troubleshoot": () => monitor(90, 60) + lupa(124, 76) + texto(160, 46, "?", { tam: 16, c: C.acc }) + persona(40, 120, .8, { r: LAB, cara: "serio" }),
+    "replace": () => bateria(64, 70, .9).replace(C.sol, "#a7a2b0") + flecha(88, 70, 112, 70, C.lila) + bateria(136, 70, .9) + texto(64, 112, "✕", { tam: 10, c: C.acc }) + texto(136, 112, "✓", { tam: 10, c: "#4f9a74" }),
+    "faulty": () => monitor(100, 60).replace(/<path[^>]*\/>/, `<path d="M84 54 l8 8 m0 -8 l-8 8 M108 54 l8 8 m0 -8 l-8 8" stroke="${C.acc}" stroke-width="2" fill="none"/>`) + `<path d="M120 80 q6 -6 4 -14" ${T("#a7a2b0", 2)}/>` + texto(150, 40, "!", { tam: 16, c: C.acc }),
+    "warranty": () => `<rect x="70" y="26" width="60" height="78" rx="3" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/>` + texto(100, 44, "Garantía", { tam: 8, c: C.acc }) + `<path d="M80 56 h40 M80 64 h40 M80 72 h28" ${T("#cca1c9", 1.2)}/>` + medalla(112, 92) + texto(150, 60, "2 años", { tam: 9, c: C.tinta }).replace(/x="150"/, 'x="160"'),
+    "code": () => laptop(100, 98).replace(/^/, "") + `<rect x="60" y="22" width="80" height="52" rx="3" ${F("#2c2733")}/>` + texto(100, 40, "if (x > 5) {", { tam: 7, c: C.menta }) + texto(100, 52, "  led = ON;", { tam: 7, c: C.sol }) + texto(100, 64, "}", { tam: 7, c: C.menta }),
+    "upload": () => laptop(60, 96) + flecha(84, 72, 120, 72, C.acc) + chip(146, 72, 1),
+    "bug": () => `<ellipse cx="100" cy="66" rx="18" ry="24" ${F("#7a9e5a")}/><circle cx="100" cy="38" r="9" ${F("#56733f")}/><path d="M100 44 v46" ${T("#56733f", 1.5)}/>` + [-1, 1].map(k => `<path d="M${100 + k * 18} 56 l${k * 12} -6 M${100 + k * 18} 68 l${k * 14} 0 M${100 + k * 18} 80 l${k * 12} 6 M${100 + k * 4} 30 l${k * 6} -10" ${T("#56733f", 2)}/>`).join(""),
+    "debug": () => laptop(70, 98) + lupa(130, 60) + `<ellipse cx="128" cy="58" rx="4" ry="5" ${F("#7a9e5a")}/>` + persona(170, 120, .7, { r: C.lila, largo: true, voltear: true, cara: "serio" }),
+    "microcontroller": () => `<rect x="44" y="40" width="112" height="56" rx="4" ${F("#2f7a8a")}/>` + chip(100, 68, .9) + [56, 66, 76, 86, 96, 106, 116, 126, 136, 146].map(x => `<rect x="${x - 3}" y="42" width="6" height="6" ${F(C.tinta)}/>`).join("") + `<rect x="44" y="54" width="14" height="20" ${F(GRIS)}/>`,
+    "grounding": () => tierra(100, 66) + `<path d="M100 50 v-20 h40" ${T(COBRE, 3)}/>` + monitor(156, 40).replace(/<path[^>]*\/>/, ""),
+    "shock": () => persona(100, 120, 1.1, { r: C.lila, largo: true, cara: "sorpresa", brazos: "arriba" }) + rayo(60, 40, 1.1) + rayo(142, 40, 1.1) + `<path d="M74 70 l-6 -4 M126 70 l6 -4" ${T(C.sol, 2)}/>`,
+    "insulate": () => `<path d="M30 64 h140" ${T(COBRE, 6)}/><path d="M50 64 h100" ${T(C.acc, 14)}/>` + texto(100, 96, "aislante", { tam: 8, c: C.tinta }),
+    "short-circuit": () => `<path d="M40 50 h120 M40 80 h120" ${T(COBRE, 3)}/><path d="M100 50 v30" ${T(COBRE, 3)}/>` + rayo(100, 64, .9) + `<path d="M84 44 l-6 -8 M116 44 l6 -8 M100 40 v-10" ${T(C.sol, 2)}/>` + `<path d="M110 36 q4 -10 0 -18" ${T("#a7a2b0", 2)}/>`,
+    "safety-check": () => checklist(130, 30, 4, 4) + monitor(60, 60) + `<path d="M60 92 l6 6 l12 -12" ${T("#4f9a74", 3)}/>`,
+    "used-for": () => multimetro(70, 70) + flecha(94, 60, 120, 60, C.lila) + texto(146, 64, "V Ω A", { tam: 10, c: C.acc }),
+    "it-measures": () => persona(60, 120, 1, { r: C.lila, largo: true }) + `<rect x="74" y="72" width="16" height="10" rx="2" ${F(C.tinta)}/>` + `<path d="M90 76 q20 0 26 -20" ${T(C.tinta, 2)}/>` + pantallaMed(144, 44, 50, 30, texto(144, 49, "98%", { tam: 11, c: "#7fa8e6" })),
+    "works-by": () => engranaje(70, 64, 18) + engranaje(102, 46, 12, C.lila) + engranaje(110, 84, 10, C.denim) + flecha(130, 64, 156, 64, C.acc) + led(170, 74, C.sol, true),
+    "consists-of": () => monitor(46, 60) + texto(80, 66, "=", { tam: 16 }) + chip(112, 48, .6) + bateria(150, 50, .5) + resistor(128, 92) + led(172, 98, C.acc),
+    "connected-to": () => monitor(56, 54) + `<path d="M76 54 q30 0 40 30" ${T(C.tinta, 2.5)}/>` + persona(146, 120, .9, { r: C.lila, largo: true, cara: "feliz", voltear: true }) + `<rect x="116" y="80" width="10" height="8" rx="2" ${F(C.acc)}/>`,
+    // Gramática unidad 10 (activa / pasiva): el foco ilumina al protagonista
+    "u10-calib-a": () => foco(60, 118, 34) + persona(60, 120, 1, { r: LAB, brazos: "mano", cara: "serio" }) + monitor(140, 66) + destornillador(116, 90, -30),
+    "u10-calib-b": () => foco(130, 96, 40) + `<g opacity=".35">${persona(44, 120, .85, { r: LAB })}</g>` + monitor(130, 66) + calendario(150, 8, { t: "c/mes", tam: 8 }) + `<path d="M118 100 l6 6 l12 -12" ${T("#4f9a74", 3)}/>`,
+    "u10-pulse-a": () => foco(70, 104, 36) + chip(70, 80, 1).replace(/<circle cx="-12"[^>]*\/>/, `<circle cx="0" cy="0" r="7" fill="#7fa8e6"/>`) + flecha(98, 80, 124, 80, C.lila) + corazonOrg(150, 80, .7),
+    "u10-pulse-b": () => foco(150, 104, 36) + `<g opacity=".4">${chip(56, 80, 1)}</g>` + flecha(84, 80, 120, 80, "#cdbfca") + corazonOrg(150, 80, .9),
+    "u10-battery-a": () => foco(56, 118, 34) + persona(56, 120, 1, { r: C.polar, p: P.pelo2, brazos: "mano", cara: "feliz" }) + bateria(134, 80, .9) + calendario(130, 8, { t: "Ayer", tam: 8 }),
+    "u10-battery-b": () => foco(134, 104, 36) + bateria(134, 80, 1.1) + calendario(130, 8, { t: "Ayer", tam: 8 }) + texto(60, 80, "?", { tam: 22, c: "#cdbfca" }),
+    "u10-design-a": () => foco(56, 118, 36) + persona(46, 120, .85, { r: C.lila, largo: true, brazos: "mano" }) + persona(78, 120, .75, { r: C.polar, p: P.pelo2 }) + ventilador(150, 104),
+    "u10-design-b": () => foco(130, 110, 42) + ventilador(130, 104) + `<rect x="34" y="50" width="36" height="12" ${F(C.blanco)} stroke="#d8c3d6"/><rect x="34" y="62" width="36" height="12" fill="#d64545"/><rect x="34" y="50" width="12" height="12" fill="#2f5cae"/><path d="M40 53 l1 2.5 h2.5 l-2 1.5 l.8 2.5 l-2.3 -1.5 l-2.3 1.5 l.8 -2.5 l-2 -1.5 h2.5 z" fill="#fff"/><path d="M34 50 v46" stroke="${C.tinta}" stroke-width="2"/>` + texto(52, 96, "Chile", { tam: 9, c: C.acc }),
+    "u10-vent-a": () => foco(56, 118, 34) + persona(56, 120, 1, { r: C.denim, p: P.pelo2, brazos: "mano", cara: "serio" }) + ventilador(146, 104),
+    "u10-vent-b": () => foco(110, 110, 40) + ventilador(110, 104) + engranaje(160, 40, 10, C.menta) + texto(160, 64, "auto", { tam: 8, c: "#4f9a74" }),
+    // Diálogo unidad 10
+    "dl-u10": () => pantallaMed(100, 44, 64, 40, `<path d="M74 44 h52" stroke="${C.acc}" stroke-width="2"/>`) + texto(100, 14, "!", { tam: 12, c: C.acc }) + persona(46, 120, .9, { r: C.denim, p: P.pelo2, brazos: "saludo", cara: "serio" }) + persona(156, 120, .9, { r: C.lila, largo: true, cara: "sorpresa", voltear: true }) + clavija(110, 100, 0),
 
     // Gramática unidad 1: lo permanente y lo temporal
     "u1-lives-living-a": () => casa(62) + arbol(146) + persona(110, 120, 1, { r: C.denim, largo: true }) + calendario(16, 14, { t: "10 años", hojas: 3, tam: 9 }),
