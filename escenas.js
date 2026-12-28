@@ -171,6 +171,18 @@ const Escenas = (() => {
   const marcador = (x, y, t) => `<rect x="${x - 24}" y="${y - 12}" width="48" height="24" rx="3" ${F("#4a4252")}/>${texto(x, y + 5, t, { tam: 13, c: C.sol })}`;
   const viento = (x, y) => `<path d="M${x} ${y} h26 q8 0 6 -6 M${x + 6} ${y + 10} h30 q8 0 6 6" ${T("#b8c6d6", 2)}/>`;
 
+  // ---------- Piezas extra (unidad 5) ----------
+  const lagrima = (x, y) => `<path d="M${x} ${y} q-3 5 0 7 q3 -2 0 -7 z" ${F("#8fb3d9")}/>`;
+  const sudor = (x, y) => `<path d="M${x} ${y} q-4 6 0 9 q4 -3 0 -9 z" ${F("#a9c9e6")}/>`;
+  const enojo = (x, y) => `<path d="M${x - 6} ${y - 2} q3 -1 3 -5 M${x + 6} ${y - 2} q-3 -1 -3 -5 M${x - 6} ${y + 4} q3 1 3 5 M${x + 6} ${y + 4} q-3 1 -3 5" ${T("#d9534f", 2)}/>`;
+  const ola = (x, y) => `<path d="M${x - 40} ${y} q10 -24 30 -18 q-12 6 -6 16 q12 -26 36 -14 q-10 4 -6 14 h26 v${120 - y} h-80 z" ${F("#a9c3d9")}/>`;
+  const balanza = (x, y) => `<path d="M${x} ${y} v40 M${x - 12} ${y + 40} h24 M${x - 26} ${y + 4} L${x + 26} ${y - 6}" ${T(C.cafe, 2.5)}/><path d="M${x - 34} ${y + 18} h16 l-8 -14 z M${x + 18} ${y + 8} h16 l-8 -14 z" ${F(C.sol)}/>`;
+  const robot = (x, y) => `<rect x="${x - 12}" y="${y - 14}" width="24" height="18" rx="4" ${F("#b8c6d6")}/><circle cx="${x - 5}" cy="${y - 6}" r="2.5" ${F(C.acc)}/><circle cx="${x + 5}" cy="${y - 6}" r="2.5" ${F(C.acc)}/><path d="M${x} ${y - 14} v-6" ${T(C.tinta, 1.5)}/><circle cx="${x}" cy="${y - 21}" r="2" ${F(C.sol)}/><rect x="${x - 10}" y="${y + 5}" width="20" height="16" rx="3" ${F("#9aabc0")}/>`;
+  const garabato = (x, y) => `<path d="M${x - 14} ${y} q6 -12 12 0 t12 0 M${x - 10} ${y + 8} l8 -6 l4 8 l8 -10" ${T(C.acc, 1.8)}/>`;
+  const pulgar = (x, y, abajo) => `<g transform="translate(${x} ${y}) ${abajo ? "rotate(180)" : ""}"><rect x="-8" y="-2" width="14" height="12" rx="3" ${F(C.piel)}/><rect x="-6" y="-12" width="6" height="12" rx="3" ${F(C.piel)}/></g>`;
+  const corazonRoto = (x, y) => corazon(x, y, 1.3, C.acc) + `<path d="M${x} ${y - 8} l-3 5 l4 3 l-3 6" ${T(C.blanco, 1.8)}/>`;
+  const curita = (x, y) => `<rect x="${x - 10}" y="${y - 4}" width="20" height="8" rx="4" ${F("#f0c8a0")} transform="rotate(-30 ${x} ${y})"/>`;
+
   // ---------- Escenas ----------
   const P = { pelo2: "#3d3446", rubio: "#d9a95b", gris: "#b8b0bd" };
   const E = {
@@ -430,6 +442,71 @@ const Escenas = (() => {
     "u4-abroad-b": () => avion(150, 34) + persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "feliz" }) + maleta(110) + `<rect x="126" y="70" width="26" height="32" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>` + texto(139, 92, "✓", { tam: 14, c: "#4f9a74" }),
     // Diálogo unidad 4
     "dl-u4": () => montana(140, 120, 84) + montana(60, 90, 56, "#b8c6d6") + sol(170, 26) + persona(70, 120, 1, { r: C.polar, p: P.pelo2, brazos: "saludo", cara: "feliz" }) + persona(110, 120, 1, { r: C.lila, largo: true, cara: "feliz" }),
+
+    // ===== Unidad 5 · Emociones y opiniones =====
+    "excited": () => persona(80, 120, 1.1, { r: C.rosa, largo: true, brazos: "arriba", cara: "sorpresa", sonrojo: true }) + estrellas([[40, 40, 14], [130, 30, 12], [150, 60, 10]]) + maleta(150),
+    "nervous": () => persona(80, 120, 1.1, { r: C.lila, largo: true, cara: "serio", brazos: "libro" }) + sudor(98, 52) + sudor(62, 56) + pizarra(156, 24, "Hoy") + `<path d="M140 70 l4 4 l-4 4 l4 4" ${T(C.acc, 1.6)}/>`,
+    "upset": () => persona(80, 120, 1.1, { r: C.denim, largo: true, cara: "triste", brazos: "cruzados" }) + lagrima(74, 70) + celular(150, 96) + texto(150, 72, "0", { tam: 11, c: C.acc }),
+    "relieved": () => persona(76, 120, 1.1, { r: C.menta, largo: true, cara: "relajada", sonrojo: true }) + `<path d="M104 58 q10 -4 16 2 q-8 0 -10 6" ${T("#b8c6d6", 2)}/>` + papeles(150, 120, 2) + texto(150, 90, "7,0", { tam: 13, c: "#4f9a74" }),
+    "proud": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "feliz", brazos: "mano" }) + persona(130, 120, .8, { r: C.tinta, largo: true, cara: "feliz", voltear: true }) + birrete(130, 64) + corazon(96, 40, 1) + medalla(158, 100),
+    "stressed-out": () => persona(76, 120, 1.1, { r: C.lila, largo: true, cara: "serio" }) + sudor(94, 50) + papeles(150, 120, 9) + reloj(150, 40, 11) + texto(44, 40, "!!", { tam: 15 }),
+    "overwhelmed": () => ola(110, 76) + persona(76, 120, 1.05, { r: C.lila, largo: true, cara: "sorpresa", brazos: "arriba" }) + papeles(160, 58, 4),
+    "calm-down": () => persona(100, 120, 1.1, { r: C.menta, largo: true, cara: "relajada" }) + `<path d="M60 70 q-10 0 -10 10 M140 70 q10 0 10 10" ${T(C.menta, 2.5)}/>` + `<circle cx="100" cy="28" r="7" ${F("none")} stroke="${"#cca1c9"}" stroke-width="2"/><circle cx="100" cy="28" r="13" ${F("none")} stroke="${"#cca1c9"}" stroke-width="1.5" opacity=".6"/>`,
+    "freak-out": () => persona(90, 120, 1.1, { r: C.rosa, largo: true, cara: "sorpresa", brazos: "arriba" }) + texto(50, 46, "!!", { tam: 18 }) + texto(134, 40, "?!", { tam: 16 }) + `<circle cx="150" cy="104" r="5" ${F(C.tinta)}/><path d="M144 100 l-6 -4 M144 104 h-7 M144 108 l-6 4 M156 100 l6 -4 M156 104 h7 M156 108 l6 4" ${T(C.tinta, 1.2)}/>`,
+    "take-easy": () => sol(168, 26) + `<path d="M30 98 q70 20 140 0" ${T(C.acc, 3)}/>` + sofa(100) + persona(100, 112, .85, { r: C.polar, largo: true, cara: "relajada" }) + taza(150, 96),
+    "i-think": () => persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "serio" }) + burbuja(96, 22, ampolleta(118, 42), { w: 44, h: 38, izq: true }),
+    "in-my-opinion": () => persona(60, 120, 1.05, { r: C.rosa, largo: true, brazos: "saludo" }) + burbuja(78, 20, texto(98, 38, "I…", { tam: 12 }), { w: 40, h: 26, izq: true }) + persona(150, 120, .95, { r: C.polar, p: P.pelo2, voltear: true }) + persona(180, 120, .8, { r: C.menta, largo: true, voltear: true }),
+    "agree": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "feliz", brazos: "mano" }) + persona(140, 120, 1, { r: C.menta, p: P.rubio, cara: "feliz", brazos: "mano", voltear: true }) + pulgar(100, 50) + texto(100, 30, "✓", { tam: 14, c: "#4f9a74" }),
+    "disagree": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "serio", brazos: "cruzados" }) + persona(140, 120, 1, { r: C.polar, p: P.pelo2, cara: "serio", voltear: true }) + pulgar(100, 50, true) + texto(100, 30, "✕", { tam: 14, c: C.acc }),
+    "up-to-you": () => persona(60, 120, 1, { r: C.rosa, largo: true, brazos: "mano" }) + persona(150, 120, 1, { r: C.lila, largo: true, p: P.pelo2, voltear: true }) + pizza(96, 40) + texto(116, 40, "/", { tam: 16, c: C.tinta }) + `<circle cx="134" cy="36" r="8" ${F(C.blanco)} stroke="#d8c3d6"/><circle cx="134" cy="36" r="4" ${F("#f0a35e")}/>`,
+    "awesome": () => persona(70, 120, 1.05, { r: C.lila, largo: true, brazos: "arriba", cara: "sorpresa", sonrojo: true }) + estrellas([[130, 40, 18], [160, 64, 12], [110, 70, 10]]) + texto(150, 100, "!", { tam: 16 }),
+    "what-shame": () => persona(80, 120, 1.05, { r: C.polar, largo: true, cara: "triste" }) + entrada(150, 50) + tachado(150, 50, 24) + lluvia(30, 24),
+    "no-way": () => persona(70, 120, 1.1, { r: C.rosa, largo: true, cara: "sorpresa", brazos: "arriba" }) + burbuja(100, 20, microfono(124, 30).replace(/v30/, "v12").replace(/h16"/, 'h0"') + estrellas([[136, 40, 10]]), { w: 46, h: 30, izq: true }) + texto(160, 90, "!!", { tam: 16 }),
+    "sorry-hear": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "triste", brazos: "mano" }) + persona(140, 120, 1, { r: C.polar, p: P.pelo2, cara: "triste", voltear: true }) + lagrima(134, 70) + corazon(100, 46, .9, C.rosa),
+    "good-for-you": () => persona(60, 120, 1, { r: C.menta, largo: true, cara: "feliz", brazos: "arriba" }) + persona(140, 120, 1, { r: C.rosa, largo: true, p: P.rubio, cara: "feliz", voltear: true }) + medalla(140, 96) + estrellas([[100, 36, 14]]),
+    "crazy-about": () => persona(76, 120, 1.05, { r: C.rosa, largo: true, cara: "feliz", sonrojo: true }) + nota(130, 60) + nota(150, 44) + corazon(110, 40, 1) + corazon(130, 28, .7, C.rosa) + corazon(160, 70, .8),
+    "fed-up": () => persona(80, 120, 1.1, { r: C.lila, largo: true, cara: "enojado", brazos: "cruzados" }) + enojo(108, 44) + `<path d="M140 50 q6 -6 12 0 q6 6 12 0 M140 64 q6 -6 12 0 q6 6 12 0" ${T(C.tinta, 2)}/>`,
+    "good-mood": () => sol(160, 34, 16) + persona(80, 120, 1.1, { r: C.sol, largo: true, cara: "feliz" }) + nota(40, 60) + texto(130, 90, "♪", { tam: 14, c: C.lila }),
+    "bad-mood": () => `<g ${F("#8c94a6")}><circle cx="60" cy="30" r="12"/><circle cx="78" cy="24" r="15"/><circle cx="96" cy="30" r="12"/></g>` + `<path d="M84 42 l-6 10 h8 l-6 10" ${T(C.sol, 2.5)}/>` + persona(80, 120, 1.1, { r: C.denim, largo: true, cara: "enojado" }),
+    "cheer-up": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + persona(140, 120, 1, { r: C.menta, largo: true, p: P.rubio, cara: "feliz", brazos: "mano", voltear: true }) + globo(110, 40, C.rosa) + globo(124, 34, C.sol),
+    "dont-worry": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "serio" }) + persona(132, 120, 1, { r: C.rosa, largo: true, p: P.pelo2, cara: "feliz", brazos: "mano", voltear: true }) + burbuja(140, 20, `<path d="M156 30 q4 6 8 0 q4 6 8 0" ${T(C.menta, 2.5)}/>`, { w: 40, h: 24, izq: true }),
+    "got-this": () => persona(80, 120, 1.1, { r: C.acc, largo: true, cara: "feliz", brazos: "arriba" }) + texto(140, 60, "✓", { tam: 26, c: "#4f9a74" }) + estrellas([[40, 40, 12], [150, 30, 10]]),
+    "here-for-you": () => persona(86, 120, 1, { r: C.lila, largo: true, cara: "triste", brazos: "mano" }) + persona(114, 120, 1, { r: C.rosa, largo: true, p: P.pelo2, cara: "relajada", brazos: "mano", voltear: true }) + corazon(100, 36, 1.4),
+    "give-advice": () => persona(60, 120, 1, { r: C.libros, largo: true, p: P.gris, cara: "feliz", brazos: "saludo" }) + burbuja(76, 18, ampolleta(98, 40), { w: 42, h: 38, izq: true }) + persona(150, 120, .9, { r: C.lila, largo: true, voltear: true }),
+    "feel-better": () => persona(64, 120, 1.05, { r: C.menta, largo: true, cara: "feliz" }) + sol(150, 40, 16) + `<path d="M120 100 q20 -30 40 -10" ${T(C.menta, 2.5)}/><path d="M160 90 l-2 -8 l-6 6" ${T(C.menta, 2.5)}/>` + curita(66, 106),
+    "annoying": () => persona(66, 120, 1.05, { r: C.lila, largo: true, cara: "enojado" }) + `<rect x="120" y="70" width="30" height="40" rx="4" ${F(C.tinta)}/><circle cx="135" cy="86" r="10" ${F("#4a4252")}/>` + `<path d="M156 76 q6 10 0 20 M164 70 q10 16 0 32" ${T(C.acc, 2)}/>`,
+    "on-my-nerves": () => persona(56, 120, 1.05, { r: C.lila, largo: true, cara: "enojado", brazos: "cruzados" }) + enojo(80, 44) + `<path d="M100 60 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8" ${T(C.sol, 2.5)}/>` + persona(160, 120, .8, { r: C.polar, p: P.pelo2, cara: "feliz", brazos: "arriba", voltear: true }) + nota(132, 40),
+    "frustrated": () => persona(64, 120, 1.05, { r: C.denim, largo: true, cara: "enojado" }) + mesa(136, 54) + laptop(136, 90) + texto(136, 66, "✕", { tam: 14, c: C.acc }) + enojo(90, 46),
+    "complain": () => persona(56, 120, 1, { r: C.lila, largo: true, cara: "enojado", brazos: "saludo" }) + burbuja(74, 18, enojo(92, 34), { w: 36, h: 30, izq: true }) + mesero(150, { voltear: true }) + plato(120, 108),
+    "unfair": () => balanza(100, 50) + persona(44, 120, .95, { r: C.lila, largo: true, cara: "enojado" }) + texto(160, 100, "!", { tam: 16 }),
+    "confused": () => persona(80, 120, 1.1, { r: C.lila, largo: true, cara: "serio" }) + texto(60, 40, "?", { tam: 18, c: C.acc }) + texto(104, 30, "?", { tam: 14, c: C.lila }) + mapa(150, 90),
+    "surprised": () => persona(76, 120, 1.1, { r: C.rosa, largo: true, cara: "sorpresa", brazos: "arriba" }) + regalo(140, 112) + texto(140, 62, "!", { tam: 18 }),
+    "make-sense": () => persona(60, 120, 1.05, { r: C.lila, largo: true, cara: "serio" }) + `<rect x="104" y="40" width="60" height="44" rx="3" ${F(C.blanco)} stroke="#d8c3d6"/>` + garabato(134, 62) + texto(170, 40, "?", { tam: 16 }),
+    "figure-out": () => persona(60, 120, 1.05, { r: C.menta, largo: true, cara: "feliz" }) + ampolleta(60, 30) + `<rect x="110" y="70" width="18" height="18" ${F(C.rosa)}/><rect x="130" y="70" width="18" height="18" ${F(C.polar)}/><rect x="110" y="90" width="18" height="18" ${F(C.sol)}/><rect x="134" y="94" width="18" height="18" ${F(C.menta)} transform="rotate(10 143 103)"/>`,
+    "no-idea": () => persona(90, 120, 1.1, { r: C.polar, largo: true, cara: "serio", brazos: "arriba" }) + texto(50, 50, "?", { tam: 16 }) + texto(130, 50, "?", { tam: 16 }) + `<path d="M140 100 h24" ${T("#d8c3d6", 2)}/>`,
+    "kind-of": () => persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "serio" }) + `<rect x="114" y="52" width="60" height="10" rx="5" ${F("#e8dfe6")}/><rect x="114" y="52" width="30" height="10" rx="5" ${F(C.sol)}/>` + texto(144, 82, "más o menos", { tam: 9, c: C.tinta }),
+    "pretty": () => persona(70, 120, 1.05, { r: C.menta, largo: true, cara: "feliz" }) + `<rect x="114" y="52" width="60" height="10" rx="5" ${F("#e8dfe6")}/><rect x="114" y="52" width="46" height="10" rx="5" ${F(C.menta)}/>` + pulgar(144, 90),
+    "really": () => persona(70, 120, 1.05, { r: C.rosa, largo: true, cara: "feliz", brazos: "arriba" }) + `<rect x="114" y="52" width="60" height="10" rx="5" ${F(C.acc)}/>` + texto(144, 90, "!!!", { tam: 16 }),
+    "a-bit": () => persona(70, 120, 1.05, { r: C.polar, largo: true, cara: "serio" }) + `<rect x="114" y="52" width="60" height="10" rx="5" ${F("#e8dfe6")}/><rect x="114" y="52" width="14" height="10" rx="5" ${F(C.lila)}/>` + `<path d="M130 90 h6 M140 90 h0" ${T(C.tinta, 3)}/>`,
+    "totally": () => persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "feliz" }) + `<rect x="114" y="52" width="60" height="10" rx="5" ${F("#4f9a74")}/>` + texto(144, 92, "100%", { tam: 14, c: "#4f9a74" }),
+    "sorry-for": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "triste", brazos: "mano" }) + reloj(60, 30, 9) + persona(150, 120, 1, { r: C.polar, p: P.pelo2, cara: "serio", brazos: "cruzados", voltear: true }),
+    "my-fault": () => persona(70, 120, 1.05, { r: C.rosa, largo: true, cara: "triste", brazos: "saludo" }) + taza(140, 112) + `<path d="M126 116 q-10 -2 -20 2" ${T(C.cafe, 3)}/>` + texto(140, 76, "!", { tam: 16 }),
+    "no-worries": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + persona(140, 120, 1, { r: C.menta, largo: true, p: P.rubio, cara: "relajada", brazos: "mano", voltear: true }) + burbuja(110, 22, texto(130, 40, "OK", { tam: 11, c: "#4f9a74" }), { w: 40, h: 24, izq: true }),
+    "apologize": () => persona(80, 120, 1.05, { r: C.polar, p: P.pelo2, cara: "triste", brazos: "mano" }) + `<path d="M96 76 q8 -4 10 4" ${T(C.tinta, 1.5)}/>` + corazon(110, 70, .7, C.rosa) + persona(156, 120, .95, { r: C.lila, largo: true, voltear: true }),
+    "forgive": () => persona(70, 120, 1, { r: C.lila, largo: true, cara: "feliz", brazos: "mano" }) + persona(130, 120, 1, { r: C.rosa, largo: true, p: P.pelo2, cara: "relajada", brazos: "mano", voltear: true }) + `<path d="M90 40 q10 -14 20 0 q10 -14 20 0" ${T(C.blanco, 4)}/><path d="M90 40 q10 -14 20 0 q10 -14 20 0" ${T("#b8c6d6", 1.5)}/>` + corazon(110, 58, .8, C.rosa),
+    // Gramática unidad 5 (-ed / -ing)
+    "u5-bored-a": () => persona(90, 120, 1.15, { r: C.lila, largo: true, cara: "dormida" }) + zzz(118, 44) + reloj(160, 50, 4),
+    "u5-bored-b": () => pizarra(100, 18, "zzz") + persona(50, 120, .75, { r: C.polar, cara: "dormida" }) + persona(100, 120, .75, { r: C.menta, largo: true, cara: "dormida" }) + persona(150, 120, .75, { r: C.rosa, largo: true, p: P.rubio, cara: "dormida" }),
+    "u5-interest-a": () => persona(70, 120, 1.1, { r: C.lila, largo: true, cara: "sorpresa", sonrojo: true }) + robot(140, 90) + estrellas([[100, 40, 12]]),
+    "u5-interest-b": () => `<path d="M60 70 l40 8 l40 -8 v40 l-40 8 l-40 -8 z" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><path d="M100 78 v40" ${T("#d8c3d6", 1.5)}/>` + estrellas([[80, 50, 14], [120, 44, 16], [100, 30, 10]]) + persona(170, 120, .7, { r: C.lila, largo: true, brazos: "libro", cara: "feliz", voltear: true }),
+    "u5-tired-a": () => persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "dormida" }) + persona(120, 120, 1.05, { r: C.polar, p: P.pelo2, cara: "dormida" }) + maleta(160) + zzz(140, 50),
+    "u5-tired-b": () => `<path d="M0 116 Q60 80 100 100 T200 70" ${T("#d8cfd8", 10)}/>` + micro(60) + sol(30, 28) + luna(170, 28) + texto(150, 110, "12 h", { tam: 12, c: C.acc }),
+    "u5-confused-a": () => persona(80, 120, 1.1, { r: C.denim, p: P.pelo2, cara: "serio" }) + texto(56, 40, "?", { tam: 18 }) + texto(108, 34, "?", { tam: 14, c: C.lila }) + `<rect x="130" y="80" width="30" height="36" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>`,
+    "u5-confused-b": () => `<rect x="50" y="24" width="100" height="90" rx="4" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/>` + garabato(80, 50) + garabato(116, 74) + flecha(70, 96, 120, 90) + flecha(130, 40, 90, 70, C.lila) + texto(160, 30, "?", { tam: 16 }),
+    "u5-excited-a": () => persona(80, 120, 1.1, { r: C.rosa, largo: true, cara: "sorpresa", brazos: "arriba", sonrojo: true }) + entrada(150, 60) + estrellas([[40, 40, 12]]),
+    "u5-excited-b": () => arco(150) + pelota(120, 70) + `<path d="M60 100 Q90 60 118 70" ${T("#d8c3d6", 2)} stroke-dasharray="3 4"/>` + estrellas([[40, 30, 16], [90, 26, 12], [170, 40, 12]]) + texto(60, 70, "GOL!", { tam: 13, c: C.acc }),
+    // Diálogo unidad 5
+    "dl-u5": () => sofa(100) + persona(80, 112, .85, { r: C.lila, largo: true, cara: "triste" }) + persona(122, 112, .85, { r: C.menta, largo: true, p: P.pelo2, cara: "feliz", voltear: true }) + helado(170, 96) + papeles(36, 120, 3) + texto(36, 96, "3,2", { tam: 11, c: C.acc }),
 
     // Gramática unidad 1: lo permanente y lo temporal
     "u1-lives-living-a": () => casa(62) + arbol(146) + persona(110, 120, 1, { r: C.denim, largo: true }) + calendario(16, 14, { t: "10 años", hojas: 3, tam: 9 }),
