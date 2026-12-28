@@ -4,6 +4,8 @@
 // Una prenda puede venir en colores: se compra en el color que elijas y los demás se compran aparte.
 // Lo comprado y lo puesto se guarda con los datos de inglés («s:…» y «cq»), así que se sincroniza con ellos.
 // Cualquier <img data-cara="…"> de la página recibe a Cuqui con su ropa (CuquiRopa.armar()).
+// «aire»: la prenda no cabe en el cuadro (p. ej. el sombrero), así que Cuqui se achica a ese tamaño (abajo, al centro)
+// y la capa de esa prenda viene dibujada en el cuadro más grande (ancho y alto ÷ aire).
 const CuquiRopa = (() => {
   // caras con tiara (universidad lleva birrete; el bíblico, su manto: sin ropa)
   const TODAS = ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo", "saludo", "finanzas", "libros", "apuntes", "calendario", "trabajo"];
@@ -24,9 +26,9 @@ const CuquiRopa = (() => {
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "azul", n: "Azul", c: 20, hex: "#5f7fa8" }, { id: "rosado", n: "Rosado", nf: "Rosada", c: 20, hex: "#d99ab0" }, { id: "amarillo", n: "Amarillo", nf: "Amarilla", c: 20, hex: "#e6cf72" }, { id: "verde", n: "Verde", c: 20, hex: "#6fa77d" }, { id: "morado", n: "Morado", nf: "Morada", c: 20, hex: "#8e78b8" }] },
     { id: "corona", n: "Corona", f: true, c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] },
-    { id: "sombrero", n: "Sombrero vaquero", c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "cafe", n: "Café", c: 0, hex: "#c4844f" }] }
+    { id: "sombrero", n: "Sombrero vaquero", c: 20, zona: "cabeza", aire: 0.86, caras: TODAS, poses: TODAS, colores: [{ id: "cafe", n: "Café", c: 0, hex: "#c4844f" }] }
   ];
-  const V = "?v=18";
+  const V = "?v=19";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
@@ -69,12 +71,17 @@ const CuquiRopa = (() => {
       if (cache[k]) return null;
       return Promise.all([cargar(`icons/cuqui-${c}.png`)].concat(capas.map(p => cargar(img(p.r, p.col, c))))).then(([base, ...imgs]) => {
         const cv = document.createElement("canvas"); cv.width = base.naturalWidth; cv.height = base.naturalHeight;
-        const cx = cv.getContext("2d"); cx.drawImage(base, 0, 0);
-        const lado = Math.min(cv.width, cv.height);
-        // la capa puede venir con el mismo encuadre que la imagen (p. ej. durmiendo, más ancha) o cuadrada al centro
-        imgs.forEach(capa => Math.abs(capa.naturalWidth / capa.naturalHeight - cv.width / cv.height) < 0.02
-          ? cx.drawImage(capa, 0, 0, cv.width, cv.height)
-          : cx.drawImage(capa, (cv.width - lado) / 2, 0, lado, lado));
+        const cx = cv.getContext("2d");
+        const aire = Math.min(1, ...capas.map(p => p.r.aire || 1));
+        const W = cv.width * aire, H = cv.height * aire, X = (cv.width - W) / 2, Y = cv.height - H;
+        cx.drawImage(base, X, Y, W, H);
+        const lado = Math.min(W, H);
+        // la capa puede venir con el mismo encuadre que la imagen (p. ej. durmiendo, más ancha) o cuadrada al centro;
+        // las prendas con «aire» ocupan todo el cuadro
+        imgs.forEach((capa, i) => capas[i].r.aire ? cx.drawImage(capa, 0, 0, cv.width, cv.height)
+          : Math.abs(capa.naturalWidth / capa.naturalHeight - cv.width / cv.height) < 0.02
+          ? cx.drawImage(capa, X, Y, W, H)
+          : cx.drawImage(capa, X + (W - lado) / 2, Y, lado, lado));
         cache[k] = cv.toDataURL("image/png");
       }).catch(() => {});
     })).then(refrescar);
