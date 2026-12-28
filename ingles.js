@@ -47,7 +47,27 @@ function escenaDe(it, grande) {
 const CUQUI = ["serio", "feliz", "triste", "pensando", "audifonos", "celebrando", "leyendo", "durmiendo"];
 const CARA_EJ = { escuchar: "audifonos", dictado: "audifonos", hablar: "audifonos", escribir: "pensando", completar: "pensando", ordenar: "pensando" };
 CUQUI.forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });   // precargar las caras
-const cuquiImg = (cara, clase, id) => `<img ${id ? `id="${id}" ` : ""}class="en-cuqui ${clase || ""}" src="icons/cuqui-${cara}.png" alt="Cuqui">`;
+// ---------- Ropa de Cuqui (tienda) ----------
+// Cada prenda es un PNG transparente del mismo encuadre que las caras; solo se pone en las caras donde calza.
+const ROPA = [
+  { id: "vestido", n: "Vestido rosado", c: 0, img: "icons/ropa-vestido.png", caras: ["serio", "feliz", "triste", "audifonos"] }
+];
+const ropaPuesta = () => { const r = reg("cq"); return r && r.ropa ? ROPA.find(x => x.id === r.ropa) || null : null; };
+const ropaCache = {};   // "vestido:feliz" → imagen ya armada (data URL)
+function armarRopa(ropa) {
+  if (!ropa) return Promise.resolve();
+  const cargar = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+  return cargar(ropa.img).then(capa => Promise.all(ropa.caras.map(c => ropaCache[ropa.id + ":" + c] ? null : cargar(`icons/cuqui-${c}.png`).then(base => {
+    const cv = document.createElement("canvas"); cv.width = base.naturalWidth; cv.height = base.naturalHeight;
+    const cx = cv.getContext("2d"); cx.drawImage(base, 0, 0);
+    const lado = Math.min(cv.width, cv.height); cx.drawImage(capa, (cv.width - lado) / 2, 0, lado, lado);
+    ropaCache[ropa.id + ":" + c] = cv.toDataURL("image/png");
+  })))).then(() => document.querySelectorAll("img.en-cuqui[data-cara]").forEach(i => { i.src = cuquiSrc(i.dataset.cara); }))
+    .catch(() => {});
+}
+function cuquiSrc(cara) { const r = ropaPuesta(); return (r && ropaCache[r.id + ":" + cara]) || `icons/cuqui-${cara}.png`; }
+const cuquiImg = (cara, clase, id) => `<img ${id ? `id="${id}" ` : ""}class="en-cuqui ${clase || ""}" data-cara="${cara}" src="${cuquiSrc(cara)}" alt="Cuqui">`;
+armarRopa(ropaPuesta());
 // En los ejercicios sin dibujo, Cuqui hace la pregunta con un globo de diálogo
 function ponerCuqui() {
   const c = $("lec-cuerpo");
@@ -60,7 +80,7 @@ function ponerCuqui() {
 // Al responder: cambia de cara (o aparece chiquito en la barra de abajo si había dibujo)
 function reaccionCuqui(cara) {
   const q = $("cq");
-  if (q) { q.src = `icons/cuqui-${cara}.png`; q.classList.remove("salta"); void q.offsetWidth; q.classList.add("salta"); return ""; }
+  if (q) { q.src = cuquiSrc(cara); q.dataset.cara = cara; q.classList.remove("salta"); void q.offsetWidth; q.classList.add("salta"); return ""; }
   return cuquiImg(cara, "mini");
 }
 // Todas las palabras, con su unidad y lección
@@ -151,21 +171,51 @@ function comprar(it) {
   if (it === "flor") cambiarFlor(PETALOS);
   pintarStats();
   aviso(it === "cong" ? "¡Listo! Congelador guardado 🧊" : it === "p1" ? "¡Un pétalo más! 🌸" : "¡Flor completa! 🌸", 2600);
-  abrirTienda();
+  pintarTienda();
 }
-function abrirTienda() {
+function pintarTienda() {
   const g = gemas(), f = flor(), cg = congeladores(), falta = PETALOS - f.p;
   const usados = Object.keys(datos.regs).filter(k => k.startsWith("z:") && reg(k)).map(k => k.slice(2)).sort().reverse().slice(0, 3);
   const fila = (it, ic, titulo, desc, extra, puede, motivo) => `<div class="en-ti"><span class="en-ti-ic">${ic}</span><span class="en-ti-txt"><b>${titulo}</b><small>${desc}</small>${extra ? `<em>${extra}</em>` : ""}</span>
     <button class="en-ti-btn" data-it="${it}" ${puede ? "" : "disabled"} aria-label="${esc(titulo)}, ${TIENDA[it].c} gemas">${TIENDA[it].c} 💎</button>${!puede && motivo ? `<small class="en-ti-mot">${motivo}</small>` : ""}</div>`;
-  abrirHoja(`<p class="hoja-titulo">Tienda</p>
-    <p class="en-ti-saldo">Tienes <b>${g}</b> gemas 💎</p>
+  const puesta = ropaPuesta();
+  const ropa = ROPA.map(r => {
+    const tiene = r.c === 0 || compras("ropa:" + r.id) > 0, lleva = puesta && puesta.id === r.id;
+    const btn = !tiene ? `<button class="en-ti-btn" data-ropa="${r.id}" ${g >= r.c ? "" : "disabled"}>${r.c} 💎</button>`
+      : `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}">${lleva ? "Quitársela" : "Ponérsela"}</button>`;
+    return `<div class="en-ropa${lleva ? " puesta" : ""}"><div class="en-ropa-ver"><img src="icons/cuqui-serio.png" alt=""><img src="${r.img}" alt=""></div>
+      <b>${esc(r.n)}</b><small>${r.c === 0 ? "Gratis" : tiene ? "Es tuya" : ""}${lleva ? " · Puesta" : ""}</small>${btn}</div>`;
+  }).join("");
+  $("v-tienda").innerHTML = `
+    <div class="en-ti-cab">${cuquiImg("feliz", "en-ti-cq")}<div><b>Tienda</b><small>Tienes <b>${g}</b> gemas 💎</small></div></div>
+    <p class="en-ti-sec">Ayudas</p>
+    <div class="en-ti-caja">
     ${fila("cong", "🧊", "Congelador de racha", "Si un día no haces lección, se usa solo y tu racha no se corta (el día congelado no suma).", `Tienes ${cg} de ${MAX_CONG}${usados.length ? " · usados: " + usados.map(x => x.split("-").reverse().slice(0, 2).join("/")).join(", ") : ""}`, g >= 50 && cg < MAX_CONG, cg >= MAX_CONG ? "Ya tienes el máximo" : g < 50 ? `Te faltan ${50 - g}` : "")}
     ${fila("p1", "🌸", "1 pétalo", "Un pétalo para tu flor, ahora mismo.", `Tu flor: ${f.p}/${PETALOS}`, g >= 10 && falta > 0, falta <= 0 ? "Flor completa" : g < 10 ? `Te faltan ${10 - g}` : "")}
     ${fila("flor", "🌺", "Flor completa", "Vuelven todos los pétalos de una vez.", falta > 0 && falta <= 2 ? `Te ${falta === 1 ? "falta 1 pétalo" : "faltan 2 pétalos"}: te conviene comprarlos sueltos` : "", g >= 30 && falta > 0, falta <= 0 ? "Flor completa" : g < 30 ? `Te faltan ${30 - g}` : "")}
-    <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`);
-  $("hoja-est").querySelectorAll(".en-ti-btn").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));
+    </div>
+    <p class="en-ti-sec">Ropa de Cuqui</p>
+    <div class="en-ropas">${ropa}</div>
+    <p class="en-nota">La ropa se ve cuando Cuqui está sentado (serio, feliz, triste y con audífonos); en las otras poses sale como siempre.</p>
+    <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`;
+  const v = $("v-tienda");
+  v.querySelectorAll(".en-ti-btn[data-it]").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));
+  v.querySelectorAll("[data-ropa]").forEach(b => b.addEventListener("click", () => comprarRopa(b.dataset.ropa)));
+  v.querySelectorAll("[data-poner]").forEach(b => b.addEventListener("click", () => ponerRopa(b.dataset.poner || null)));
 }
+function comprarRopa(id) {
+  const r = ROPA.find(x => x.id === id);
+  if (gemas() < r.c) { aviso(`Te faltan ${r.c - gemas()} gemas 💎`); return; }
+  poner("s:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { it: "ropa:" + id, c: r.c });
+  pintarStats(); ponerRopa(id);
+}
+function ponerRopa(id) {
+  poner("cq", { ropa: id || "" });
+  const r = ropaPuesta();
+  armarRopa(r).then(() => { pintarTienda(); aviso(r ? `¡Cuqui estrena ${r.n.toLowerCase()}! 💕` : "Cuqui volvió a su look de siempre", 2400); });
+  if (!r) { document.querySelectorAll("img.en-cuqui[data-cara]").forEach(i => { i.src = cuquiSrc(i.dataset.cara); }); pintarTienda(); }
+}
+function abrirTienda() { cerrarHoja(); if (vista === "tienda") pintarTienda(); else ir("tienda"); }
 function pintarStats() {
   const r = racha(), f = flor();
   $("st-racha").innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8.6a4 4 0 0 1 7 2.2C19 15.6 12 20 12 20z" fill="${r.hoyOk ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${r.n}`;
@@ -230,6 +280,7 @@ function mostrar(v) {
   document.body.classList.toggle("en-modo-lec", v === "leccion");
   if (v === "camino") pintarCamino();
   if (v === "memo" && window.Memo) Memo.mazos();
+  if (v === "tienda") pintarTienda();
   if (v === "memojuego" && window.Memo) Memo.juego();
   window.scrollTo(0, v === "camino" ? (window._scrollCamino || 0) : 0);
 }

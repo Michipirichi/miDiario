@@ -272,8 +272,22 @@ body.en-modo-lec .en-cab { display: none; }
 .mm-fin .en-btn { margin-top: 12px; }
 
 /* ---------- Tienda ---------- */
-.en-ti-saldo { margin: -4px 0 12px; color: var(--r-mu); }
+.en-ti-cab { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
+.en-ti-cab .en-ti-cq { width: 70px; height: 70px; object-fit: contain; }
+.en-ti-cab > div > b { display: block; font-size: 1.3rem; }
+.en-ti-cab small { color: var(--r-mu); font-size: .95rem; }
+.en-ti-sec { margin: 16px 2px 8px; font-size: .78rem; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--r-mu); }
+.en-ti-caja { background: var(--r-s2); border-radius: 18px; padding: 2px 14px; }
 .en-ti { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 4px 10px; padding: 12px 0; border-top: 1px solid var(--r-s1); }
+.en-ti:first-child { border-top: 0; }
+.en-ropas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.en-ropa { background: var(--r-s2); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; border: 2px solid transparent; }
+.en-ropa.puesta { border-color: var(--en-acc); }
+.en-ropa-ver { position: relative; width: 120px; height: 120px; }
+.en-ropa-ver img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.en-ropa small { color: var(--r-mu); font-size: .8rem; }
+.en-ropa .en-ti-btn { margin-top: 6px; width: 100%; }
+.en-ti-btn.sec { background: var(--r-s1); color: var(--r-tx); box-shadow: none; }
 .en-ti-ic { font-size: 1.7rem; text-align: center; }
 .en-ti-txt { display: flex; flex-direction: column; gap: 2px; }
 .en-ti-txt small { color: var(--r-mu); font-size: .82rem; line-height: 1.3; }

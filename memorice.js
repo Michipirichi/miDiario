@@ -61,7 +61,7 @@
     contador();
   }
   function contador() { $("mm-cont").textContent = `Pares ${J.hechas.size}/${J.pares.length} · ${J.intentos} ${J.intentos === 1 ? "intento" : "intentos"}`; }
-  function cara(c) { const q = $("mm-cq"); if (!q) return; q.src = `icons/cuqui-${c}.png`; q.classList.remove("salta"); void q.offsetWidth; q.classList.add("salta"); }
+  function cara(c) { const q = $("mm-cq"); if (!q) return; q.src = cuquiSrc(c); q.dataset.cara = c; q.classList.remove("salta"); void q.offsetWidth; q.classList.add("salta"); }
   function carta(i) { return $("mm-tablero").querySelector(`[data-i="${i}"]`); }
 
   function tocar(i) {
