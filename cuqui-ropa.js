@@ -23,9 +23,10 @@ const CuquiRopa = (() => {
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "azul", n: "Azul", c: 20, hex: "#5f7fa8" }, { id: "rosado", n: "Rosado", nf: "Rosada", c: 20, hex: "#d99ab0" }, { id: "amarillo", n: "Amarillo", nf: "Amarilla", c: 20, hex: "#e6cf72" }, { id: "verde", n: "Verde", c: 20, hex: "#6fa77d" }, { id: "morado", n: "Morado", nf: "Morada", c: 20, hex: "#8e78b8" }] },
-    { id: "corona", n: "Corona", f: true, c: 30, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] }
+    { id: "corona", n: "Corona", f: true, c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] },
+    { id: "sombrero", n: "Sombrero vaquero", c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "cafe", n: "Café", c: 0, hex: "#c4844f" }] }
   ];
-  const V = "?v=17";
+  const V = "?v=18";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
