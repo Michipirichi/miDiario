@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="biblia.css?v=20261226d">
-  <link rel="stylesheet" href="cuaderno.css">
+  <link rel="stylesheet" href="cuaderno.css?v=20261228a">
   <script src="tema.js"></script>
 </head>
 <body class="cuaderno">
@@ -50,10 +50,12 @@
     <p class="hoja-titulo">Esta hoja</p>
     <div class="cz-seg" id="cz-fondo"><button data-f="c">Cuadriculada</button><button data-f="b">En blanco</button></div>
     <button class="cz-op" id="cz-op-hoja">Agregar hoja después de esta</button>
+    <div id="cz-nueva" hidden><p class="cz-sub">Agregar hoja después de esta página</p><div class="cz-seg"><button data-f="c">Cuadriculada</button><button data-f="b">En blanco</button></div></div>
     <button class="cz-op peligro" id="cz-op-borrar-hoja">Borrar esta hoja</button>
     <p class="hoja-titulo">Cuaderno</p>
     <button class="cz-op" id="cz-op-nombre">Cambiar nombre</button>
     <a class="cz-op" id="cz-op-pdf" target="_blank" rel="noopener" hidden>Abrir el PDF en Drive</a>
+    <a class="cz-op" id="cz-op-original" target="_blank" rel="noopener" hidden>Abrir el original en Drive</a>
     <button class="cz-op peligro" id="cz-op-eliminar">Eliminar cuaderno</button>
   </section>
 
@@ -61,6 +63,6 @@
 
   <script src="config.js"></script>
   <script src="nube.js"></script>
-  <script src="cuaderno.js"></script>
+  <script src="cuaderno.js?v=20261228a"></script>
 </body>
 </html>

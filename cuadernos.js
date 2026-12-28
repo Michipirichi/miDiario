@@ -164,7 +164,7 @@ const Cuadernos = (() => {
     }
     let h = `<div class="cu-cab"><button class="cu-volver" aria-label="Volver">‹</button><b>${esc(titulo)}</b>` +
       (g.startsWith("c:") ? "" : '<button class="cu-mas">+ Carpeta</button>') + "</div>";
-    if (lista.length) h += '<button class="cu-nuevo">✎ Nuevo cuaderno</button>';
+    if (lista.length) h += '<button class="cu-nuevo">✎ Nuevo cuaderno</button><button class="cu-anotar-cel">📎 Anotar un PDF o foto del celular</button><input type="file" id="cu-archivo-cel" accept="application/pdf,image/*" hidden>';
     if (color) h = h.replace('class="cu-cab"', `class="cu-cab" style="--cu-color:${color}"`);
     h += '<p class="cu-cargando" hidden>Actualizando…</p>';
     if (!lista.length) h += '<p class="vacio">Este ramo no tiene carpetas vinculadas.</p>';
@@ -177,8 +177,11 @@ const Cuadernos = (() => {
       else h += a.archivos.map(x => {
         const [et, cls] = tipoDe(x.m, x.n);
         if (x.m === "cuaderno")   // cuaderno a mano: se abre en el editor de la app
-          return `<a class="cu-arch" href="cuaderno.html?id=${encodeURIComponent(x.id)}&c=${encodeURIComponent(r.cid)}&n=${encodeURIComponent(x.n)}"><span class="cu-tipo ${cls}">${et}</span>` +
-            `<span class="cu-txt"><b>${esc(x.n)}</b><small>Cuaderno · ${esc(fechaCorta(x.t))}</small></span></a>`;
+          return `<a class="cu-arch" href="${urlCuaderno(x.id, r.cid, x.n)}"><span class="cu-tipo ${cls}">${et}</span>` +
+            `<span class="cu-txt"><b>${esc(x.n)}</b><small>${x.base ? "Anotado" : "Cuaderno"} · ${esc(fechaCorta(x.t))}</small></span></a>`;
+        if (anotable(x))   // PDF o foto: abrir en Drive o anotar encima
+          return `<button class="cu-arch" data-cid="${esc(r.cid)}" data-fid="${esc(x.id)}"><span class="cu-tipo ${cls}">${esc(et)}</span>` +
+            `<span class="cu-txt"><b>${esc(sinExt(x.n))}</b><small>${esc(fechaCorta(x.t))}</small></span></button>`;
         return `<a class="cu-arch" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="cu-tipo ${cls}">${esc(et)}</span>` +
           `<span class="cu-txt"><b>${esc(x.m === "carpeta" ? x.n : sinExt(x.n))}</b><small>${esc(fechaCorta(x.t))}</small></span></a>`;
       }).join("");
@@ -191,6 +194,93 @@ const Cuadernos = (() => {
     cont.querySelectorAll(".cu-menu").forEach(b => b.addEventListener("click", () => abrirOpciones(b.dataset.id)));
     const nuevo = cont.querySelector(".cu-nuevo");
     if (nuevo) nuevo.addEventListener("click", () => abrirNuevoCuaderno(lista));
+    cont.querySelectorAll("button.cu-arch[data-fid]").forEach(b => b.addEventListener("click", () => {
+      const a = archivos[b.dataset.cid], x = a && a.archivos.find(y => y.id === b.dataset.fid);
+      if (x) opcionesArchivo(b.dataset.cid, x);
+    }));
+    const cel = cont.querySelector(".cu-anotar-cel");
+    if (cel) {
+      const inp = $("cu-archivo-cel");
+      cel.addEventListener("click", () => {
+        if (!conectado()) { avisar("Para anotar, la app tiene que estar conectada a tu script de Google."); return; }
+        inp.value = ""; inp.click();
+      });
+      inp.addEventListener("change", () => { if (inp.files && inp.files[0]) subirDelCelular(inp.files[0], lista); });
+    }
+  }
+
+  // ---------- Anotar encima de un PDF o una foto ----------
+  const urlCuaderno = (id, cid, n) => "cuaderno.html?id=" + encodeURIComponent(id) + "&c=" + encodeURIComponent(cid) + "&n=" + encodeURIComponent(n);
+  const tipoBase = (m, n) => (/pdf/.test(m || "") || /\.pdf$/i.test(n || "")) ? "pdf" : (/^image\//.test(m || "") || /\.(jpe?g|png|webp|gif)$/i.test(n || "")) ? "img" : "";
+  const anotable = (x) => x.m !== "carpeta" && x.m !== "cuaderno" && !!tipoBase(x.m, x.n);
+  function anotadoDe(cid, fid) { const a = archivos[cid]; return a && a.archivos ? a.archivos.find(y => y.m === "cuaderno" && y.base === fid) : null; }
+  function opcionesArchivo(cid, x) {
+    const ya = anotadoDe(cid, x.id);
+    abrir(`<p class="hoja-titulo">${esc(sinExt(x.n))}</p>
+      <a class="cu-op" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir en Google Drive</a>
+      ${ya ? `<a class="cu-op" href="${urlCuaderno(ya.id, cid, ya.n)}">✎ Seguir anotando «${esc(ya.n)}»</a>` : '<button class="cu-op" id="cu-anotar">✎ Anotar encima</button>'}
+      <p class="cu-nota">El original no se modifica: lo que escribas queda en una copia «– anotado» en la misma carpeta.</p>
+      <p id="cu-error" class="cu-nota error" hidden></p>`);
+    const b = $("cu-anotar");
+    if (b) b.addEventListener("click", () => crearAnotado(cid, { id: x.id, n: x.n, m: x.m }, b));
+  }
+  async function crearAnotado(cid, x, btn) {
+    if (!conectado()) { avisar("Para anotar, la app tiene que estar conectada a tu script de Google."); return; }
+    const err = $("cu-error");
+    if (btn) { btn.disabled = true; btn.textContent = "Preparando…"; }
+    try {
+      const base = { id: x.id, tipo: tipoBase(x.m, x.n), n: x.n };
+      const r = await Nube.llamar("cuadernos.guardar", { cid, base: x.id, nombre: sinExt(x.n) + " – anotado", trazos: JSON.stringify({ v: 2, papel: "carta", base, hojas: [] }) });
+      if (archivos[cid]) { archivos[cid].t = 0; guardarLS(CLAVE_ARCH, archivos); }
+      location.href = urlCuaderno(r.id, cid, r.n);
+    } catch (e) {
+      if (err) { err.textContent = e.sinConexion ? "Sin conexión. Inténtalo de nuevo cuando tengas internet." : e.message; err.hidden = false; }
+      else avisar(e.message);
+      if (btn) { btn.disabled = false; btn.textContent = "✎ Anotar encima"; }
+    }
+  }
+  // Foto del celular → JPEG liviano (las fotos HEIC u otros formatos se convierten aquí)
+  async function fotoAJpeg(file) {
+    const bm = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 2400 / Math.max(bm.width, bm.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(bm, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, "image/jpeg", .88));
+  }
+  function subirDelCelular(file, lista) {
+    const esPdf = tipoBase(file.type, file.name) === "pdf";
+    const esImg = !esPdf && /^image\//.test(file.type || "");
+    if (!esPdf && !esImg) { avisar("Elige un PDF o una foto."); return; }
+    if (file.size > 25 * 1024 * 1024 && esPdf) { avisar("Ese PDF pesa más de 25 MB; es demasiado grande para anotarlo desde la app."); return; }
+    abrir(`<p class="hoja-titulo">Anotar ${esPdf ? "PDF" : "foto"}</p>
+      <label class="cu-etq">Nombre<input id="cu-nombre-sub" class="cu-campo" maxlength="120" value="${esc(sinExt(file.name.replace(/\.[^.]+$/, "")) || "Foto")}"></label>
+      ${lista.length > 1 ? `<label class="cu-etq">Carpeta<select id="cu-carpeta-sub" class="cu-campo">${lista.map(([, r]) => `<option value="${esc(r.cid)}">${esc(r.n)}</option>`).join("")}</select></label>` : ""}
+      <p class="cu-nota">Se sube el original a la carpeta y se abre su copia «– anotado» para escribir encima.</p>
+      <button id="cu-subir" class="cu-btn" style="margin-top:10px">Subir y anotar</button>
+      <p id="cu-error" class="cu-nota error" hidden></p>`);
+    $("cu-subir").addEventListener("click", async (e) => {
+      const btn = e.currentTarget, err = $("cu-error");
+      const nombre = $("cu-nombre-sub").value.trim();
+      if (!nombre) { err.textContent = "Ponle un nombre."; err.hidden = false; return; }
+      err.hidden = true;
+      const cid = $("cu-carpeta-sub") ? $("cu-carpeta-sub").value : lista[0][1].cid;
+      btn.disabled = true; btn.textContent = "Subiendo…";
+      try {
+        let blob = file, mime = "application/pdf", ext = ".pdf";
+        if (esImg) {
+          try { blob = await fotoAJpeg(file); } catch (x) { throw new Error("No pude abrir esa foto. Prueba con una en JPG o PNG."); }
+          mime = "image/jpeg"; ext = ".jpg";
+        }
+        const u8 = new Uint8Array(await blob.arrayBuffer());
+        let b64 = ""; for (let i = 0; i < u8.length; i += 0x8000) b64 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+        const r = await Nube.llamar("cuadernos.subir", { cid, nombre: nombre + ext, mime, b64: btoa(b64) });
+        btn.textContent = "Preparando…";
+        await crearAnotado(cid, { id: r.id, n: nombre + ext, m: mime }, null);
+      } catch (x) {
+        err.textContent = x.sinConexion ? "Sin conexión. Inténtalo de nuevo cuando tengas internet." : (/desconocida/i.test(x.message || "") ? "Actualiza tu script de Google (nueva versión) para anotar archivos." : x.message);
+        err.hidden = false; btn.disabled = false; btn.textContent = "Subir y anotar";
+      }
+    });
   }
 
   // ---------- Cuaderno a mano nuevo ----------

@@ -52,3 +52,5 @@
 .cu-seg button.activo { border-color: var(--r-acc); background: color-mix(in srgb, var(--r-sel) 45%, transparent); }
 .cu-lista-ant { margin-top: 10px; max-height: 55dvh; overflow-y: auto; }
 .cu-lista-ant .cu-res { margin-bottom: 6px; }
+button.cu-arch { width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; font: inherit; text-align: left; cursor: pointer; }
+.cu-anotar-cel { display: block; width: 100%; border: 1.5px dashed var(--r-s1); border-radius: 14px; background: none; color: var(--r-tx); font: inherit; font-weight: 600; padding: 10px; margin: -4px 0 12px; }

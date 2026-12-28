@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 36;
+const VERSION_API = 37;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -118,6 +118,8 @@ function doPost(e) {
       'cuadernos.leer': (d) => leerCuaderno_(d),
       'cuadernos.guardar': (d) => guardarCuaderno_(d),
       'cuadernos.borrar': (d) => borrarCuaderno_(d),
+      'cuadernos.original': (d) => leerOriginal_(d),
+      'cuadernos.subir': (d) => subirACuadernos_(d),
       'racha.sincronizar': (d) => sincronizarRacha_(d),
       'juegos.sincronizar': (d) => sincronizarJuegos_(d),
       'ingles.sincronizar': (d) => sincronizarIngles_(d)
@@ -1810,7 +1812,8 @@ function archivosCuadernos_(d) {
         if (SUFIJO_CUADERNO_.test(nombre)) {   // cuaderno a mano de la app (sus trazos); su PDF no se repite en la lista
           const pdf = (String(f.getDescription() || '').match(/pdf=([\w-]+)/) || [])[1];
           if (pdf) pdfDeCuaderno[pdf] = true;
-          cuadernos.push({ id: f.getId(), n: nombre.replace(SUFIJO_CUADERNO_, ''), m: 'cuaderno', t: f.getLastUpdated().getTime(), url: f.getUrl(), pdf: pdf || '' });
+          const base = (String(f.getDescription() || '').match(/base=([\w-]+)/) || [])[1] || '';
+          cuadernos.push({ id: f.getId(), n: nombre.replace(SUFIJO_CUADERNO_, ''), m: 'cuaderno', t: f.getLastUpdated().getTime(), url: f.getUrl(), pdf: pdf || '', base: base });
           continue;
         }
         const x = { id: f.getId(), n: nombre, m: f.getMimeType(), t: f.getLastUpdated().getTime(), url: f.getUrl() };
@@ -1864,8 +1867,24 @@ function guardarCuaderno_(d) {
   } else if (pdf && d.renombrar) {
     try { DriveApp.getFileById(pdf).setName(nombre + '.pdf'); } catch (e) {}
   }
-  f.setDescription('Cuaderno de Mi Diario · pdf=' + pdf);
+  const base = d.base || (String(f.getDescription() || '').match(/base=([\w-]+)/) || [])[1] || '';
+  f.setDescription('Cuaderno de Mi Diario · pdf=' + pdf + (base ? ' · base=' + base : ''));
   return { id: f.getId(), n: nombre, pdf: pdf, t: f.getLastUpdated().getTime() };
+}
+// Archivo original (PDF o imagen) que se anota encima: la app lo guarda en el celular
+const MAX_ORIGINAL_ = 25 * 1024 * 1024;
+function leerOriginal_(d) {
+  const f = DriveApp.getFileById(d.id);
+  if (f.isTrashed()) throw new Error('El archivo original está en la papelera de Drive.');
+  if (f.getSize() > MAX_ORIGINAL_) throw new Error('El archivo pesa más de 25 MB; es demasiado grande para anotarlo desde la app.');
+  return { id: f.getId(), n: f.getName(), m: f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };
+}
+// Subir un PDF o una foto del celular a la carpeta (para luego anotarlo)
+function subirACuadernos_(d) {
+  const nombre = String(d.nombre || 'Archivo').replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 150) || 'Archivo';
+  const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'application/octet-stream', nombre);
+  const f = DriveApp.getFolderById(d.cid).createFile(blob);
+  return { id: f.getId(), n: f.getName(), m: d.mime || '' };
 }
 function borrarCuaderno_(d) {
   const f = DriveApp.getFileById(d.id);

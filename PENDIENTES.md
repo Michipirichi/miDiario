@@ -71,7 +71,7 @@
 
 ## Cuaderno a mano (dentro de Cuadernos)
 - [x] Etapa 1: cuadernos nuevos (hojas carta en cascada, cuadriculada o en blanco), lápiz con presión, destacador, goma, deshacer, dedo opcional; trazos en «Nombre.cuaderno» + PDF al salir
-- [ ] Dibujar sobre PDF e imágenes existentes (guardar copia «– anotado»)
+- [x] Anotar encima de PDF y fotos (de la carpeta del ramo o del celular): copia «– anotado» editable, hojas extra entre páginas, PDF que conserva el texto del original
 - Cuadernos por ramo (dentro de Universidad), páginas tamaño hoja en cascada (bajando).
 - S Pen dibuja (con presión); el dedo mueve la hoja; botón de manito para dibujar con el dedo en el celular.
 - Etapa 1: lápiz, destacador, goma, deshacer/rehacer, colores de la paleta, fondos (cuadriculado, rayado, blanco, puntos), guardado en Drive.
