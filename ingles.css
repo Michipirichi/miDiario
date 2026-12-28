@@ -212,3 +212,5 @@ body.en-modo-lec .en-cab { display: none; }
 .en-dl small { display: block; color: var(--r-mu); margin-top: 3px; }
 .en-dl-q { font-size: .74rem; font-weight: 700; color: var(--en-acc); }
 .en-hueco.lleno { color: var(--r-tx); border: 0; border-bottom: 3px solid var(--en-acc); background: none; font: inherit; font-weight: 700; padding: 0 4px; cursor: pointer; }
+.en-mas { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.en-mas p { margin: 0; max-width: 260px; text-align: left; }

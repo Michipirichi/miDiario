@@ -272,7 +272,7 @@ function pintarCamino() {
     cont.appendChild(pista);
     n += mias.length;
   });
-  cont.insertAdjacentHTML("beforeend", '<p class="en-mas">Pronto: más unidades (universidad, papers, laboratorio, anatomía y electrónica) 🌱</p>');
+  cont.insertAdjacentHTML("beforeend", `<div class="en-mas">${cuquiImg("celebrando", "chico")}<p>Al final del camino: 10 unidades, ${INGLES.reduce((a, u) => a + u.lecciones.reduce((b, l) => b + l.items.length, 0), 0)} palabras y frases. ¡Sigue repasando para no olvidarlas!</p></div>`);
   if (actualEl && !window._scrollCamino && !espera) setTimeout(() => { const r = actualEl.getBoundingClientRect(); if (r.bottom > innerHeight - 40) actualEl.scrollIntoView({ block: "center" }); }, 250);
   if (espera) window.scrollTo(0, 0);
 }
