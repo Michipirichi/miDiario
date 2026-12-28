@@ -92,6 +92,6 @@
 - [x] Inglés parte 2: unidades 4-10 completas (10 lecciones c/u, 3 ejemplos por palabra, gramática por contraste, bonus bíblico, diálogo): planes, emociones, universidad, papers y presentaciones, laboratorio, anatomía, electrónica y equipos médicos
 - [x] Inglés: dibujos de vector en las 10 unidades (palabras, gramática y diálogos)
 - [x] Inglés: tienda con gemas (congelador de racha automático, máx. 2; 1 pétalo; flor completa)
-- [x] Inglés: ropa de Cuqui en la tienda (primera prenda: vestido rosado, gratis para probar; solo en las caras donde calza)
-- [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Opcional: versiones para pensando, celebrando y durmiendo
+- [x] Inglés: ropa de Cuqui en la tienda: vestido (150 💎, rosa) con colores extra celeste, lila y amarillo (20 💎 c/u); ajustado con Python a la pose principal y a pensando
+- [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Celebrando se probó con Python (aceptable, pero se nota armado) y no se usó; durmiendo necesita dibujo
 - [x] Inglés: memorice aparte del camino (7 mazos, 175 pares de vocabulario coloquial, chat, slang, phrasal verbs, abreviaciones académicas y falsos amigos; 2 gemas cada 20 pares)
