@@ -270,3 +270,15 @@ body.en-modo-lec .en-cab { display: none; }
 .mm-fin p { margin: 0 0 6px; }
 .mm-fin-g { font-size: .9rem; color: var(--r-mu); }
 .mm-fin .en-btn { margin-top: 12px; }
+
+/* ---------- Tienda ---------- */
+.en-ti-saldo { margin: -4px 0 12px; color: var(--r-mu); }
+.en-ti { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 4px 10px; padding: 12px 0; border-top: 1px solid var(--r-s1); }
+.en-ti-ic { font-size: 1.7rem; text-align: center; }
+.en-ti-txt { display: flex; flex-direction: column; gap: 2px; }
+.en-ti-txt small { color: var(--r-mu); font-size: .82rem; line-height: 1.3; }
+.en-ti-txt em { font-style: normal; font-size: .78rem; font-weight: 700; color: var(--r-tx); opacity: .75; }
+.en-ti-btn { border: 0; border-radius: 12px; padding: 10px 12px; font: inherit; font-weight: 800; background: #7fb0e6; color: #fff; box-shadow: 0 3px 0 #5a8cc4; cursor: pointer; white-space: nowrap; }
+.en-ti-btn:disabled { background: var(--r-s1); color: var(--r-mu); box-shadow: none; cursor: default; }
+.en-ti-mot { grid-column: 3; font-size: .72rem; color: var(--r-mu); text-align: center; }
+.en-link-in { display: inline; padding: 0; font-size: inherit; text-decoration: underline; }

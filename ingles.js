@@ -96,7 +96,10 @@ function svgFlor(p, tam) {
 }
 
 // ---------- Gemas y racha ----------
-function gemas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d|g|dl|m):/.test(k) ? (r.g || 0) : 0), 0); }
+// Gemas: las ganadas menos las gastadas en la tienda (cada compra queda como «s:…» con su costo)
+function gemasGanadas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d|g|dl|m):/.test(k) ? (r.g || 0) : 0), 0); }
+function gemasGastadas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && k.startsWith("s:") ? (r.c || 0) : 0), 0); }
+function gemas() { return Math.max(0, gemasGanadas() - gemasGastadas()); }
 function sumarDia(lecciones, g, repaso) {
   const k = "d:" + hoy(), d = reg(k) || { n: 0, g: 0 };
   poner(k, { n: (d.n || 0) + lecciones, g: (d.g || 0) + g, rep: !!(d.rep || repaso) });
@@ -104,14 +107,64 @@ function sumarDia(lecciones, g, repaso) {
 // Primero el repaso: si hay repasos pendientes y hoy no has hecho ninguna sesión, el camino espera
 const repasoHoy = () => !!(reg("d:" + hoy()) || {}).rep;
 const caminoEnEspera = () => !repasoHoy() && pendientesRepaso().length > 0;
+// Racha: días seguidos con lección. Un día congelado (🧊) no suma, pero mantiene la racha.
+const diaReal = (f) => { const d = reg("d:" + f); return !!(d && d.n > 0); };
+const diaCongelado = (f) => !!reg("z:" + f);
 function racha() {
-  const cumple = (f) => { const d = reg("d:" + f); return d && d.n > 0; };
   const d = new Date();
-  const hoyOk = cumple(fecha(d));
+  const hoyOk = diaReal(fecha(d));
   if (!hoyOk) d.setDate(d.getDate() - 1);
   let n = 0;
-  while (cumple(fecha(d))) { n++; d.setDate(d.getDate() - 1); }
+  for (;;) { const f = fecha(d); if (diaReal(f)) n++; else if (!diaCongelado(f)) break; d.setDate(d.getDate() - 1); }
   return { n, hoyOk };
+}
+
+// ---------- Tienda ----------
+const TIENDA = { cong: { c: 50, n: "Congelador de racha" }, p1: { c: 10, n: "1 pétalo" }, flor: { c: 30, n: "Flor completa" } };
+const MAX_CONG = 2;
+const compras = (it) => Object.entries(datos.regs).filter(([k, r]) => k.startsWith("s:") && r && !r.borrado && r.it === it).length;
+const congUsados = () => Object.keys(datos.regs).filter(k => k.startsWith("z:") && reg(k)).length;
+const congeladores = () => Math.max(0, compras("cong") - congUsados());
+// Al abrir: si faltaste 1 o 2 días (sin contar hoy) y tienes congeladores para todos, se usan solos.
+// Si faltaste más días de los que alcanzas a cubrir, no se gastan (la racha ya se cortó).
+function aplicarCongeladores() {
+  const d = new Date(); d.setDate(d.getDate() - 1);
+  const faltas = [];
+  for (let i = 0; i <= MAX_CONG; i++) {
+    const f = fecha(d);
+    if (diaReal(f) || diaCongelado(f)) break;
+    faltas.push(f); d.setDate(d.getDate() - 1);
+  }
+  const antes = fecha(d);
+  if (!faltas.length || faltas.length > MAX_CONG || faltas.length > congeladores()) return 0;
+  if (!diaReal(antes) && !diaCongelado(antes)) return 0;   // no había racha que cuidar
+  faltas.forEach(f => poner("z:" + f, { u: 1 }));
+  return faltas.length;
+}
+function comprar(it) {
+  const t = TIENDA[it];
+  if (gemas() < t.c) { aviso(`Te faltan ${t.c - gemas()} gemas 💎`); return; }
+  if (it === "cong" && congeladores() >= MAX_CONG) { aviso(`Puedes tener máximo ${MAX_CONG} congeladores`); return; }
+  if (it !== "cong" && flor().p >= PETALOS) { aviso("Tu flor ya está completa 🌸"); return; }
+  poner("s:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { it, c: t.c });
+  if (it === "p1") cambiarFlor(+1);
+  if (it === "flor") cambiarFlor(PETALOS);
+  pintarStats();
+  aviso(it === "cong" ? "¡Listo! Congelador guardado 🧊" : it === "p1" ? "¡Un pétalo más! 🌸" : "¡Flor completa! 🌸", 2600);
+  abrirTienda();
+}
+function abrirTienda() {
+  const g = gemas(), f = flor(), cg = congeladores(), falta = PETALOS - f.p;
+  const usados = Object.keys(datos.regs).filter(k => k.startsWith("z:") && reg(k)).map(k => k.slice(2)).sort().reverse().slice(0, 3);
+  const fila = (it, ic, titulo, desc, extra, puede, motivo) => `<div class="en-ti"><span class="en-ti-ic">${ic}</span><span class="en-ti-txt"><b>${titulo}</b><small>${desc}</small>${extra ? `<em>${extra}</em>` : ""}</span>
+    <button class="en-ti-btn" data-it="${it}" ${puede ? "" : "disabled"} aria-label="${esc(titulo)}, ${TIENDA[it].c} gemas">${TIENDA[it].c} 💎</button>${!puede && motivo ? `<small class="en-ti-mot">${motivo}</small>` : ""}</div>`;
+  abrirHoja(`<p class="hoja-titulo">Tienda</p>
+    <p class="en-ti-saldo">Tienes <b>${g}</b> gemas 💎</p>
+    ${fila("cong", "🧊", "Congelador de racha", "Si un día no haces lección, se usa solo y tu racha no se corta (el día congelado no suma).", `Tienes ${cg} de ${MAX_CONG}${usados.length ? " · usados: " + usados.map(x => x.split("-").reverse().slice(0, 2).join("/")).join(", ") : ""}`, g >= 50 && cg < MAX_CONG, cg >= MAX_CONG ? "Ya tienes el máximo" : g < 50 ? `Te faltan ${50 - g}` : "")}
+    ${fila("p1", "🌸", "1 pétalo", "Un pétalo para tu flor, ahora mismo.", `Tu flor: ${f.p}/${PETALOS}`, g >= 10 && falta > 0, falta <= 0 ? "Flor completa" : g < 10 ? `Te faltan ${10 - g}` : "")}
+    ${fila("flor", "🌺", "Flor completa", "Vuelven todos los pétalos de una vez.", falta > 0 && falta <= 2 ? `Te ${falta === 1 ? "falta 1 pétalo" : "faltan 2 pétalos"}: te conviene comprarlos sueltos` : "", g >= 30 && falta > 0, falta <= 0 ? "Flor completa" : g < 30 ? `Te faltan ${30 - g}` : "")}
+    <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`);
+  $("hoja-est").querySelectorAll(".en-ti-btn").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));
 }
 function pintarStats() {
   const r = racha(), f = flor();
@@ -124,8 +177,8 @@ $("st-flor").addEventListener("click", () => {
   const f = flor(), ms = proximoPetalo();
   aviso(f.p >= PETALOS ? "Tu flor está completa 🌸" : `Tienes ${f.p} de 6 pétalos. El próximo vuelve en ${Math.ceil(ms / 60000)} min (o al terminar un repaso).`, 3500);
 });
-$("st-racha").addEventListener("click", () => { const r = racha(); aviso(r.hoyOk ? `¡Racha de ${r.n} días! Hoy ya cumpliste ♥` : `Racha: ${r.n} días. Completa una lección hoy para sumar ♥`, 3200); });
-$("st-gemas").addEventListener("click", () => aviso(`Tienes ${gemas()} gemas 💎. Las ganas en lecciones, bonus, repasos y el memorice.`, 3000));
+$("st-racha").addEventListener("click", () => { const r = racha(), cg = congeladores(); aviso((r.hoyOk ? `¡Racha de ${r.n} días! Hoy ya cumpliste ♥` : `Racha: ${r.n} días. Completa una lección hoy para sumar ♥`) + (cg ? ` · 🧊 ${cg}` : ""), 3200); });
+$("st-gemas").addEventListener("click", abrirTienda);
 
 // ---------- Repaso inteligente ----------
 function registrar(id, acerto) {
@@ -284,8 +337,9 @@ window.addEventListener("scroll", () => { if (vista === "camino") window._scroll
 function abrirHoja(html) { $("hoja-est").innerHTML = '<div class="hoja-asa"></div>' + html; $("velo").hidden = false; $("hoja-est").hidden = false; }
 function cerrarHoja() { $("velo").hidden = true; $("hoja-est").hidden = true; }
 $("velo").addEventListener("click", cerrarHoja);
+$("hoja-est").addEventListener("click", (e) => { if (e.target.closest("[data-tienda]")) abrirTienda(); });
 function sinPetalosHtml() {
-  return `<div class="en-sinflor">${cuquiImg("durmiendo", "")}<p class="en-nota">Tu flor no tiene pétalos 🥀. Vuelve uno en ${Math.ceil(proximoPetalo() / 60000)} min, o haz el repaso para recuperar uno ahora.</p></div>`;
+  return `<div class="en-sinflor">${cuquiImg("durmiendo", "")}<p class="en-nota">Tu flor no tiene pétalos 🥀. Vuelve uno en ${Math.ceil(proximoPetalo() / 60000)} min, o haz el repaso para recuperar uno ahora.${gemas() >= TIENDA.p1.c ? ' También puedes <button class="en-link en-link-in" data-tienda>comprar pétalos con tus gemas</button>.' : ""}</p></div>`;
 }
 function abrirEstacion(e, st) {
   if (st === "bloq") { aviso("Primero completa la estación anterior 🔒"); return; }
@@ -950,6 +1004,7 @@ function pasoBonus() {
 //  Inicio
 // ---------------------------------------------------------------
 history.replaceState({ v: "camino" }, "", "#camino");
+{ const n = aplicarCongeladores(); if (n) setTimeout(() => aviso(n === 1 ? "🧊 Ayer usaste un congelador: tu racha sigue" : `🧊 Usaste ${n} congeladores: tu racha sigue`, 3500), 600); }
 mostrar("camino");
 sincronizar();
 setInterval(() => { if (vista === "camino") pintarStats(); }, 60000);
