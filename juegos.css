@@ -140,3 +140,5 @@ body.juegos { font-family: var(--f-ui); background: var(--r-bg); color: var(--r-
 .jg-cq-globo::before { content: ""; position: absolute; left: -10px; bottom: 12px; border: 8px solid transparent; border-right: 10px solid var(--r-s1); border-left: 0; }
 .jg-cq-globo::after { content: ""; position: absolute; left: -6px; bottom: 14px; border: 6px solid transparent; border-right: 8px solid var(--r-s2); border-left: 0; }
 .jg-fin-cq { display: block; width: 150px; height: 150px; object-fit: contain; margin: 0 auto 6px; animation: jg-salta .6s ease 2; }
+
+.jg-pasaje { display: block; margin-top: 2px; font-weight: 600; opacity: .85; }

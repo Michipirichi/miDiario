@@ -56,7 +56,7 @@ function pintarMenu() {
   $("versos-stats").textContent = vs.length ? `${vs.length} versículo${vs.length === 1 ? "" : "s"} · 🌱 ${cv.semilla + cv.nuevo} · 🌿 ${cv.planta} · 🌳 ${cv.arbol}` : "Agrega versículos de tus destacados, tus apuntes o el del día";
   $("juegos-v").innerHTML = Object.entries(JV).map(([k, j]) => `<button class="jg-juego-v" data-j="${k}"${vs.length ? "" : " disabled"}><span class="jg-ic"><svg viewBox="0 0 24 24">${j.ic}</svg></span><span class="jg-juego-txt"><b>${j.n}</b><small>${j.d}</small></span></button>`).join("");
   $("juegos-v").querySelectorAll("[data-j]").forEach(b => b.addEventListener("click", () => {
-    const l = mezclar(Juegos.versiculos()).slice(0, 8);
+    const l = Juegos.practica(8);
     if (!l.length) { aviso("Primero agrega versículos"); return; }
     empezar(l, { juego: b.dataset.j, titulo: JV[b.dataset.j].n });
   }));
@@ -297,7 +297,8 @@ function fin() {
 const palabras = (t) => t.split(/\s+/).filter(Boolean);
 const limpia = (w) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
 function cabecera(x, tx, mostrarRef) {
-  $("jg-pistas").innerHTML = `<div class="jg-verso-cab"><b>${mostrarRef ? esc(x.ref) : "¿Cuál es el versículo?"}</b><small>${esc(tx.ver)}</small></div>`;
+  const pas = x.pas ? `<small class="jg-pasaje">Pasaje ${esc(x.pas.ref)} · ${x.pas.i} de ${x.pas.n}</small>` : "";
+  $("jg-pistas").innerHTML = `<div class="jg-verso-cab"><b>${mostrarRef ? esc(x.ref) : "¿Cuál es el versículo?"}</b><small>${esc(tx.ver)}</small>${mostrarRef ? pas : ""}</div>`;
 }
 function versoCompleto(x, tx) {
   return `<div class="jg-verso-final"><p>${esc(tx.t)}</p><a href="biblia.html#${esc(x.pid.split("-")[0])}">${esc(x.ref)} · ${esc(tx.ver)}</a></div>`;
@@ -486,7 +487,7 @@ $("versos-agregar").addEventListener("click", abrirAgregar);
 
 // Cita → versículos sueltos (de a uno). Si la cita abarca más de «max» versículos
 // (o pasa a otro capítulo) se toma como pasaje de estudio y no se agrega.
-const MAX_AUTO = 3, MAX_MANO = 10;
+const MAX_MANO = 10;
 function versosDe(r, max) {
   if (!r || r.v1 == null) return [];
   if (r.c2 && r.c2 !== r.c1) return [];
@@ -498,8 +499,7 @@ function versosDe(r, max) {
 }
 // ---------- De dónde salen los versículos ----------
 // Solo los versículos pintados (los comentarios de estudio y las notas no cuentan).
-// Si pintaste más de 3 seguidos del mismo color, es un pasaje de estudio: queda marcado «largo»
-// (no se agrega solo, pero puedes elegirlo a mano).
+// Los pintados seguidos del mismo color forman un pasaje: cada versículo va por separado y salen juntos.
 function candidatosDest() {
   const marcas = leerLS("miDiario.biblia.marcas", {}), nombres = leerLS("miDiario.biblia.categorias", null);
   const NOMBRES = ["Amarillo", "Rosa", "Azul", "Verde", "Rhema", "Morado"];
@@ -510,7 +510,7 @@ function candidatosDest() {
   for (let i = 0; i < l.length;) {
     let j = i;
     while (j + 1 < l.length && l[j + 1].b === l[i].b && l[j + 1].c === l[i].c && l[j + 1].v === l[j].v + 1 && l[j + 1].col === l[i].col) j++;
-    if (j - i + 1 > MAX_AUTO) for (let k = i; k <= j; k++) { l[k].largo = true; l[k].sub += " · pasaje largo"; }
+    if (j > i) for (let k = i; k <= j; k++) l[k].sub += ` · pasaje ${l[i].ref.split(":").pop()}-${l[j].v}`;
     i = j + 1;
   }
   return l;
@@ -520,9 +520,7 @@ function sobraDest(pid, r) {
   if (r.o !== "dest") return false;
   const m = leerLS("miDiario.biblia.marcas", {})[pid];
   if (!m) return false;                 // la marca no está aquí (otro dispositivo): no tocar
-  if (m.borrado || m.c == null) return true;   // solo comentario o nota
-  const x = candidatosDest().find(y => y.pid === pid);
-  return !!(x && x.largo);
+  return !!(m.borrado || m.c == null);   // solo comentario o nota
 }
 async function candidatosApu() {
   const indice = leerLS("miDiario.apuntes.indice", {}), grupos = [];
@@ -533,7 +531,7 @@ async function candidatosApu() {
     const buscar = (x) => { if (Array.isArray(x)) { if (x[1] === "c" && typeof x[0] === "string") refs.push(x[0]); else x.forEach(buscar); } else if (x && typeof x === "object") Object.values(x).forEach(buscar); };
     if (c && c.b) buscar(c.b);
     const vistos = new Set(), l = [];
-    refs.forEach(t => (Refs.parse(t).refs || []).forEach(r => versosDe(r, MAX_AUTO).forEach(x => { if (!vistos.has(x.pid)) { vistos.add(x.pid); l.push(x); } })));
+    refs.forEach(t => (Refs.parse(t).refs || []).forEach(r => versosDe(r, MAX_MANO).forEach(x => { if (!vistos.has(x.pid)) { vistos.add(x.pid); l.push(x); } })));
     if (l.length) grupos.push({ ti: a.ti || "Sin título", l });
   }
   return grupos;
@@ -552,7 +550,7 @@ function candidatosDia(dias) {
 async function agregarSolos() {
   const aj = Juegos.ajustes();
   let n = 0;
-  if (aj.dest) candidatosDest().filter(x => !x.largo).forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dest")) n++; });
+  if (aj.dest) candidatosDest().forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dest")) n++; });
   if (aj.dia) candidatosDia(1).forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dia")) n++; });
   if (aj.apu) (await candidatosApu()).forEach(g => g.l.forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "apu")) n++; }));
   return n;
