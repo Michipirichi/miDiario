@@ -172,9 +172,9 @@ function pintarTienda() {
     let btn;
     if (!tiene) btn = `<button class="en-ti-btn" data-ropa="${r.id}" data-col="${ver}" ${g >= r.c ? "" : "disabled"}>Comprar · ${r.c} 💎</button>${g < r.c ? `<small class="en-ti-mot">Te faltan ${r.c - g}</small>` : ""}`;
     else if (!tc) btn = `<button class="en-ti-btn" data-color="${r.id}" data-col="${ver}" ${g >= col.c ? "" : "disabled"}>Comprar · ${col.c} 💎</button>${g < col.c ? `<small class="en-ti-mot">Te faltan ${col.c - g}</small>` : ""}`;
-    else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-quitar="${r.id}" data-col="${ver}">${(r.zona === "cabeza" ? (lleva ? "Quitársela" : "Ponérsela") : (lleva ? "Quitárselo" : "Ponérselo"))}</button>`;
+    else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-quitar="${r.id}" data-col="${ver}">${(r.f ? (lleva ? "Quitársela" : "Ponérsela") : (lleva ? "Quitárselo" : "Ponérselo"))}</button>`;
     return `<div class="en-ropa${lleva ? " puesta" : ""}"><div class="en-ropa-ver"><img src="icons/cuqui-serio.png" alt=""><img src="${imgRopa(r, ver, "serio")}" alt=""></div>
-      <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(col.n.toLowerCase()) : ""}</b><small>${r.c === 0 && !tiene ? "Gratis" : !tiene ? (r.colores.length > 1 ? `${r.c} 💎 en el color que elijas` : `${r.c} 💎`) : tc ? (lleva ? (r.zona === "cabeza" ? "Puesta" : "Puesto") : r.zona === "cabeza" ? "Es tuya" : "Es tuyo") : `Color extra · ${col.c} 💎`}</small>
+      <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(((r.f && col.nf) || col.n).toLowerCase()) : ""}</b><small>${r.c === 0 && !tiene ? "Gratis" : !tiene ? (r.colores.length > 1 ? `${r.c} 💎 en el color que elijas` : `${r.c} 💎`) : tc ? (lleva ? (r.f ? "Puesta" : "Puesto") : r.f ? "Es tuya" : "Es tuyo") : `Color extra · ${col.c} 💎`}</small>
       <div class="en-ropa-cols" role="group" aria-label="Colores"${r.colores.length > 1 ? "" : " hidden"}>${r.colores.map(c => `<button class="en-ropa-col${c.id === ver ? " activo" : ""}" data-ver="${r.id}" data-col="${c.id}" style="--c:${c.hex}" aria-label="${esc(c.n)}${tieneColor(r, c.id) ? " (tuyo)" : ""}" aria-pressed="${c.id === ver}">${tieneColor(r, c.id) ? "✓" : ""}</button>`).join("")}</div>
       ${btn}</div>`;
   }).join("");
@@ -188,7 +188,7 @@ function pintarTienda() {
     </div>
     <p class="en-ti-sec">Ropa de Cuqui</p>
     <div class="en-ropas">${ropa}</div>
-    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. La tiara y la corona se ven en todas sus poses; el vestido y el traje real, en todas menos en la de Quién soy (por el manto).</p>
+    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. La tiara y la corona se ven en todas sus poses; el vestido, el traje real y la jardinera, en todas menos en la de Quién soy (por el manto).</p>
     <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`;
   const v = $("v-tienda");
   v.querySelectorAll(".en-ti-btn[data-it]").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));
@@ -219,8 +219,9 @@ function ponerRopa(id, col, quitar) {
   poner("cq", { z });
   document.querySelectorAll("img.en-cuqui[data-cara]").forEach(i => { i.src = cuquiSrc(i.dataset.cara); });
   pintarTienda();
-  const nombre = r.n.toLowerCase() + (r.colores.length > 1 ? " " + r.colores.find(c => c.id === (col || r.colores[0].id)).n.toLowerCase() : "");
-  armarRopa().then(() => { if (vista === "tienda") pintarTienda(); aviso(quitar ? `Cuqui se sacó ${r.zona === "cabeza" ? "la" : "el"} ${r.n.toLowerCase()}` : `¡Cuqui estrena ${r.zona === "cabeza" ? "su" : "su"} ${nombre}! 💕`, 2400); });
+  const cc = r.colores.find(c => c.id === (col || r.colores[0].id));
+  const nombre = r.n.toLowerCase() + (r.colores.length > 1 ? " " + ((r.f && cc.nf) || cc.n).toLowerCase() : "");
+  armarRopa().then(() => { if (vista === "tienda") pintarTienda(); aviso(quitar ? `Cuqui se sacó ${r.f ? "la" : "el"} ${r.n.toLowerCase()}` : `¡Cuqui estrena su ${nombre}! 💕`, 2400); });
 }
 function abrirTienda() { cerrarHoja(); if (vista === "tienda") pintarTienda(); else ir("tienda"); }
 function pintarStats() {

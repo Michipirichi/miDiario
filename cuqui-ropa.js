@@ -8,7 +8,7 @@ const CuquiRopa = (() => {
   // caras con tiara (universidad lleva birrete; el bíblico, su manto: sin ropa)
   const TODAS = ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo", "saludo", "finanzas", "libros", "apuntes", "calendario", "trabajo"];
   const ROPA = [
-    { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
+    { id: "tiara", n: "Tiara", f: true, c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
     { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
@@ -18,9 +18,14 @@ const CuquiRopa = (() => {
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "azul", n: "Azul", c: 20, hex: "#2f3d6b" }, { id: "celeste", n: "Celeste", c: 20, hex: "#9cc7ea" }, { id: "verde", n: "Verde", c: 20, hex: "#2f6b4a" }] },
-    { id: "corona", n: "Corona", c: 30, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] }
+    // jardinera con polera: dibujada por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo
+    { id: "jardinera", n: "Jardinera", f: true, c: 150, zona: "cuerpo",
+      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      colores: [{ id: "azul", n: "Azul", c: 20, hex: "#5f7fa8" }, { id: "rosado", n: "Rosado", nf: "Rosada", c: 20, hex: "#d99ab0" }, { id: "amarillo", n: "Amarillo", nf: "Amarilla", c: 20, hex: "#e6cf72" }, { id: "verde", n: "Verde", c: 20, hex: "#6fa77d" }, { id: "morado", n: "Morado", nf: "Morada", c: 20, hex: "#8e78b8" }] },
+    { id: "corona", n: "Corona", f: true, c: 30, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] }
   ];
-  const V = "?v=16";
+  const V = "?v=17";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
