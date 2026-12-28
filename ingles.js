@@ -57,7 +57,7 @@ const ROPA = [
   { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo", caras: ["serio", "feliz", "triste", "audifonos", "pensando"], poses: ["pensando"],
     colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] }
 ];
-const V_ROPA = "?v=4";
+const V_ROPA = "?v=5";
 const imgRopa = (r, col, cara) => `icons/ropa-${r.id}-${col}${r.poses.includes(cara) ? "-" + cara : ""}.png${V_ROPA}`;
 const tieneRopa = (id) => compras("ropa:" + id) > 0;
 const tieneColor = (r, col) => tieneRopa(r.id) && (r.colores[0].id === col || compras("ropa:" + r.id + ":" + col) > 0);
