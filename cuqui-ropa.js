@@ -13,14 +13,14 @@ const CuquiRopa = (() => {
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
       colores: [{ id: "rosa", n: "Rosa", c: 20, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] },
-    // traje con capa: las mangas tapan los brazos, así que no va en las caras que sostienen algo con las patas al frente
+    // traje con capa: dibujado por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo; jugando, billetera y apuntes salen de leyendo
     { id: "traje", n: "Traje real", c: 150, zona: "cuerpo",
-      caras: ["serio", "feliz", "triste", "audifonos", "libros", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
-      poses: ["libros", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "azul", n: "Azul", c: 20, hex: "#2f3d6b" }, { id: "celeste", n: "Celeste", c: 20, hex: "#9cc7ea" }, { id: "verde", n: "Verde", c: 20, hex: "#2f6b4a" }] },
     { id: "corona", n: "Corona", c: 30, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] }
   ];
-  const V = "?v=15";
+  const V = "?v=16";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };

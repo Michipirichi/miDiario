@@ -188,7 +188,7 @@ function pintarTienda() {
     </div>
     <p class="en-ti-sec">Ropa de Cuqui</p>
     <div class="en-ropas">${ropa}</div>
-    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. La tiara y la corona se ven en todas sus poses; el vestido, en casi todas, y el traje real, en las que no tiene las patas ocupadas al frente.</p>
+    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. La tiara y la corona se ven en todas sus poses; el vestido y el traje real, en todas menos en la de Quién soy (por el manto).</p>
     <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`;
   const v = $("v-tienda");
   v.querySelectorAll(".en-ti-btn[data-it]").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));

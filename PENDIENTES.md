@@ -101,6 +101,6 @@
 - [x] Nueva Cuqui celebrando (sentada, brazos arriba, confeti), con vestido y tiara ajustados
 - [x] Vestido en Cuqui durmiendo: dibujado por Michi, extraído comparando con el Cuqui original
 - [x] Traje real (150 💎 azul; celeste y verde 20 💎) y corona (30 💎), dibujados por Michi en serio, celebrando, saludando y durmiendo
-- [ ] Traje real en pensando, jugando, leyendo, billetera y apuntes: Michi dibuja pensando y leyendo (de leyendo salen las demás)
+- [x] Traje real en pensando y leyendo (dibujados por Michi); jugando, billetera y apuntes salen de leyendo
 - [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Celebrando y saludando: vestido dibujado por Michi y extraído
 - [x] Inglés: memorice aparte del camino (7 mazos, 175 pares de vocabulario coloquial, chat, slang, phrasal verbs, abreviaciones académicas y falsos amigos; 2 gemas cada 20 pares)
