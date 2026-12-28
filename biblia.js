@@ -758,15 +758,18 @@ $("marca-comentar").addEventListener("click", () => {
   $("marca-com").hidden = false;
   $("marca-nota").focus();
 });
-// 🧩 Memorizar: el versículo (o hasta 3 seguidos) pasa a tus juegos
+// 🧩 Memorizar: cada versículo elegido pasa a tus juegos por separado (hasta 10)
 $("marca-memorizar").addEventListener("click", () => {
   if (!sel || typeof Juegos === "undefined") return;
-  const hasta = Math.min(sel.hasta, sel.desde + 2);
-  const pid = hasta > sel.desde ? `${sel.b}.${sel.c}.${sel.desde}-${sel.b}.${sel.c}.${hasta}` : `${sel.b}.${sel.c}.${sel.desde}`;
+  const hasta = Math.min(sel.hasta, sel.desde + 9);
+  let n = 0;
+  for (let v = sel.desde; v <= hasta; v++) {
+    const pid = `${sel.b}.${sel.c}.${v}`;
+    if (!Juegos.tieneVersiculo(pid)) { Juegos.agregarVersiculo(pid, NOMBRE[sel.b] + " " + sel.c + ":" + v, "biblia"); n++; }
+  }
   const ref = NOMBRE[sel.b] + " " + sel.c + ":" + sel.desde + (hasta > sel.desde ? "-" + hasta : "");
-  if (Juegos.tieneVersiculo(pid)) { mostrarAviso("Ese versículo ya está en tus juegos 🧩", 2200); return; }
-  Juegos.agregarVersiculo(pid, ref, "biblia");
-  mostrarAviso(sel.hasta > hasta ? `Agregado a tus juegos: ${ref} (máximo 3 versículos)` : `Agregado a tus juegos: ${ref} 🧩`, 2600);
+  if (!n) { mostrarAviso(hasta > sel.desde ? "Esos versículos ya están en tus juegos 🧩" : "Ese versículo ya está en tus juegos 🧩", 2200); return; }
+  mostrarAviso(hasta > sel.desde ? `Agregados a tus juegos, cada uno por separado: ${ref}${sel.hasta > hasta ? " (máximo 10)" : ""} 🧩` : `Agregado a tus juegos: ${ref} 🧩`, 2800);
 });
 $("marca-copiar").addEventListener("click", async () => {
   if (!sel) return;

@@ -484,25 +484,45 @@ function pintarVersos() {
 }));
 $("versos-agregar").addEventListener("click", abrirAgregar);
 
-// Cita → id de pasaje ("JHN.3.16" o "JHN.3.16-JHN.3.18"); máximo 3 versículos, del mismo capítulo
-function pidDe(r) {
-  if (!r || r.v1 == null) return null;
-  const v2 = r.c2 && r.c2 !== r.c1 ? r.v1 : Math.min(r.v2 || r.v1, r.v1 + 2);
-  return v2 > r.v1 ? `${r.b}.${r.c1}.${r.v1}-${r.b}.${r.c1}.${v2}` : `${r.b}.${r.c1}.${r.v1}`;
-}
-function refDe(r) {
-  const v2 = r.c2 && r.c2 !== r.c1 ? r.v1 : Math.min(r.v2 || r.v1, r.v1 + 2);
-  return Refs.formato({ b: r.b, c1: r.c1, v1: r.v1, c2: r.c1, v2 });
+// Cita → versículos sueltos (de a uno). Si la cita abarca más de «max» versículos
+// (o pasa a otro capítulo) se toma como pasaje de estudio y no se agrega.
+const MAX_AUTO = 3, MAX_MANO = 10;
+function versosDe(r, max) {
+  if (!r || r.v1 == null) return [];
+  if (r.c2 && r.c2 !== r.c1) return [];
+  const v2 = r.v2 || r.v1;
+  if (v2 - r.v1 + 1 > max) return [];
+  const l = [];
+  for (let v = r.v1; v <= v2; v++) l.push({ pid: `${r.b}.${r.c1}.${v}`, ref: Refs.formato({ b: r.b, c1: r.c1, v1: v, c2: r.c1, v2: v }) });
+  return l;
 }
 // ---------- De dónde salen los versículos ----------
+// Solo los versículos pintados (los comentarios de estudio y las notas no cuentan).
+// Si pintaste más de 3 seguidos del mismo color, es un pasaje de estudio: queda marcado «largo»
+// (no se agrega solo, pero puedes elegirlo a mano).
 function candidatosDest() {
   const marcas = leerLS("miDiario.biblia.marcas", {}), nombres = leerLS("miDiario.biblia.categorias", null);
   const NOMBRES = ["Amarillo", "Rosa", "Azul", "Verde", "Rhema", "Morado"];
-  return Object.entries(marcas).filter(([, m]) => m && !m.borrado && (m.c != null || m.n || m.e)).map(([k]) => k)
-    .sort((a, b) => ordenBiblico(a) - ordenBiblico(b)).map(k => {
-      const [b, c, v] = k.split("."), m = marcas[k];
-      return { pid: `${b}.${c}.${v}`, ref: Refs.formato({ b, c1: +c, v1: +v, c2: +c, v2: +v }), sub: m.c != null ? ((nombres && nombres[m.c]) || NOMBRES[m.c] || "") : "Con comentario" };
-    });
+  const ks = Object.entries(marcas).filter(([, m]) => m && !m.borrado && m.c != null).map(([k]) => k)
+    .sort((a, b) => ordenBiblico(a) - ordenBiblico(b));
+  const l = ks.map(k => { const [b, c, v] = k.split("."), m = marcas[k]; return { b, c, v: +v, col: m.c, pid: `${b}.${c}.${v}`, ref: Refs.formato({ b, c1: +c, v1: +v, c2: +c, v2: +v }), sub: (nombres && nombres[m.c]) || NOMBRES[m.c] || "" }; });
+  // tramos de versículos seguidos con el mismo color
+  for (let i = 0; i < l.length;) {
+    let j = i;
+    while (j + 1 < l.length && l[j + 1].b === l[i].b && l[j + 1].c === l[i].c && l[j + 1].v === l[j].v + 1 && l[j + 1].col === l[i].col) j++;
+    if (j - i + 1 > MAX_AUTO) for (let k = i; k <= j; k++) { l[k].largo = true; l[k].sub += " · pasaje largo"; }
+    i = j + 1;
+  }
+  return l;
+}
+// ¿Este versículo agregado solo ya no corresponde? (solo si su marca está en este celular)
+function sobraDest(pid, r) {
+  if (r.o !== "dest") return false;
+  const m = leerLS("miDiario.biblia.marcas", {})[pid];
+  if (!m) return false;                 // la marca no está aquí (otro dispositivo): no tocar
+  if (m.borrado || m.c == null) return true;   // solo comentario o nota
+  const x = candidatosDest().find(y => y.pid === pid);
+  return !!(x && x.largo);
 }
 async function candidatosApu() {
   const indice = leerLS("miDiario.apuntes.indice", {}), grupos = [];
@@ -513,7 +533,7 @@ async function candidatosApu() {
     const buscar = (x) => { if (Array.isArray(x)) { if (x[1] === "c" && typeof x[0] === "string") refs.push(x[0]); else x.forEach(buscar); } else if (x && typeof x === "object") Object.values(x).forEach(buscar); };
     if (c && c.b) buscar(c.b);
     const vistos = new Set(), l = [];
-    refs.forEach(t => (Refs.parse(t).refs || []).forEach(r => { const pid = pidDe(r); if (pid && !vistos.has(pid)) { vistos.add(pid); l.push({ pid, ref: refDe(r) }); } }));
+    refs.forEach(t => (Refs.parse(t).refs || []).forEach(r => versosDe(r, MAX_AUTO).forEach(x => { if (!vistos.has(x.pid)) { vistos.add(x.pid); l.push(x); } })));
     if (l.length) grupos.push({ ti: a.ti || "Sin título", l });
   }
   return grupos;
@@ -522,8 +542,9 @@ function candidatosDia(dias) {
   const l = [];
   for (let i = 0; i < dias; i++) {
     const d = new Date(); d.setDate(d.getDate() - i);
-    const vd = versiculoDelDia(d), r = vd && Refs.parse(vd.cita).refs[0], pid = pidDe(r);
-    if (pid && !l.some(x => x.pid === pid)) l.push({ pid, ref: refDe(r), sub: i === 0 ? "Hoy" : i === 1 ? "Ayer" : d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "short" }) });
+    const vd = versiculoDelDia(d), r = vd && Refs.parse(vd.cita).refs[0];
+    const sub = i === 0 ? "Hoy" : i === 1 ? "Ayer" : d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "short" });
+    versosDe(r, MAX_MANO).forEach(x => { if (!l.some(y => y.pid === x.pid)) l.push(Object.assign(x, { sub })); });
   }
   return l;
 }
@@ -531,7 +552,7 @@ function candidatosDia(dias) {
 async function agregarSolos() {
   const aj = Juegos.ajustes();
   let n = 0;
-  if (aj.dest) candidatosDest().forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dest")) n++; });
+  if (aj.dest) candidatosDest().filter(x => !x.largo).forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dest")) n++; });
   if (aj.dia) candidatosDia(1).forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "dia")) n++; });
   if (aj.apu) (await candidatosApu()).forEach(g => g.l.forEach(x => { if (Juegos.agregarSiFalta(x.pid, x.ref, "apu")) n++; }));
   return n;
@@ -569,12 +590,13 @@ async function ponerFuente(f) {
   const cuerpo = $("ag-cuerpo");
   contar();
   if (f === "cita") {
-    cuerpo.innerHTML = `<label class="jg-etq">Escribe una o más citas<input id="ag-cita" class="jg-campo" placeholder="Ej.: Jn 3:16; Sal 23:1-3; Fil 4:13"></label><p id="ag-ok" class="jg-nota"></p><p class="jg-nota">Hasta 3 versículos seguidos por cita.</p>`;
+    cuerpo.innerHTML = `<label class="jg-etq">Escribe una o más citas<input id="ag-cita" class="jg-campo" placeholder="Ej.: Jn 3:16; Sal 23:1-3; Fil 4:13"></label><p id="ag-ok" class="jg-nota"></p><p class="jg-nota">Cada versículo queda por separado (hasta ${MAX_MANO} por cita).</p>`;
     $("ag-cita").addEventListener("input", () => {
       elegidos = new Map();
       const p = Refs.parse($("ag-cita").value);
-      (p.refs || []).forEach(r => { const pid = pidDe(r); if (pid && !Juegos.tieneVersiculo(pid)) elegidos.set(pid, [refDe(r), "cita"]); });
-      $("ag-ok").textContent = elegidos.size ? "✓ " + [...elegidos.values()].map(x => x[0]).join(" · ") : ($("ag-cita").value.trim() ? "Escribe la cita así: Jn 3:16 o Salmos 23:1-3" : "");
+      let largo = false;
+      (p.refs || []).forEach(r => { const vs = versosDe(r, MAX_MANO); if (!vs.length) largo = true; vs.forEach(x => { if (!Juegos.tieneVersiculo(x.pid)) elegidos.set(x.pid, [x.ref, "cita"]); }); });
+      $("ag-ok").textContent = elegidos.size ? "✓ " + [...elegidos.values()].map(x => x[0]).join(" · ") : ($("ag-cita").value.trim() ? (largo ? `Elige hasta ${MAX_MANO} versículos del mismo capítulo` : "Escribe la cita así: Jn 3:16 o Salmos 23:1-3") : "");
       contar();
     });
     setTimeout(() => { const c = $("ag-cita"); if (c) c.focus(); }, 120);
@@ -671,6 +693,6 @@ mostrar("menu");
 Juegos.sincronizar();
 // cuando llegan los datos de la nube (o de inmediato si no hay), se suman los versículos nuevos
 let yaAgregue = false;
-async function agregarAlAbrir() { if (yaAgregue) return; yaAgregue = true; const n = await agregarSolos(); if (n && vista === "menu") pintarMenu(); if (n && vista === "versos") pintarVersos(); }
+async function agregarAlAbrir() { if (yaAgregue) return; yaAgregue = true; const n = Juegos.separarYLimpiar(sobraDest) + await agregarSolos(); if (n && vista === "menu") pintarMenu(); if (n && vista === "versos") pintarVersos(); }
 document.addEventListener("juegos-sincronizados", agregarAlAbrir, { once: true });
 setTimeout(agregarAlAbrir, 4000);

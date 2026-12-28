@@ -49,9 +49,30 @@ const Juegos = (() => {
   function ponerAjustes(a) { poner("ajustes", Object.assign({}, datos.regs.ajustes || {}, { auto: a })); }
   // agrega lo que falte; nunca lo que quitaste a mano (queda como borrado)
   function agregarSiFalta(pid, ref, origen) {
-    if (datos.regs["v:" + pid]) return false;
+    const r = datos.regs["v:" + pid];
+    if (r && !r.limpio) return false;   // «limpio»: lo quitó la limpieza automática, puede volver si ahora corresponde
     poner("v:" + pid, { ref, o: origen, f: hoy(), auto: 1 });
     return true;
+  }
+  // Versículos de a uno: los pasajes guardados (hasta 3 seguidos) se separan en versículos sueltos,
+  // y lo que se agregó solo pero ya no corresponde (p. ej. por un comentario de estudio) se quita.
+  function separarYLimpiar(sobra) {
+    let n = 0;
+    Object.entries(datos.regs).forEach(([k, r]) => {
+      if (!k.startsWith("v:") || !r || r.borrado) return;
+      const pid = k.slice(2);
+      if (pid.includes("-")) {
+        const [a, b] = pid.split("-"), [lb, c, v1] = a.split("."), v2 = +b.split(".")[2];
+        for (let v = +v1; v <= v2; v++) {
+          const p1 = `${lb}.${c}.${v}`, ya = datos.regs["v:" + p1];
+          if (!ya || ya.limpio) { const x = Object.assign({}, r, { ref: String(r.ref || "").replace(/:\d+(-\d+)?$/, ":" + v) }); delete x.t; poner("v:" + p1, x); }
+        }
+        poner(k, { borrado: true, limpio: 1 }); n++;
+        return;
+      }
+      if (r.auto && !r.mem && sobra(pid, r)) { poner(k, { borrado: true, limpio: 1 }); n++; }
+    });
+    return n;
   }
   const estado = (id) => datos.regs["p:" + id] || null;
   const nivel = (id) => (estado(id) || {}).nv || 0;
@@ -121,5 +142,5 @@ const Juegos = (() => {
     finally { subiendo = false; }
   }
 
-  return { versiculos, tieneVersiculo, agregarVersiculo, quitarVersiculo, memorizado, ajustes, ponerAjustes, agregarSiFalta, personajes, estado, nivel, etapa, repasoDeHoy, registrar, guardarPersonaje, quitarPersonaje, sincronizar, hoy };
+  return { versiculos, tieneVersiculo, agregarVersiculo, separarYLimpiar, quitarVersiculo, memorizado, ajustes, ponerAjustes, agregarSiFalta, personajes, estado, nivel, etapa, repasoDeHoy, registrar, guardarPersonaje, quitarPersonaje, sincronizar, hoy };
 })();
