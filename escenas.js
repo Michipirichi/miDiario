@@ -147,6 +147,30 @@ const Escenas = (() => {
   const tienda = (x, t) => `<rect x="${x - 34}" y="54" width="68" height="66" rx="3" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="2"/><path d="M${x - 38} 54 h76 l-6 -12 h-64 z" ${F(C.acc)}/>${texto(x, 66, t, { tam: 9, c: C.tinta })}<rect x="${x - 26}" y="76" width="22" height="20" rx="2" ${F(C.polar)}/><rect x="${x + 4}" y="76" width="22" height="44" rx="2" ${F(C.polar)}/>`;
   const mesero = (x, o = {}) => persona(x, 120, 1, Object.assign({ r: C.tinta, p: P.pelo2, brazos: "mano" }, o)) + `<rect x="${x + (o.voltear ? -30 : 22)}" y="${86}" width="9" height="12" rx="1" ${F(C.blanco)} stroke="#d8c3d6"/>`;
 
+  // ---------- Piezas extra (unidad 4) ----------
+  const montana = (x, w = 90, h = 70, c) => `<path d="M${x - w / 2} 120 L${x} ${120 - h} L${x + w / 2} 120 Z" ${F(c || "#a9b8c9")}/><path d="M${x - w * .12} ${120 - h * .76} L${x} ${120 - h} L${x + w * .12} ${120 - h * .76} l-6 5 l-6 -4 l-6 4 z" ${F(C.blanco)}/>`;
+  const pelota = (x, y, r = 8) => `<circle cx="${x}" cy="${y}" r="${r}" ${F(C.blanco)} stroke="${"#4a4252"}" stroke-width="1.5"/><path d="M${x} ${y - 3} l3 2 l-1 3.5 h-4 l-1 -3.5 z" ${F("#4a4252")}/>`;
+  const arco = (x) => `<path d="M${x - 30} 120 V80 H${x + 30} V120" ${T(C.blanco, 4)}/><path d="M${x - 26} 84 h52 M${x - 26} 94 h52 M${x - 26} 104 h52 M${x - 16} 82 v38 M${x} 82 v38 M${x + 16} 82 v38" ${T("#d8cfd8", 1)}/>`;
+  const trofeo = (x, y) => `<path d="M${x - 12} ${y - 20} h24 v8 q0 12 -12 12 q-12 0 -12 -12 z" ${F(C.sol)}/><path d="M${x - 12} ${y - 16} q-8 0 -8 6 q0 6 8 6 M${x + 12} ${y - 16} q8 0 8 6 q0 6 -8 6" ${T(C.sol, 2.5)}/><rect x="${x - 3}" y="${y}" width="6" height="8" ${F(C.sol)}/><rect x="${x - 10}" y="${y + 8}" width="20" height="5" rx="1" ${F("#d9a95b")}/>`;
+  const escenario = () => `<rect x="20" y="96" width="160" height="10" rx="2" ${F(C.cafe)}/><path d="M20 22 q40 20 80 0 q40 20 80 0" ${F(C.acc)} opacity=".85"/>`;
+  const microfono = (x, y) => `<circle cx="${x}" cy="${y}" r="5" ${F("#4a4252")}/><path d="M${x} ${y + 5} v30" ${T("#4a4252", 2)}/><path d="M${x - 8} ${y + 35} h16" ${T("#4a4252", 2)}/>`;
+  const entrada = (x, y, t) => `<path d="M${x - 26} ${y - 14} h52 v8 a6 6 0 0 0 0 12 v8 h-52 v-8 a6 6 0 0 0 0 -12 z" ${F(C.sol)}/><path d="M${x + 10} ${y - 14} v28" ${T("#d9a95b", 1.5)} stroke-dasharray="3 3"/>${texto(x - 8, y + 4, t || "★", { tam: 11, c: C.tinta })}`;
+  const globo = (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="11" ${F(c || C.rosa)}/><path d="M${x} ${y + 11} q-3 10 2 22" ${T("#b8b0bd", 1)}/>`;
+  const paraguas = (x, y, c) => `<path d="M${x - 22} ${y} q22 -24 44 0 z" ${F(c || C.lila)}/><path d="M${x} ${y} v24 q0 5 -5 5" ${T(C.tinta, 2)}/>`;
+  const regalo = (x, y) => `<rect x="${x - 12}" y="${y - 16}" width="24" height="18" rx="2" ${F(C.rosa)}/><rect x="${x - 14}" y="${y - 20}" width="28" height="6" rx="2" ${F(C.acc)}/><rect x="${x - 2}" y="${y - 20}" width="4" height="22" ${F(C.sol)}/><path d="M${x} ${y - 20} q-8 -8 -10 -2 q2 4 10 2 q8 -8 10 -2 q-2 4 -10 2" ${F(C.sol)}/>`;
+  const palomitas = (x, y) => `<path d="M${x - 9} ${y - 18} h18 l-3 18 h-12 z" ${F(C.blanco)} stroke="${"#c9607a"}" stroke-width="1"/><path d="M${x - 5} ${y - 18} v18 M${x + 1} ${y - 18} v18" ${T(C.acc, 2)}/>${[[-6, -21], [0, -24], [6, -21], [-2, -19], [4, -18]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="3.5" ${F("#f6ead6")}/>`).join("")}`;
+  const camara = (x, y) => `<rect x="${x - 12}" y="${y - 8}" width="24" height="16" rx="3" ${F("#4a4252")}/><rect x="${x - 6}" y="${y - 11}" width="8" height="4" rx="1" ${F("#4a4252")}/><circle cx="${x}" cy="${y}" r="5" ${F(C.polar)} stroke="${C.blanco}" stroke-width="1.5"/>`;
+  const monumento = (x) => `<rect x="${x - 26}" y="70" width="52" height="50" ${F("#e8dfd0")}/><path d="M${x - 30} 70 h60 l-30 -24 z" ${F("#d9c7a8")}/>${[-18, -6, 6, 18].map(dx => `<rect x="${x + dx - 3}" y="76" width="6" height="40" ${F(C.blanco)}/>`).join("")}`;
+  const dado = (x, y, n = 3) => `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" rx="3" ${F(C.blanco)} stroke="#d8c3d6"/>${[[-3, -3], [0, 0], [3, 3]].slice(0, n).map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="1.3" ${F(C.tinta)}/>`).join("")}`;
+  const tablero = (x, y) => { let h = `<rect x="${x - 22}" y="${y - 6}" width="44" height="12" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>`; for (let i = 0; i < 6; i++) h += `<rect x="${x - 20 + i * 7}" y="${y - 4}" width="6" height="8" ${F(i % 2 ? C.rosa : C.menta)}/>`; return h; };
+  const corona = (x, y) => `<path d="M${x - 10} ${y} l2 -10 l4 5 l4 -8 l4 8 l4 -5 l2 10 z" ${F(C.sol)}/>`;
+  const relojArena = (x, y) => `<path d="M${x - 9} ${y - 14} h18 M${x - 9} ${y + 14} h18" ${T(C.cafe, 3)}/><path d="M${x - 7} ${y - 12} q0 10 7 12 q7 -2 7 -12 z M${x - 7} ${y + 12} q0 -10 7 -12 q7 2 7 12 z" ${F(C.polar)}/><path d="M${x - 4} ${y + 12} q4 -6 8 0 z" ${F(C.sol)}/>`;
+  const pin = (x, y, c) => `<path d="M${x} ${y + 12} q-10 -12 -10 -18 a10 10 0 0 1 20 0 q0 6 -10 18 z" ${F(c || C.acc)}/><circle cx="${x}" cy="${y - 6}" r="3.5" ${F(C.blanco)}/>`;
+  const bufanda = (x, y) => `<path d="M${x - 10} ${y} h20 v5 h-20 z M${x + 4} ${y + 4} v12 h5 v-12" ${F(C.acc)}/>`;
+  const banderin = (x, y, c) => `<path d="M${x} ${y} v30" ${T(C.cafe, 2)}/><path d="M${x} ${y} l18 6 l-18 6 z" ${F(c || C.acc)}/>`;
+  const marcador = (x, y, t) => `<rect x="${x - 24}" y="${y - 12}" width="48" height="24" rx="3" ${F("#4a4252")}/>${texto(x, y + 5, t, { tam: 13, c: C.sol })}`;
+  const viento = (x, y) => `<path d="M${x} ${y} h26 q8 0 6 -6 M${x + 6} ${y + 10} h30 q8 0 6 6" ${T("#b8c6d6", 2)}/>`;
+
   // ---------- Escenas ----------
   const P = { pelo2: "#3d3446", rubio: "#d9a95b", gris: "#b8b0bd" };
   const E = {
@@ -341,6 +365,71 @@ const Escenas = (() => {
     "u3-shopping-b": () => persona(70, 120, 1.05, { r: C.acc, p: P.pelo2, brazos: "mano" }) + camisa(110, 86, C.menta) + espejo(166),
     // Diálogo unidad 3
     "dl-u3": () => mesa(100, 64) + taza(84, 90) + plato(110, 90) + persona(44, 120, 1, { r: C.polar, p: P.pelo2, cara: "feliz" }) + persona(158, 120, 1, { r: C.lila, largo: true, cara: "feliz", voltear: true }) + carta(100, 40),
+
+    // ===== Unidad 4 · Planes y tiempo libre =====
+    "want-to": () => persona(60, 120, 1, { r: C.polar, p: P.pelo2, brazos: "mano" }) + persona(144, 120, 1, { r: C.lila, largo: true, voltear: true }) + burbuja(22, 22, taza(40, 42) + texto(56, 40, "?", { tam: 13 }), { w: 46, h: 28 }),
+    "love-to": () => persona(70, 120, 1, { r: C.polar, p: P.pelo2, brazos: "mano" }) + persona(140, 120, 1.05, { r: C.lila, largo: true, brazos: "arriba", cara: "feliz", voltear: true }) + corazon(140, 36, 1.2) + corazon(162, 50, .7, C.rosa),
+    "cant-make": () => persona(64, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + calendario(116, 30, { t: "Hoy", tam: 11 }) + tachado(138, 52, 22),
+    "how-about": () => persona(70, 120, 1.05, { r: C.rosa, largo: true, cara: "feliz" }) + ampolleta(70, 30) + burbuja(100, 30, pizza(120, 52) + texto(140, 52, "?", { tam: 12 }), { w: 50, h: 34, izq: true }),
+    "lets": () => sol(168, 28) + `<path d="M0 118 q50 -10 100 0 q50 -10 100 0 v2 h-200 z" ${F(C.polar)}/>` + persona(56, 120, 1, { r: C.rosa, largo: true, brazos: "arriba", cara: "feliz" }) + persona(96, 120, 1, { r: C.menta, largo: true, p: P.rubio, cara: "feliz" }) + flecha(118, 90, 150, 90),
+    "be-free": () => persona(56, 120, 1, { r: C.menta, largo: true, cara: "relajada" }) + `<rect x="96" y="30" width="80" height="58" rx="6" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><rect x="96" y="30" width="80" height="12" rx="5" ${F(C.lila)}/>` + texto(136, 72, "✓", { tam: 22, c: "#4f9a74" }),
+    "make-plans": () => persona(46, 120, .95, { r: C.lila, largo: true }) + persona(154, 120, .95, { r: C.polar, p: P.pelo2, voltear: true }) + checklist(100, 30, 3, 1) + calendario(84, 78, { t: "Sáb", tam: 9 }),
+    "cancel": () => lluvia(40, 24) + calendario(98, 30, { t: "Vie", tam: 12 }) + texto(120, 72, "✕", { tam: 34, c: C.acc }) + persona(166, 120, .95, { r: C.lila, largo: true, cara: "triste", voltear: true }),
+    "reschedule": () => calendario(24, 40, { t: "Lun", tam: 11 }) + flecha(78, 60, 112, 60) + calendario(124, 40, { t: "Jue", tam: 11 }) + persona(100, 120, .8, { r: C.menta, largo: true, cara: "feliz" }),
+    "meet-up": () => pin(100, 40) + persona(56, 120, 1, { r: C.rosa, largo: true, brazos: "saludo", cara: "feliz" }) + persona(144, 120, 1, { r: C.polar, p: P.pelo2, brazos: "saludo", cara: "feliz", voltear: true }) + mesa(100, 40),
+    "hobby": () => caballete(110) + guitarra(160, 96, -15) + persona(54, 120, 1, { r: C.lila, largo: true, cara: "feliz" }),
+    "draw": () => persona(60, 120, 1, { r: C.rosa, largo: true, brazos: "mano" }) + mesa(130, 60) + `<rect x="104" y="72" width="44" height="18" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>` + texto(118, 87, "★", { tam: 12, c: C.sol }) + `<path d="M134 88 q6 -10 10 -4" ${T(C.acc, 1.5)}/><path d="M150 68 l-10 18" ${T("#d9a95b", 3)}/>`,
+    "go-walk": () => sol(166, 28) + arbol(30, .8) + arbol(176, .7) + `<path d="M60 120 q40 -14 90 -30" ${T("#e8dfd0", 10)}/>` + persona(96, 116, .9, { r: C.menta, largo: true, cara: "feliz" }),
+    "binge-watch": () => sofa(70) + persona(70, 112, .85, { r: C.lila, largo: true, cara: "relajada" }) + palomitas(40, 104) + tv(156, 66) + reloj(156, 24, 2) + luna(30, 24),
+    "board-games": () => mesa(100, 70) + tablero(100, 86) + dado(80, 82, 3) + dado(122, 80, 2) + persona(40, 120, .9, { r: C.rosa, largo: true, cara: "feliz" }) + persona(160, 120, .9, { r: C.polar, p: P.pelo2, cara: "feliz", voltear: true }),
+    "trip": () => montana(150, 90, 64) + auto(62, C.menta) + maleta(100) + sol(40, 30),
+    "pack": () => `<rect x="96" y="96" width="60" height="24" rx="4" ${F("#e8c39b")}/><path d="M96 96 l-6 -20 h60 l6 20" ${F("#d9b98f")}/>` + camisa(120, 104, C.polar) + persona(52, 120, 1, { r: C.lila, largo: true, brazos: "mano" }),
+    "book": () => persona(56, 120, 1, { r: C.rosa, largo: true, brazos: "mano" }) + `<rect x="86" y="44" width="40" height="66" rx="6" ${F(C.tinta)}/><rect x="90" y="50" width="32" height="52" rx="2" ${F(C.blanco)}/>` + casa(106, .28).replace('translate(106 120)', 'translate(106 82)') + texto(106, 96, "✓", { tam: 12, c: "#4f9a74" }) + arbol(166, .8),
+    "day-off": () => sol(168, 28) + calendario(104, 20, { t: "♥", tam: 14 }) + sofa(60) + persona(60, 112, .85, { r: C.menta, largo: true, cara: "relajada" }),
+    "sightseeing": () => monumento(140) + persona(60, 120, 1, { r: C.lila, largo: true, brazos: "mano" }) + camara(90, 88),
+    "sunny": () => sol(140, 42, 22) + `<path d="M140 10 v-6 M172 42 h6 M162 20 l4 -4 M108 42 h-6 M118 20 l-4 -4" ${T(C.sol, 3)}/>` + persona(64, 120, 1.05, { r: C.rosa, largo: true, cara: "feliz", brazos: "arriba" }),
+    "cloudy": () => nube(40, 30) + nube(100, 24) + nube(140, 40) + `<rect x="0" y="0" width="200" height="118" ${F("#9aa3b3")} opacity=".12"/>` + persona(96, 120, 1, { r: C.polar, largo: true, cara: "serio" }),
+    "pouring": () => lluvia(50, 20) + lluvia(120, 16) + `<path d="M30 50 l-6 14 M70 56 l-6 14 M100 46 l-6 14 M150 54 l-6 14 M176 44 l-6 14" ${T(C.denim, 2)}/>` + paraguas(100, 70) + persona(100, 120, .9, { r: C.lila, largo: true, cara: "sorpresa" }),
+    "forecast": () => persona(60, 120, 1.05, { r: C.menta, largo: true, brazos: "mano" }) + `<rect x="100" y="30" width="54" height="84" rx="8" ${F(C.tinta)}/><rect x="105" y="38" width="44" height="68" rx="3" ${F(C.polar)}/>` + sol(118, 56, 7) + nube(124, 62) + texto(127, 96, "18°", { tam: 12, c: C.tinta }),
+    "chilly": () => viento(120, 50) + nube(130, 24) + persona(76, 120, 1.05, { r: C.denim, largo: true, cara: "serio" }) + bufanda(76, 82),
+    "concert": () => escenario() + microfono(100, 54) + persona(100, 96, .8, { r: C.acc, largo: true, brazos: "arriba", cara: "feliz" }) + nota(62, 60) + nota(140, 50) + persona(40, 120, .45, { r: C.polar }) + persona(70, 120, .45, { r: C.menta, largo: true }) + persona(130, 120, .45, { r: C.lila, largo: true }) + persona(160, 120, .45, { r: C.rosa }),
+    "ticket": () => entrada(120, 56, "VIP") + persona(56, 120, 1, { r: C.rosa, largo: true, cara: "feliz", brazos: "arriba" }) + estrellas([[160, 30, 12], [90, 28, 10]]),
+    "sold-out": () => entrada(110, 56) + tachado(110, 56, 30) + texto(110, 104, "agotado", { tam: 12, c: C.acc }) + persona(172, 120, .8, { r: C.lila, largo: true, cara: "triste", voltear: true }),
+    "birthday-party": () => globo(30, 40, C.rosa) + globo(48, 30, C.polar) + globo(170, 36, C.menta) + mesa(100, 70) + torta(100, 90) + persona(52, 120, .9, { r: C.lila, largo: true, cara: "feliz" }) + persona(150, 120, .9, { r: C.sol, p: P.pelo2, cara: "feliz", voltear: true }),
+    "celebrate": () => persona(60, 120, 1, { r: C.rosa, largo: true, brazos: "arriba", cara: "feliz" }) + persona(140, 120, 1, { r: C.menta, p: P.pelo2, brazos: "arriba", cara: "feliz", voltear: true }) + estrellas([[100, 30, 16], [40, 26, 10], [168, 30, 12], [100, 64, 9]], C.sol) + texto(100, 50, "✦", { tam: 12, c: C.lila }),
+    "team": () => persona(50, 120, .95, { r: C.acc }) + persona(100, 120, 1, { r: C.acc, largo: true }) + persona(150, 120, .95, { r: C.acc, p: P.rubio }) + pelota(100, 34, 10),
+    "match": () => arco(140) + pelota(110, 112) + persona(56, 120, 1, { r: C.acc, largo: true, brazos: "mano" }),
+    "win": () => trofeo(130, 60) + persona(66, 120, 1.05, { r: C.acc, largo: true, brazos: "arriba", cara: "feliz" }) + estrellas([[160, 30, 12], [100, 30, 10]]),
+    "lose": () => marcador(140, 40, "0 - 1") + pelota(150, 112) + persona(70, 120, 1.05, { r: C.acc, largo: true, cara: "triste" }),
+    "cheer-for": () => persona(50, 120, .95, { r: C.polar, largo: true, brazos: "arriba", cara: "feliz" }) + persona(100, 120, .95, { r: C.polar, p: P.pelo2, brazos: "arriba", cara: "feliz" }) + persona(150, 120, .95, { r: C.polar, largo: true, p: P.rubio, brazos: "arriba", cara: "feliz" }) + banderin(30, 30) + banderin(166, 30, C.menta) + texto(100, 30, "!!!", { tam: 15 }),
+    "spoiler": () => tv(140, 70) + persona(60, 120, 1.05, { r: C.lila, largo: true, cara: "sorpresa" }) + burbuja(84, 22, texto(102, 40, "shh", { tam: 11 }), { w: 36, h: 24, izq: true }),
+    "plot": () => `<path d="M60 70 l40 8 l40 -8 v40 l-40 8 l-40 -8 z" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><path d="M100 78 v40" ${T("#d8c3d6", 1.5)}/>` + `<path d="M100 60 q-30 -30 0 -36 q30 -6 10 20 q-14 14 -24 -4" ${T(C.lila, 2.5)}/>` + `<path d="M84 40 l-4 -6 l7 0" ${T(C.lila, 2.5)}/>`,
+    "character": () => persona(100, 120, 1.15, { r: C.lila, largo: true, cara: "feliz" }) + corona(100, 50) + estrellas([[60, 40, 12], [140, 40, 12]]) + `<path d="M86 84 q-20 20 -10 36 h48 q10 -16 -10 -36" ${F(C.acc)} opacity=".6"/>`,
+    "season": () => tv(110, 70, texto(110, 76, "T2", { tam: 14, c: C.blanco })) + calendario(144, 16, { dias: 4 }) + persona(40, 120, .9, { r: C.rosa, largo: true, cara: "feliz" }),
+    "scary": () => tv(136, 66, fantasma(136, 64)) + persona(60, 120, 1.05, { r: C.lila, largo: true, cara: "sorpresa", brazos: "arriba" }) + texto(98, 40, "!", { tam: 18 }),
+    "sounds-fun": () => persona(60, 120, 1, { r: C.rosa, largo: true, brazos: "mano" }) + persona(140, 120, 1, { r: C.menta, largo: true, p: P.rubio, cara: "feliz", brazos: "arriba", voltear: true }) + burbuja(22, 22, dado(40, 36) + pelota(56, 36, 6), { w: 46, h: 26 }) + estrellas([[150, 36, 14]]),
+    "next-time": () => persona(70, 120, 1.05, { r: C.lila, largo: true, brazos: "saludo", cara: "serio" }) + calendario(110, 30, { dias: 2 }) + flecha(140, 96, 176, 96, C.lila),
+    "let-know": () => persona(60, 120, 1.05, { r: C.polar, largo: true, brazos: "mano" }) + celular(92, 90) + burbuja(110, 30, texto(130, 48, "…", { tam: 16, c: C.tinta }), { w: 40, h: 26, izq: true }),
+    "count-me": () => persona(80, 120, 1.05, { r: C.menta, largo: true, brazos: "arriba", cara: "feliz" }) + texto(140, 70, "✓", { tam: 28, c: "#4f9a74" }) + checklist(160, 30, 2, 2),
+    "not-sure-yet": () => persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "serio" }) + texto(70, 34, "?", { tam: 18, c: C.acc }) + relojArena(140, 80),
+    "this-weekend": () => `<rect x="86" y="28" width="90" height="56" rx="6" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><rect x="86" y="28" width="90" height="12" rx="5" ${F(C.lila)}/>` + texto(111, 70, "Sáb", { tam: 12, c: C.acc }) + texto(151, 70, "Dom", { tam: 12, c: C.acc }) + persona(50, 120, 1, { r: C.rosa, largo: true, cara: "feliz", brazos: "arriba" }),
+    "next-week": () => calendario(40, 40, { dias: 6 }) + flecha(92, 60, 120, 60) + calendario(130, 40, { t: "→", tam: 14 }) + persona(100, 120, .7, { r: C.lila, largo: true }),
+    "later": () => reloj(140, 50, 3) + flecha(140, 74, 140, 100, C.lila) + reloj(140, 108, 6).replace(/cy="108"/, 'cy="108"') + persona(60, 120, 1.05, { r: C.polar, largo: true, brazos: "mano" }) + celular(92, 90),
+    "in-a-while": () => relojArena(140, 70) + persona(66, 120, 1.05, { r: C.menta, largo: true, cara: "relajada" }) + taza(100, 104),
+    "soon": () => reloj(140, 44, 11) + estrellas([[170, 30, 12], [116, 26, 9]]) + persona(70, 120, 1.05, { r: C.rosa, largo: true, brazos: "saludo", cara: "feliz" }) + casa(160, .5),
+    // Gramática unidad 4 (will / going to)
+    "u4-help-a": () => persona(60, 120, 1, { r: C.polar, p: P.pelo2, cara: "sorpresa" }) + caja(90, 120, 26) + caja(90, 99, 20) + persona(140, 120, 1, { r: C.lila, largo: true, brazos: "saludo", cara: "feliz", voltear: true }) + texto(166, 40, "!", { tam: 16 }),
+    "u4-help-b": () => calendario(120, 16, { t: "Sáb", tam: 11 }) + caja(64, 120, 24) + caja(64, 100, 18) + persona(110, 120, .95, { r: C.lila, largo: true }) + persona(160, 120, .95, { r: C.menta, largo: true, p: P.rubio, voltear: true }),
+    "u4-rain-a": () => persona(70, 120, 1.05, { r: C.rosa, largo: true, cara: "serio" }) + burbuja(96, 20, `<g ${F("#9aa3b3")}><circle cx="110" cy="38" r="6"/><circle cx="118" cy="34" r="8"/><circle cx="127" cy="38" r="6"/></g><path d="M112 47 l-3 6 M122 47 l-3 6 M131 47 l-3 6" ${T(C.denim, 1.5)}/>`, { w: 48, h: 40, izq: true }) + sol(170, 80, 10),
+    "u4-rain-b": () => `<g ${F("#8c94a6")}><circle cx="60" cy="34" r="14"/><circle cx="82" cy="28" r="18"/><circle cx="106" cy="34" r="14"/><circle cx="130" cy="30" r="16"/></g>` + persona(96, 120, 1.05, { r: C.rosa, largo: true, cara: "sorpresa" }) + texto(130, 74, "!", { tam: 16 }),
+    "u4-soup-a": () => persona(56, 120, 1, { r: C.polar, p: P.pelo2, brazos: "saludo" }) + carta(96, 90) + mesero(156, { voltear: true }),
+    "u4-soup-b": () => bolsa(150, C.menta) + olla(100, 104) + `<path d="M140 96 v-14 M146 96 v-18 M152 96 v-12" ${T("#e8c39b", 2.5)}/>` + persona(46, 120, .95, { r: C.polar, p: P.pelo2, cara: "feliz" }) + calendario(110, 20, { t: "Hoy", tam: 10 }),
+    "u4-call-a": () => persona(56, 120, 1, { r: C.lila, largo: true, brazos: "saludo", cara: "feliz" }) + persona(144, 120, 1, { r: C.rosa, largo: true, p: P.rubio, cara: "triste", voltear: true }) + celular(100, 60),
+    "u4-call-b": () => calendario(30, 20, { t: "Dom", tam: 11 }) + persona(80, 120, 1, { r: C.lila, largo: true, brazos: "mano" }) + celular(104, 86) + persona(160, 120, .9, { r: C.libros, largo: true, p: P.gris, cara: "feliz", voltear: true }),
+    "u4-abroad-a": () => regalo(110, 100) + persona(60, 120, 1, { r: C.rosa, largo: true }) + burbuja(78, 20, corazon(98, 36, 1), { w: 40, h: 28, izq: true }),
+    "u4-abroad-b": () => avion(150, 34) + persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "feliz" }) + maleta(110) + `<rect x="126" y="70" width="26" height="32" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>` + texto(139, 92, "✓", { tam: 14, c: "#4f9a74" }),
+    // Diálogo unidad 4
+    "dl-u4": () => montana(140, 120, 84) + montana(60, 90, 56, "#b8c6d6") + sol(170, 26) + persona(70, 120, 1, { r: C.polar, p: P.pelo2, brazos: "saludo", cara: "feliz" }) + persona(110, 120, 1, { r: C.lila, largo: true, cara: "feliz" }),
 
     // Gramática unidad 1: lo permanente y lo temporal
     "u1-lives-living-a": () => casa(62) + arbol(146) + persona(110, 120, 1, { r: C.denim, largo: true }) + calendario(16, 14, { t: "10 años", hojas: 3, tam: 9 }),
