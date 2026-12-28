@@ -52,38 +52,56 @@ CUQUI.forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; }); 
 // «poses»: caras con una versión propia de la prenda (ajustada a esa pose).
 // Una prenda puede venir en colores: el primero viene con la prenda; los demás se compran aparte.
 const ROPA = [
-  { id: "vestido", n: "Vestido", c: 150, caras: ["serio", "feliz", "triste", "audifonos", "pensando"], poses: ["pensando"],
+  { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "celebrando", "durmiendo"],
+    poses: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "celebrando", "durmiendo"], colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
+  { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo", caras: ["serio", "feliz", "triste", "audifonos", "pensando"], poses: ["pensando"],
     colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] }
 ];
-const V_ROPA = "?v=3";
+const V_ROPA = "?v=4";
 const imgRopa = (r, col, cara) => `icons/ropa-${r.id}-${col}${r.poses.includes(cara) ? "-" + cara : ""}.png${V_ROPA}`;
 const tieneRopa = (id) => compras("ropa:" + id) > 0;
 const tieneColor = (r, col) => tieneRopa(r.id) && (r.colores[0].id === col || compras("ropa:" + r.id + ":" + col) > 0);
-// la ropa puesta (solo si la tienes; si no, Cuqui sale como siempre)
-function ropaPuesta() {
-  const q = reg("cq"); if (!q || !q.ropa) return null;
-  const r = ROPA.find(x => x.id === q.ropa); if (!r) return null;
-  const col = r.colores.some(c => c.id === q.color) ? q.color : r.colores[0].id;
-  return tieneColor(r, col) ? { r, col } : null;
+// Lo que lleva puesto Cuqui, por zona: { cuerpo: "vestido:celeste", cabeza: "tiara:oro" }
+// (antes se guardaba una sola prenda en «ropa» y «color»)
+function puestoGuardado() {
+  const q = reg("cq") || {};
+  const z = Object.assign({}, q.z || {});
+  if (!q.z && q.ropa) z.cuerpo = q.ropa + ":" + (q.color || "");
+  return z;
 }
-const ropaCache = {};   // "vestido:celeste:feliz" → imagen ya armada (data URL)
-function armarRopa(p) {
-  if (!p) return Promise.resolve();
+// la ropa puesta (solo lo que tienes; si no, Cuqui sale como siempre), de abajo hacia arriba
+function ropasPuestas() {
+  const z = puestoGuardado();
+  return ["cuerpo", "cabeza"].map(zona => {
+    const [id, c] = String(z[zona] || "").split(":");
+    const r = ROPA.find(x => x.id === id && x.zona === zona); if (!r) return null;
+    const col = r.colores.some(x => x.id === c) ? c : r.colores[0].id;
+    return tieneColor(r, col) ? { r, col } : null;
+  }).filter(Boolean);
+}
+const llevaPuesta = (r, col) => ropasPuestas().some(p => p.r.id === r.id && (!col || p.col === col));
+const ropaCache = {};   // "vestido:celeste+tiara:oro:feliz" → imagen ya armada (data URL)
+const claveRopa = (ps, cara) => ps.filter(p => p.r.caras.includes(cara)).map(p => p.r.id + ":" + p.col).join("+") + ":" + cara;
+function armarRopa() {
+  const ps = ropasPuestas();
+  if (!ps.length) return Promise.resolve();
   const cargar = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
-  return Promise.all(p.r.caras.map(c => {
-    const k = p.r.id + ":" + p.col + ":" + c;
+  const caras = [...new Set(ps.flatMap(p => p.r.caras))];
+  return Promise.all(caras.map(c => {
+    const k = claveRopa(ps, c), capas = ps.filter(p => p.r.caras.includes(c));
     if (ropaCache[k]) return null;
-    return Promise.all([cargar(`icons/cuqui-${c}.png`), cargar(imgRopa(p.r, p.col, c))]).then(([base, capa]) => {
+    return Promise.all([cargar(`icons/cuqui-${c}.png`)].concat(capas.map(p => cargar(imgRopa(p.r, p.col, c))))).then(([base, ...imgs]) => {
       const cv = document.createElement("canvas"); cv.width = base.naturalWidth; cv.height = base.naturalHeight;
       const cx = cv.getContext("2d"); cx.drawImage(base, 0, 0);
-      const lado = Math.min(cv.width, cv.height); cx.drawImage(capa, (cv.width - lado) / 2, 0, lado, lado);
+      const lado = Math.min(cv.width, cv.height);
+      imgs.forEach(capa => cx.drawImage(capa, (cv.width - lado) / 2, 0, lado, lado));
       ropaCache[k] = cv.toDataURL("image/png");
     }).catch(() => {});
   })).then(() => document.querySelectorAll("img.en-cuqui[data-cara]").forEach(i => { i.src = cuquiSrc(i.dataset.cara); }));
 }
-function cuquiSrc(cara) { const p = ropaPuesta(); return (p && ropaCache[p.r.id + ":" + p.col + ":" + cara]) || `icons/cuqui-${cara}.png`; }
+function cuquiSrc(cara) { const ps = ropasPuestas(), k = claveRopa(ps, cara); return (!k.startsWith(":") && ropaCache[k]) || `icons/cuqui-${cara}.png`; }
 const cuquiImg = (cara, clase, id) => `<img ${id ? `id="${id}" ` : ""}class="en-cuqui ${clase || ""}" data-cara="${cara}" src="${cuquiSrc(cara)}" alt="Cuqui">`;
-armarRopa(ropaPuesta());
+armarRopa();
 // En los ejercicios sin dibujo, Cuqui hace la pregunta con un globo de diálogo
 function ponerCuqui() {
   const c = $("lec-cuerpo");
@@ -194,18 +212,19 @@ function pintarTienda() {
   const usados = Object.keys(datos.regs).filter(k => k.startsWith("z:") && reg(k)).map(k => k.slice(2)).sort().reverse().slice(0, 3);
   const fila = (it, ic, titulo, desc, extra, puede, motivo) => `<div class="en-ti"><span class="en-ti-ic">${ic}</span><span class="en-ti-txt"><b>${titulo}</b><small>${desc}</small>${extra ? `<em>${extra}</em>` : ""}</span>
     <button class="en-ti-btn" data-it="${it}" ${puede ? "" : "disabled"} aria-label="${esc(titulo)}, ${TIENDA[it].c} gemas">${TIENDA[it].c} 💎</button>${!puede && motivo ? `<small class="en-ti-mot">${motivo}</small>` : ""}</div>`;
-  const puesta = ropaPuesta();
+  const puestas = ropasPuestas();
   const ropa = ROPA.map(r => {
-    const ver = verColor[r.id] || (puesta && puesta.r.id === r.id ? puesta.col : r.colores[0].id);
+    const pu = puestas.find(p => p.r.id === r.id);
+    const ver = verColor[r.id] || (pu ? pu.col : r.colores[0].id);
     const col = r.colores.find(c => c.id === ver), tiene = tieneRopa(r.id), tc = tieneColor(r, ver);
-    const lleva = puesta && puesta.r.id === r.id && puesta.col === ver;
+    const lleva = !!(pu && pu.col === ver);
     let btn;
     if (!tiene) btn = `<button class="en-ti-btn" data-ropa="${r.id}" data-col="${ver}" ${g >= r.c ? "" : "disabled"}>Comprar · ${r.c} 💎</button>${g < r.c ? `<small class="en-ti-mot">Te faltan ${r.c - g}</small>` : ""}${ver !== r.colores[0].id ? `<small class="en-ti-mot">Incluye el color ${esc(r.colores[0].n.toLowerCase())}; ${esc(col.n.toLowerCase())} se compra después (${col.c} 💎)</small>` : ""}`;
     else if (!tc) btn = `<button class="en-ti-btn" data-color="${r.id}" data-col="${ver}" ${g >= col.c ? "" : "disabled"}>Comprar · ${col.c} 💎</button>${g < col.c ? `<small class="en-ti-mot">Te faltan ${col.c - g}</small>` : ""}`;
-    else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-col="${ver}">${lleva ? "Quitársela" : "Ponérsela"}</button>`;
+    else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-quitar="${r.id}" data-col="${ver}">${lleva ? "Quitársela" : "Ponérsela"}</button>`;
     return `<div class="en-ropa${lleva ? " puesta" : ""}"><div class="en-ropa-ver"><img src="icons/cuqui-serio.png" alt=""><img src="${imgRopa(r, ver, "serio")}" alt=""></div>
-      <b>${esc(r.n)} ${esc(col.n.toLowerCase())}</b><small>${!tiene ? `${r.c} 💎 con el color ${esc(r.colores[0].n.toLowerCase())}` : tc ? (lleva ? "Puesta" : "Es tuya") : `Color extra · ${col.c} 💎`}</small>
-      <div class="en-ropa-cols" role="group" aria-label="Colores">${r.colores.map(c => `<button class="en-ropa-col${c.id === ver ? " activo" : ""}" data-ver="${r.id}" data-col="${c.id}" style="--c:${c.hex}" aria-label="${esc(c.n)}${tieneColor(r, c.id) ? " (tuyo)" : ""}" aria-pressed="${c.id === ver}">${tieneColor(r, c.id) ? "✓" : ""}</button>`).join("")}</div>
+      <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(col.n.toLowerCase()) : ""}</b><small>${!tiene ? (r.colores.length > 1 ? `${r.c} 💎 con el color ${esc(r.colores[0].n.toLowerCase())}` : `${r.c} 💎`) : tc ? (lleva ? "Puesta" : "Es tuya") : `Color extra · ${col.c} 💎`}</small>
+      <div class="en-ropa-cols" role="group" aria-label="Colores"${r.colores.length > 1 ? "" : " hidden"}>${r.colores.map(c => `<button class="en-ropa-col${c.id === ver ? " activo" : ""}" data-ver="${r.id}" data-col="${c.id}" style="--c:${c.hex}" aria-label="${esc(c.n)}${tieneColor(r, c.id) ? " (tuyo)" : ""}" aria-pressed="${c.id === ver}">${tieneColor(r, c.id) ? "✓" : ""}</button>`).join("")}</div>
       ${btn}</div>`;
   }).join("");
   $("v-tienda").innerHTML = `
@@ -218,13 +237,13 @@ function pintarTienda() {
     </div>
     <p class="en-ti-sec">Ropa de Cuqui</p>
     <div class="en-ropas">${ropa}</div>
-    <p class="en-nota">La ropa se ve cuando Cuqui está sentado (serio, feliz, triste, pensando y con audífonos); en las otras poses sale como siempre.</p>
+    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. El vestido se ve cuando Cuqui está sentado (serio, feliz, triste, pensando y con audífonos); la tiara, en todas sus poses.</p>
     <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`;
   const v = $("v-tienda");
   v.querySelectorAll(".en-ti-btn[data-it]").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));
   v.querySelectorAll("[data-ropa]").forEach(b => b.addEventListener("click", () => comprarRopa(b.dataset.ropa, null, b.dataset.col)));
   v.querySelectorAll("[data-color]").forEach(b => b.addEventListener("click", () => comprarRopa(b.dataset.color, b.dataset.col, b.dataset.col)));
-  v.querySelectorAll("[data-poner]").forEach(b => b.addEventListener("click", () => ponerRopa(b.dataset.poner || null, b.dataset.col)));
+  v.querySelectorAll("[data-poner]").forEach(b => b.addEventListener("click", () => ponerRopa(b.dataset.poner || b.dataset.quitar, b.dataset.col, !b.dataset.poner)));
   v.querySelectorAll("[data-ver]").forEach(b => b.addEventListener("click", () => { verColor[b.dataset.ver] = b.dataset.col; pintarTienda(); }));
 }
 const verColor = {};   // color que estás mirando en la tienda, por prenda
@@ -239,12 +258,16 @@ function comprarRopa(id, color, ponerCol) {
   verColor[id] = col;
   ponerRopa(id, col);
 }
-function ponerRopa(id, col) {
-  poner("cq", { ropa: id || "", color: col || "" });
-  const p = ropaPuesta();
+// poner (o quitar) una prenda en su zona, sin tocar la otra zona
+function ponerRopa(id, col, quitar) {
+  const r = ROPA.find(x => x.id === id); if (!r) return;
+  const z = puestoGuardado();
+  if (quitar) { delete z[r.zona]; if (col) verColor[r.id] = col; } else z[r.zona] = r.id + ":" + (col || r.colores[0].id);
+  poner("cq", { z });
   document.querySelectorAll("img.en-cuqui[data-cara]").forEach(i => { i.src = cuquiSrc(i.dataset.cara); });
   pintarTienda();
-  armarRopa(p).then(() => { if (vista === "tienda") pintarTienda(); aviso(p ? `¡Cuqui estrena su ${p.r.n.toLowerCase()} ${p.r.colores.find(c => c.id === p.col).n.toLowerCase()}! 💕` : "Cuqui volvió a su look de siempre", 2400); });
+  const nombre = r.n.toLowerCase() + (r.colores.length > 1 ? " " + r.colores.find(c => c.id === (col || r.colores[0].id)).n.toLowerCase() : "");
+  armarRopa().then(() => { if (vista === "tienda") pintarTienda(); aviso(quitar ? `Cuqui se sacó ${r.zona === "cabeza" ? "la" : "el"} ${r.n.toLowerCase()}` : `¡Cuqui estrena ${r.zona === "cabeza" ? "su" : "su"} ${nombre}! 💕`, 2400); });
 }
 function abrirTienda() { cerrarHoja(); if (vista === "tienda") pintarTienda(); else ir("tienda"); }
 function pintarStats() {

@@ -301,3 +301,4 @@ body.en-modo-lec .en-cab { display: none; }
 .en-ropa-col { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--r-s2); background: var(--c); box-shadow: 0 0 0 1.5px var(--r-s1); cursor: pointer; font-size: .72rem; font-weight: 800; color: rgba(46,40,51,.7); padding: 0; }
 .en-ropa-col.activo { box-shadow: 0 0 0 2.5px var(--en-acc); }
 .en-ropa .en-ti-mot { grid-column: auto; margin-top: 2px; }
+.en-ropa-cols[hidden] { display: none; }
