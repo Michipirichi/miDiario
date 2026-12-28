@@ -15,7 +15,7 @@ const CuquiRopa = (() => {
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
       colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 0, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 0, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 0, hex: "#f5e08f" }] }
   ];
-  const V = "?v=12";
+  const V = "?v=13";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
