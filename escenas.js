@@ -203,6 +203,30 @@ const Escenas = (() => {
   // Línea de tiempo: modo "hasta" (tramo que llega a ahora) o "punto" (un momento cerrado del pasado)
   const lineaTiempo = (modo, xp, et) => `<path d="M24 22 h150" ${T("#b9adb8", 1.5)}/><path d="M170 18 l6 4 l-6 4" ${F("#b9adb8")}/><circle cx="164" cy="22" r="3.5" ${F(C.acc)}/>${texto(164, 13, "ahora", { tam: 7, c: C.acc })}` + (modo === "hasta" ? `<path d="M${xp} 22 H162" ${T(C.menta, 5)} stroke-linecap="round" opacity=".9"/><circle cx="${xp}" cy="22" r="3" ${F(C.menta)}/>` : `<circle cx="${xp}" cy="22" r="5" ${F(C.denim)}/>`) + (et ? texto(xp, 38, et, { tam: 7, c: C.tinta }) : "");
 
+  // ---------- Piezas extra (unidad 8) ----------
+  const LAB = "#e6eef5";
+  const VID = `fill="#f4fbff" stroke="#b8c7d6" stroke-width="1.5"`;
+  const vaso = (x, y, c, n) => `<path d="M${x - 12} ${y - 30} h24 v28 q0 2 -2 2 h-20 q-2 0 -2 -2 z" ${VID}/><path d="M${x - 11} ${y - (n || 14)} h22 v12 h-22 z" ${F(c || C.polar)} opacity=".85"/><path d="M${x - 14} ${y - 30} h4" ${T("#b8c7d6", 1.5)}/>`;
+  const tubo = (x, y, c, rot) => `<g transform="rotate(${rot || 0} ${x} ${y})"><path d="M${x - 5} ${y - 34} v28 a5 5 0 0 0 10 0 v-28" ${VID}/><path d="M${x - 4} ${y - 16} v10 a4 4 0 0 0 8 0 v-10 z" ${F(c || C.rosa)}/><path d="M${x - 7} ${y - 34} h14" ${T("#b8c7d6", 2)}/></g>`;
+  const pipeta = (x, y) => `<path d="M${x} ${y - 46} v38 l-1.5 8 h3 l-1.5 -8" ${T("#b8c7d6", 3)}/><rect x="${x - 4}" y="${y - 54}" width="8" height="12" rx="4" ${F(C.acc)}/><circle cx="${x}" cy="${y + 4}" r="2" ${F(C.polar)}/>`;
+  const guante = (x, y, c) => `<path d="M${x - 9} ${y} v-14 q0 -3 2 -3 v-9 q0 -3 2.5 -3 t2.5 3 v-2 q0 -3 2.5 -3 t2.5 3 v2 q0 -3 2.5 -3 t2.5 3 v8 l3 -4 q2 -2 4 0 l-6 12 v12 z" ${F(c || "#8fc3e0")}/>`;
+  const antiparras = (x, y) => `<rect x="${x - 18}" y="${y - 7}" width="36" height="14" rx="7" ${F("#cfe8f3")} stroke="#4a4252" stroke-width="2"/><path d="M${x} ${y - 7} v14" ${T("#4a4252", 2)}/><path d="M${x - 18} ${y} h-6 M${x + 18} ${y} h6" ${T("#4a4252", 2.5)}/>`;
+  const peligro = (x, y, t) => `<path d="M${x} ${y - 16} l16 28 h-32 z" ${F(C.sol)} stroke="#4a4252" stroke-width="2" stroke-linejoin="round"/>${texto(x, y + 9, t || "!", { tam: 14, c: "#4a4252" })}`;
+  const mancha = (x, y, c) => `<path d="M${x - 22} ${y} q-4 -8 6 -9 q4 -7 12 -3 q8 -5 13 2 q9 1 6 9 q2 6 -8 5 h-24 q-9 1 -5 -4 z" ${F(c || C.polar)} opacity=".85"/>`;
+  const probeta = (x, y, c, n) => `<path d="M${x - 7} ${y - 50} v46 h14 v-46" ${VID}/><rect x="${x - 13}" y="${y - 4}" width="26" height="4" rx="1" ${F("#b8c7d6")}/><rect x="${x - 6}" y="${y - (n || 26)}" width="12" height="${(n || 26) - 4}" ${F(c || C.menta)} opacity=".85"/>` + [12, 22, 32, 42].map(h => `<path d="M${x + 2} ${y - h} h5" ${T("#8b8595", 1)}/>`).join("");
+  const pesa2 = (x, y, t) => `<rect x="${x - 22}" y="${y - 14}" width="44" height="14" rx="3" ${F("#a7a2b0")}/><rect x="${x - 15}" y="${y - 10}" width="20" height="7" rx="1" ${F(C.tinta)}/>${texto(x - 5, y - 4, t || "0.00", { tam: 5, c: C.menta })}<rect x="${x - 16}" y="${y - 18}" width="32" height="4" rx="1" ${F("#d6d1db")}/>`;
+  const termometro = (x, y, n) => `<rect x="${x - 4}" y="${y - 48}" width="8" height="44" rx="4" ${F(C.blanco)} stroke="#b8c7d6" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="7" ${F(C.acc)}/><rect x="${x - 2}" y="${y - (n || 30)}" width="4" height="${n || 30}" ${F(C.acc)}/>`;
+  const mechero = (x, y) => `<rect x="${x - 4}" y="${y - 22}" width="8" height="18" ${F("#a7a2b0")}/><rect x="${x - 10}" y="${y - 4}" width="20" height="4" rx="1" ${F("#8b8595")}/><path d="M${x} ${y - 40} q-8 10 0 18 q8 -8 0 -18" ${F("#7fa8e6")}/><path d="M${x} ${y - 34} q-4 6 0 12 q4 -6 0 -12" ${F(C.sol)}/>`;
+  const petri = (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="20" ry="8" ${VID}/><circle cx="${x - 6}" cy="${y}" r="2.5" ${F(c || C.sol)}/><circle cx="${x + 5}" cy="${y - 2}" r="3" ${F(c || C.sol)}/><circle cx="${x + 2}" cy="${y + 3}" r="2" ${F(c || C.sol)}/>`;
+  const celula = (x, y, r, c) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .8}" ${F(c || "#f3c6d4")} stroke="#d78aa5" stroke-width="1.5"/><circle cx="${x + r * .15}" cy="${y - r * .1}" r="${r * .32}" ${F("#a46b9e")}/>`;
+  const bacteria = (x, y, rot, c) => `<rect x="${x - 9}" y="${y - 4}" width="18" height="8" rx="4" ${F(c || "#9cc98a")} transform="rotate(${rot || 0} ${x} ${y})"/>`;
+  const llave = (x, y) => `<path d="M${x - 14} ${y} h18 v8" ${T("#a7a2b0", 5)}/><rect x="${x - 18}" y="${y - 8}" width="8" height="5" rx="1" ${F("#8b8595")}/>`;
+  const gota = (x, y, c) => `<path d="M${x} ${y - 6} q5 6 0 9 q-5 -3 0 -9" ${F(c || C.polar)}/>`;
+  const obligatorio = (x, y, icono) => `<circle cx="${x}" cy="${y}" r="17" ${F("#3f7fc0")}/>${icono || ""}`;
+  const opcional = (x, y) => `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#b9adb8" stroke-width="2" stroke-dasharray="4 4"/>`;
+  const delantal = (x, y, c) => `<path d="M${x - 8} ${y - 12} l-6 4 v20 h28 v-20 l-6 -4 l-8 8 z" ${F(c || C.blanco)} stroke="#b8c7d6" stroke-width="1.5"/><path d="M${x} ${y - 4} v16" ${T("#b8c7d6", 1.2)}/>`;
+  const encogida = (x, y) => `<path d="M${x - 20} ${y} l-4 -6 M${x + 20} ${y} l4 -6" ${T(C.tinta, 2)}/>`;
+
   // ---------- Escenas ----------
   const P = { pelo2: "#3d3446", rubio: "#d9a95b", gris: "#b8b0bd" };
   const E = {
@@ -657,6 +681,71 @@ const Escenas = (() => {
     "u7-known-b": () => lineaTiempo("punto", 60, "hace 2 años") + persona(80, 120, .85, { r: C.lila, largo: true, brazos: "mano", cara: "sorpresa" }) + persona(130, 120, .85, { r: C.polar, p: P.pelo2, brazos: "mano", cara: "feliz", voltear: true }) + texto(105, 62, "Hi!", { tam: 9, c: C.acc }),
     // Diálogo unidad 7
     "dl-u7": () => mesa(100, 70) + laptop(100, 90) + proyeccion(150, 14, barras(136, 52, [8, 16, 24], C.denim)) + persona(48, 120, .9, { r: C.polar, p: P.pelo2, brazos: "mano" }) + persona(152, 120, .9, { r: C.lila, largo: true, cara: "feliz", voltear: true }) + papeles(100, 120, 3),
+
+    // ===== Unidad 8 · Laboratorio =====
+    "beaker": () => mesa(100, 80) + vaso(100, 90, C.polar, 18) + texto(100, 34, "250 ml", { tam: 9, c: C.tinta }),
+    "test-tube": () => `<rect x="62" y="80" width="76" height="10" rx="2" ${F(C.cafe)}/>` + [76, 100, 124].map((x, i) => tubo(x, 96, [C.rosa, C.menta, C.sol][i])).join(""),
+    "pipette": () => pipeta(100, 70) + vaso(140, 110, C.menta, 12) + persona(52, 120, .85, { r: LAB, largo: true, brazos: "mano" }) + gota(100, 82),
+    "microscope": () => mesa(100, 80) + microscopio(100, 90) + persona(160, 120, .85, { r: LAB, largo: true, voltear: true, cara: "serio" }),
+    "gloves": () => guante(80, 100) + `<g transform="translate(240 0) scale(-1 1)">${guante(120, 100)}</g>`,
+    "lab-coat": () => persona(100, 120, 1.15, { r: LAB, largo: true, cara: "feliz" }) + `<path d="M93 ${120 - 46} v46 M107 ${120 - 46} v46" ${T("#c8d3df", 1.5)}/><rect x="106" y="82" width="8" height="10" rx="1" ${F("none")} stroke="#c8d3df"/>`,
+    "goggles": () => `<g transform="translate(-100 -50) scale(2)">${antiparras(100, 50)}</g>`,
+    "wear": () => persona(90, 120, 1.15, { r: LAB, largo: true, cara: "feliz", brazos: "arriba" }) + antiparras(90, 56).replace(/x="(\d+)" y="49"/, 'x="$1" y="49"') + guante(140, 104),
+    "hazard": () => peligro(100, 56, "!") + `<path d="M60 96 h80" ${T(C.acc, 4)} stroke-dasharray="10 6"/>` + tubo(150, 96, "#9cc98a"),
+    "spill": () => mesa(100, 80) + tubo(80, 88, C.polar, 75) + mancha(118, 90) + persona(164, 120, .8, { r: LAB, largo: true, cara: "sorpresa", voltear: true }),
+    "measure": () => probeta(100, 100, C.menta, 30) + `<path d="M84 70 h-12" ${T(C.acc, 2)}/>` + persona(160, 120, .85, { r: LAB, largo: true, cara: "serio", voltear: true }),
+    "volume": () => probeta(76, 100, C.polar, 18) + probeta(124, 100, C.polar, 40) + texto(76, 116, "10 ml", { tam: 8, c: C.tinta }) + texto(124, 116, "30 ml", { tam: 8, c: C.tinta }),
+    "weight": () => pesa2(100, 100, "12.5 g") + `<circle cx="96" cy="76" r="6" ${F(C.sol)}/>` + texto(100, 46, "g", { tam: 16, c: C.acc }),
+    "temperature": () => termometro(100, 100, 34) + texto(132, 60, "37 °C", { tam: 11, c: C.acc }),
+    "accurate": () => diana(80, 60) + `<path d="M120 60 l-36 0" ${T(C.tinta, 2)}/><path d="M84 60 l8 -4 M84 60 l8 4" ${T(C.tinta, 2)}/>` + pesa2(150, 106, "5.00") + texto(150, 80, "✓", { tam: 14, c: "#4f9a74" }),
+    "step": () => [0, 1, 2].map(i => `<circle cx="${50 + i * 50}" cy="64" r="16" ${F(i === 1 ? C.acc : C.lila)}/>` + texto(50 + i * 50, 70, String(i + 1), { tam: 14, c: C.blanco })).join("") + flecha(68, 64, 82, 64) + flecha(118, 64, 132, 64),
+    "mix": () => vaso(100, 100, C.lila, 20) + `<path d="M104 60 l-8 36" ${T("#b8c7d6", 3)}/><path d="M86 70 q14 -10 28 0" ${T(C.acc, 1.8)}/><path d="M112 66 l4 4 l-5 2" ${T(C.acc, 1.8)}/>` + persona(160, 120, .85, { r: LAB, largo: true, brazos: "mano", voltear: true }),
+    "heat": () => mechero(100, 110) + `<path d="M80 64 h40" ${T("#8b8595", 2)}/>` + vaso(100, 62, C.polar, 16) + `<path d="M92 28 q-4 -6 0 -12 M100 26 q-4 -6 0 -12 M108 28 q-4 -6 0 -12" ${T("#b8c7d6", 1.5)}/>`,
+    "add": () => tubo(84, 64, C.rosa, 40) + gota(100, 74, C.rosa) + vaso(110, 110, C.polar, 14) + texto(150, 80, "+", { tam: 20, c: C.acc }),
+    "rinse": () => llave(100, 40) + `<path d="M104 52 v24" ${T(C.polar, 3)} stroke-dasharray="4 3"/>` + vaso(104, 104, "#dfeef8", 8) + persona(160, 120, .8, { r: LAB, largo: true, brazos: "mano", voltear: true }),
+    "make-sure": () => checklist(130, 30, 4, 4) + persona(56, 120, 1.05, { r: LAB, largo: true, brazos: "saludo", cara: "serio" }) + lupa(170, 92),
+    "careful-not": () => mesa(110, 80) + vaso(96, 90, C.polar, 18) + tubo(130, 90, C.rosa) + persona(46, 120, 1, { r: LAB, largo: true, cara: "sorpresa", brazos: "saludo" }) + peligro(170, 40),
+    "dont-touch": () => mechero(130, 104) + tachado(80, 60, 18) + guante(80, 72, "#f3c6a8") + persona(176, 120, .7, { r: LAB, largo: true, voltear: true }),
+    "wait-until": () => mechero(80, 108) + vaso(80, 62, C.polar, 16) + relojArena(140, 70) + persona(176, 120, .7, { r: LAB, largo: true, cara: "relajada", voltear: true }),
+    "label": () => tubo(80, 100, C.menta) + `<rect x="86" y="74" width="34" height="14" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>` + texto(103, 84, "A-01", { tam: 7, c: C.acc }) + persona(160, 120, .9, { r: LAB, largo: true, brazos: "mano", voltear: true }),
+    "record": () => `<rect x="94" y="40" width="50" height="60" rx="3" ${F(C.sol)} opacity=".35"/><path d="M100 54 h38 M100 64 h38 M100 74 h30 M100 84 h36" ${T(C.tinta, 1.2)}/><path d="M136 80 l12 -18" ${T("#d9a95b", 3)}/>` + persona(56, 120, 1, { r: LAB, largo: true, brazos: "mano" }),
+    "observation": () => microscopio(124, 98) + persona(70, 120, 1, { r: LAB, largo: true, cara: "sorpresa" }) + burbuja(140, 10, celula(162, 32, 10), { w: 46, h: 40 }),
+    "error": () => pesa2(100, 104, "9.1") + texto(100, 70, "✕", { tam: 20, c: C.acc }) + texto(150, 60, "10?", { tam: 11, c: C.tinta }) + persona(40, 120, .8, { r: LAB, largo: true, cara: "triste" }),
+    "repeat": () => tubo(84, 96, C.rosa) + tubo(116, 96, C.rosa) + `<path d="M150 46 a16 16 0 1 1 -5 12" ${T(C.acc, 2.5)}/><path d="M143 44 l3 8 l8 -3" ${T(C.acc, 2.5)}/>` + texto(100, 30, "×2", { tam: 12, c: C.acc }),
+    "outcome": () => vaso(60, 96, C.polar, 14) + flecha(80, 76, 108, 76) + vaso(134, 96, "#c99ad8", 22) + estrellas([[160, 40, 10]]),
+    "solution": () => vaso(76, 96, C.polar, 18) + texto(116, 72, "+", { tam: 16 }) + `<circle cx="140" cy="68" r="2.5" ${F(C.tinta)}/><circle cx="148" cy="72" r="2.5" ${F(C.tinta)}/>` + texto(76, 114, "agua + sal", { tam: 8, c: C.tinta }),
+    "mixture": () => vaso(100, 100, "#efe2c8", 24) + [[92, 86], [104, 82], [110, 90], [96, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" ${F(C.cafe)}/>`).join("") + `<rect x="98" y="88" width="5" height="5" ${F(C.menta)}/>`,
+    "liquid": () => vaso(80, 100, C.polar, 22) + gota(130, 64) + gota(144, 84) + gota(124, 96),
+    "solid": () => [0, 1, 2].map(i => `<rect x="${70 + i * 22}" y="${80 - (i === 1 ? 20 : 0)}" width="20" height="20" rx="2" ${F("#cfe8f3")} stroke="#8fb8d0" stroke-width="1.5"/>`).join("") + `<path d="M70 100 h66" ${T(C.tinta, 1.5)}/>`,
+    "gas": () => vaso(80, 110, C.polar, 10) + [[80, 64, 6], [96, 50, 8], [74, 40, 5], [112, 34, 7], [92, 24, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${F("none")} stroke="#b8c7d6" stroke-width="1.5"/>`).join(""),
+    "cell": () => celula(100, 64, 34),
+    "tissue": () => [0, 1, 2, 3, 4, 5, 6, 7].map(i => celula(56 + (i % 4) * 30, 50 + Math.floor(i / 4) * 30 + (i % 2) * 4, 14)).join(""),
+    "bacteria": () => bacteria(80, 60, 20) + bacteria(110, 50, -30) + bacteria(130, 78, 10) + bacteria(94, 86, 60) + lupa(150, 50).replace(/fill-opacity=".5"/, 'fill-opacity="0"'),
+    "culture": () => petri(100, 80) + petri(150, 96, "#9cc98a") + etiqueta(60, 50, "C-3"),
+    "grow": () => petri(52, 90) + flecha(76, 86, 92, 86) + `<ellipse cx="130" cy="90" rx="20" ry="8" ${VID}/>` + [[-8, 0], [0, -2], [6, 2], [-3, 3], [9, -2], [-12, 1], [3, -4]].map(([dx, dy]) => `<circle cx="${130 + dx}" cy="${90 + dy}" r="3" ${F(C.sol)}/>`).join("") + lineaGraf(140, 56, true).replace(/M140 56 v-34 M140 56 h50/, ""),
+    "broken": () => `<path d="M76 70 h24 v28 q0 2 -2 2 h-20 q-2 0 -2 -2 z" ${VID}/><path d="M86 70 l4 10 l-6 8 l6 12" ${T(C.acc, 2)}/>` + `<path d="M118 96 l8 -6 l4 8 z M134 100 l6 -4 l2 6 z" ${VID}/>` + persona(170, 120, .7, { r: LAB, largo: true, cara: "triste", voltear: true }),
+    "leak": () => tubo(100, 70, C.polar) + gota(102, 82) + gota(102, 96) + mancha(108, 112, C.polar),
+    "contaminate": () => petri(90, 90) + bacteria(76, 66, 30, "#a7a2b0") + bacteria(108, 60, -20, "#a7a2b0") + flecha(130, 44, 104, 80, C.acc) + texto(150, 40, "✕", { tam: 14, c: C.acc }),
+    "calibrate": () => pesa2(100, 104, "0.00") + `<path d="M140 60 a12 12 0 1 1 -4 9" ${T(C.denim, 2.5)}/>` + texto(100, 60, "0", { tam: 18, c: C.acc }) + persona(40, 120, .8, { r: LAB, largo: true, brazos: "mano" }),
+    "out-of-order": () => microscopio(100, 100) + `<rect x="114" y="62" width="56" height="22" rx="3" ${F(C.acc)}/>` + texto(142, 77, "NO USAR", { tam: 8, c: C.blanco }) + `<path d="M116 62 l-10 -10 M168 62 l10 -10" ${T(C.tinta, 1.5)}/>`,
+    "lab-report": () => paperDoc(100, 64, "Informe") + matraz(150, 106) + persona(40, 120, .8, { r: LAB, largo: true, brazos: "libro" }),
+    "aim": () => diana(100, 62) + flecha(160, 30, 108, 58, C.acc) + texto(100, 112, "Objetivo", { tam: 9, c: C.tinta }),
+    "hypothesis": () => persona(60, 120, 1.05, { r: LAB, largo: true, cara: "serio" }) + burbuja(84, 14, texto(118, 40, "Si A → B", { tam: 9, c: C.acc }), { w: 66, h: 36, izq: true }) + matraz(160, 116),
+    "conclusion": () => paperDoc(100, 64) + `<rect x="80" y="74" width="40" height="12" rx="2" ${F(C.menta)} opacity=".6"/>` + texto(150, 60, "✓", { tam: 18, c: "#4f9a74" }),
+    "compare": () => vaso(60, 100, C.polar, 14) + texto(100, 74, "vs", { tam: 12, c: C.acc }) + vaso(140, 100, C.polar, 26) + balanza(100, 50).replace(/<path/, `<path opacity="0"`).slice(0, 0),
+    // Gramática unidad 8 (have to / don't have to)
+    "u8-goggles-a": () => obligatorio(160, 40, `<g transform="translate(64 16) scale(.6)">${antiparras(160, 40).replace(/#4a4252/g, "#fff")}</g>`) + persona(80, 120, 1.05, { r: LAB, largo: true, cara: "serio" }) + antiparras(80, 56),
+    "u8-goggles-b": () => opcional(160, 40) + `<g opacity=".5">${delantal(160, 42)}</g>` + persona(80, 120, 1.05, { r: C.lila, largo: true, cara: "relajada" }) + encogida(80, 80),
+    "u8-label-a": () => obligatorio(170, 34, `<rect x="161" y="28" width="18" height="12" rx="2" ${F(C.blanco)}/>`) + [60, 84, 108].map(x => tubo(x, 110, C.menta) + `<rect x="${x - 6}" y="88" width="12" height="7" ${F(C.blanco)} stroke="#d8c3d6"/>`).join("") + persona(150, 120, .8, { r: LAB, largo: true, brazos: "mano", voltear: true }),
+    "u8-label-b": () => opcional(170, 34) + `<g opacity=".4">${tubo(170, 46, C.rosa)}</g>` + `<path d="M50 40 a12 12 0 1 1 -4 9" ${T("#b9adb8", 2)} stroke-dasharray="3 3"/>` + texto(84, 50, "✓ ok", { tam: 10, c: "#4f9a74" }) + persona(110, 120, 1, { r: LAB, largo: true, cara: "relajada" }),
+    "u8-report-a": () => obligatorio(166, 34, texto(166, 39, "HOY", { tam: 8, c: C.blanco })) + paperDoc(110, 76) + persona(54, 120, 1, { r: C.rosa, largo: true, brazos: "mano", cara: "serio" }),
+    "u8-report-b": () => opcional(166, 34) + texto(166, 38, "Sáb", { tam: 8, c: "#b9adb8" }) + persona(80, 120, 1.05, { r: C.rosa, largo: true, cara: "relajada", brazos: "arriba" }) + sol(30, 26) + encogida(80, 78),
+    "u8-hands-a": () => obligatorio(166, 34, `<path d="M158 34 q8 -10 16 0" ${T(C.blanco, 2.5)}/>` + gota(166, 44, C.blanco)) + llave(126, 60) + `<path d="M130 72 v20" ${T(C.polar, 3)} stroke-dasharray="3 3"/><rect x="112" y="94" width="34" height="8" rx="3" ${F("#d6d1db")}/>` + persona(70, 120, 1, { r: LAB, largo: true, brazos: "mano" }),
+    "u8-hands-b": () => opcional(166, 34) + `<g opacity=".4">${guante(166, 46)}</g>` + `<rect x="40" y="70" width="40" height="30" rx="3" ${F(C.polar)}/>` + texto(60, 89, "Guantes", { tam: 7, c: C.tinta }) + persona(120, 120, 1, { r: LAB, largo: true, cara: "feliz" }),
+    "u8-scale-a": () => obligatorio(166, 34, texto(166, 39, "0", { tam: 14, c: C.blanco })) + pesa2(90, 104, "0.00") + persona(40, 120, .8, { r: LAB, brazos: "mano" }) + persona(140, 120, .8, { r: LAB, largo: true, brazos: "mano", voltear: true }),
+    "u8-scale-b": () => opcional(166, 34) + `<g opacity=".4">${microscopio(166, 50)}</g>` + persona(60, 120, .9, { r: LAB, cara: "relajada" }) + persona(110, 120, .9, { r: LAB, largo: true, cara: "relajada" }) + encogida(85, 84),
+    // Diálogo unidad 8
+    "dl-u8": () => mesa(100, 70) + microscopio(80, 90) + vaso(116, 90, C.polar, 14) + antiparras(156, 30) + persona(40, 120, .9, { r: LAB, p: P.pelo2, brazos: "saludo", cara: "feliz" }) + persona(164, 120, .9, { r: C.lila, largo: true, cara: "sorpresa", voltear: true }),
 
     // Gramática unidad 1: lo permanente y lo temporal
     "u1-lives-living-a": () => casa(62) + arbol(146) + persona(110, 120, 1, { r: C.denim, largo: true }) + calendario(16, 14, { t: "10 años", hojas: 3, tam: 9 }),
