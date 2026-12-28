@@ -1,7 +1,7 @@
 // ===== Ropa de Cuqui (se compra en la tienda de inglés) =====
 // Cada prenda es un PNG transparente con el mismo encuadre que las caras de Cuqui; solo se pone en las caras
 // donde calza. «poses»: caras con una versión propia de la prenda (ajustada a esa pose).
-// Una prenda puede venir en colores: el primero viene con la prenda; los demás se compran aparte.
+// Una prenda puede venir en colores: se compra en el color que elijas y los demás se compran aparte.
 // Lo comprado y lo puesto se guarda con los datos de inglés («s:…» y «cq»), así que se sincroniza con ellos.
 // Cualquier <img data-cara="…"> de la página recibe a Cuqui con su ropa (CuquiRopa.armar()).
 const CuquiRopa = (() => {
@@ -12,22 +12,24 @@ const CuquiRopa = (() => {
     { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
-      colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] },
+      colores: [{ id: "rosa", n: "Rosa", c: 20, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] },
     // traje con capa: las mangas tapan los brazos, así que no va en las caras que sostienen algo con las patas al frente
     { id: "traje", n: "Traje real", c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "libros", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       poses: ["libros", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
-      colores: [{ id: "azul", n: "Azul", c: 0, hex: "#2f3d6b" }, { id: "celeste", n: "Celeste", c: 20, hex: "#9cc7ea" }, { id: "verde", n: "Verde", c: 20, hex: "#2f6b4a" }] },
+      colores: [{ id: "azul", n: "Azul", c: 20, hex: "#2f3d6b" }, { id: "celeste", n: "Celeste", c: 20, hex: "#9cc7ea" }, { id: "verde", n: "Verde", c: 20, hex: "#2f6b4a" }] },
     { id: "corona", n: "Corona", c: 30, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] }
   ];
-  const V = "?v=14";
+  const V = "?v=15";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
   const compras = (it) => Object.entries(regs()).filter(([k, r]) => k.startsWith("s:") && r && !r.borrado && r.it === it).length;
   const img = (r, col, cara) => `icons/ropa-${r.id}-${col}${r.poses.includes(cara) ? "-" + cara : ""}.png${V}`;
   const tieneRopa = (id) => { const r = ROPA.find(x => x.id === id); return (r && r.c === 0) || compras("ropa:" + id) > 0; };
-  const tieneColor = (r, col) => { const c = r.colores.find(x => x.id === col); return tieneRopa(r.id) && (r.colores[0].id === col || (c && c.c === 0) || compras("ropa:" + r.id + ":" + col) > 0); };
+  // la prenda se compra en el color que elijas (las compras antiguas, sin color, traían el primero); los demás se compran aparte
+  const primerColor = (r) => { const k = Object.keys(regs()).filter(k => k.startsWith("s:") && reg(k) && reg(k).it === "ropa:" + r.id).sort()[0]; return k ? (reg(k).col || r.colores[0].id) : null; };
+  const tieneColor = (r, col) => { const c = r.colores.find(x => x.id === col); return tieneRopa(r.id) && (r.colores.length === 1 || (c && c.c === 0) || primerColor(r) === col || compras("ropa:" + r.id + ":" + col) > 0); };
   // { cuerpo: "vestido:celeste", cabeza: "tiara:oro" } (antes: una sola prenda en «ropa» y «color»)
   function guardado() {
     const q = reg("cq") || {};

@@ -170,11 +170,11 @@ function pintarTienda() {
     const col = r.colores.find(c => c.id === ver), tiene = tieneRopa(r.id), tc = tieneColor(r, ver);
     const lleva = !!(pu && pu.col === ver);
     let btn;
-    if (!tiene) btn = `<button class="en-ti-btn" data-ropa="${r.id}" data-col="${ver}" ${g >= r.c ? "" : "disabled"}>Comprar · ${r.c} 💎</button>${g < r.c ? `<small class="en-ti-mot">Te faltan ${r.c - g}</small>` : ""}${ver !== r.colores[0].id ? `<small class="en-ti-mot">Incluye el color ${esc(r.colores[0].n.toLowerCase())}; ${esc(col.n.toLowerCase())} se compra después (${col.c} 💎)</small>` : ""}`;
+    if (!tiene) btn = `<button class="en-ti-btn" data-ropa="${r.id}" data-col="${ver}" ${g >= r.c ? "" : "disabled"}>Comprar · ${r.c} 💎</button>${g < r.c ? `<small class="en-ti-mot">Te faltan ${r.c - g}</small>` : ""}`;
     else if (!tc) btn = `<button class="en-ti-btn" data-color="${r.id}" data-col="${ver}" ${g >= col.c ? "" : "disabled"}>Comprar · ${col.c} 💎</button>${g < col.c ? `<small class="en-ti-mot">Te faltan ${col.c - g}</small>` : ""}`;
     else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-quitar="${r.id}" data-col="${ver}">${(r.zona === "cabeza" ? (lleva ? "Quitársela" : "Ponérsela") : (lleva ? "Quitárselo" : "Ponérselo"))}</button>`;
     return `<div class="en-ropa${lleva ? " puesta" : ""}"><div class="en-ropa-ver"><img src="icons/cuqui-serio.png" alt=""><img src="${imgRopa(r, ver, "serio")}" alt=""></div>
-      <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(col.n.toLowerCase()) : ""}</b><small>${r.c === 0 && !tiene ? "Gratis" : !tiene ? (r.colores.length > 1 ? `${r.c} 💎 con el color ${esc(r.colores[0].n.toLowerCase())}` : `${r.c} 💎`) : tc ? (lleva ? "Puesta" : r.c === 0 ? "Gratis por ahora" : "Es tuya") : `Color extra · ${col.c} 💎`}</small>
+      <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(col.n.toLowerCase()) : ""}</b><small>${r.c === 0 && !tiene ? "Gratis" : !tiene ? (r.colores.length > 1 ? `${r.c} 💎 en el color que elijas` : `${r.c} 💎`) : tc ? (lleva ? (r.zona === "cabeza" ? "Puesta" : "Puesto") : r.zona === "cabeza" ? "Es tuya" : "Es tuyo") : `Color extra · ${col.c} 💎`}</small>
       <div class="en-ropa-cols" role="group" aria-label="Colores"${r.colores.length > 1 ? "" : " hidden"}>${r.colores.map(c => `<button class="en-ropa-col${c.id === ver ? " activo" : ""}" data-ver="${r.id}" data-col="${c.id}" style="--c:${c.hex}" aria-label="${esc(c.n)}${tieneColor(r, c.id) ? " (tuyo)" : ""}" aria-pressed="${c.id === ver}">${tieneColor(r, c.id) ? "✓" : ""}</button>`).join("")}</div>
       ${btn}</div>`;
   }).join("");
@@ -203,7 +203,9 @@ function comprarRopa(id, color, ponerCol) {
   const r = ROPA.find(x => x.id === id);
   const costo = color ? r.colores.find(c => c.id === color).c : r.c;
   if (gemas() < costo) { aviso(`Te faltan ${costo - gemas()} gemas 💎`); return; }
-  poner("s:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { it: "ropa:" + id + (color ? ":" + color : ""), c: costo });
+  const reg_ = { it: "ropa:" + id + (color ? ":" + color : ""), c: costo };
+  if (!color) reg_.col = ponerCol || r.colores[0].id;   // la prenda viene en el color que elegiste
+  poner("s:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), reg_);
   pintarStats();
   const col = tieneColor(r, ponerCol) ? ponerCol : r.colores[0].id;
   verColor[id] = col;
