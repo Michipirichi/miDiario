@@ -172,7 +172,7 @@ function pintarTienda() {
     let btn;
     if (!tiene) btn = `<button class="en-ti-btn" data-ropa="${r.id}" data-col="${ver}" ${g >= r.c ? "" : "disabled"}>Comprar · ${r.c} 💎</button>${g < r.c ? `<small class="en-ti-mot">Te faltan ${r.c - g}</small>` : ""}${ver !== r.colores[0].id ? `<small class="en-ti-mot">Incluye el color ${esc(r.colores[0].n.toLowerCase())}; ${esc(col.n.toLowerCase())} se compra después (${col.c} 💎)</small>` : ""}`;
     else if (!tc) btn = `<button class="en-ti-btn" data-color="${r.id}" data-col="${ver}" ${g >= col.c ? "" : "disabled"}>Comprar · ${col.c} 💎</button>${g < col.c ? `<small class="en-ti-mot">Te faltan ${col.c - g}</small>` : ""}`;
-    else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-quitar="${r.id}" data-col="${ver}">${lleva ? "Quitársela" : "Ponérsela"}</button>`;
+    else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-quitar="${r.id}" data-col="${ver}">${(r.zona === "cabeza" ? (lleva ? "Quitársela" : "Ponérsela") : (lleva ? "Quitárselo" : "Ponérselo"))}</button>`;
     return `<div class="en-ropa${lleva ? " puesta" : ""}"><div class="en-ropa-ver"><img src="icons/cuqui-serio.png" alt=""><img src="${imgRopa(r, ver, "serio")}" alt=""></div>
       <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(col.n.toLowerCase()) : ""}</b><small>${r.c === 0 && !tiene ? "Gratis" : !tiene ? (r.colores.length > 1 ? `${r.c} 💎 con el color ${esc(r.colores[0].n.toLowerCase())}` : `${r.c} 💎`) : tc ? (lleva ? "Puesta" : r.c === 0 ? "Gratis por ahora" : "Es tuya") : `Color extra · ${col.c} 💎`}</small>
       <div class="en-ropa-cols" role="group" aria-label="Colores"${r.colores.length > 1 ? "" : " hidden"}>${r.colores.map(c => `<button class="en-ropa-col${c.id === ver ? " activo" : ""}" data-ver="${r.id}" data-col="${c.id}" style="--c:${c.hex}" aria-label="${esc(c.n)}${tieneColor(r, c.id) ? " (tuyo)" : ""}" aria-pressed="${c.id === ver}">${tieneColor(r, c.id) ? "✓" : ""}</button>`).join("")}</div>
@@ -188,7 +188,7 @@ function pintarTienda() {
     </div>
     <p class="en-ti-sec">Ropa de Cuqui</p>
     <div class="en-ropas">${ropa}</div>
-    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. El vestido y la tiara se ven en todas sus poses.</p>
+    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. La tiara y la corona se ven en todas sus poses; el vestido, en casi todas, y el traje real, en las que no tiene las patas ocupadas al frente.</p>
     <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`;
   const v = $("v-tienda");
   v.querySelectorAll(".en-ti-btn[data-it]").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));
