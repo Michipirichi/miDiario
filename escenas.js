@@ -227,6 +227,33 @@ const Escenas = (() => {
   const delantal = (x, y, c) => `<path d="M${x - 8} ${y - 12} l-6 4 v20 h28 v-20 l-6 -4 l-8 8 z" ${F(c || C.blanco)} stroke="#b8c7d6" stroke-width="1.5"/><path d="M${x} ${y - 4} v16" ${T("#b8c7d6", 1.2)}/>`;
   const encogida = (x, y) => `<path d="M${x - 20} ${y} l-4 -6 M${x + 20} ${y} l4 -6" ${T(C.tinta, 2)}/>`;
 
+  // ---------- Piezas extra (unidad 9) ----------
+  const PIEL = "#dcc4d4", ROJO = "#c9506a", AZUL = "#5b7fc4";
+  const ZONAS = { head: [0, 12, 13], neck: [0, 24, 6], chest: [0, 38, 11], shoulder: [-17, 30, 7], hip: [-11, 65, 7], arm: [-23, 46, 9], elbow: [-24, 52, 5], wrist: [-26, 72, 5], knee: [-8, 90, 6], ankle: [-8, 108, 5], upper: [0, 32, 26], lower: [0, 90, 24] };
+  // Silueta del cuerpo (110 de alto sin escalar); zona = parte destacada
+  const cuerpo = (x, y, s, zona, extra) => {
+    const z = ZONAS[zona];
+    return `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="12" r="10" ${F(PIEL)}/><rect x="-4" y="20" width="8" height="8" ${F(PIEL)}/><path d="M-16 28 Q0 24 16 28 L13 68 H-13 Z" ${F(PIEL)}/><path d="M-17 30 L-24 52 L-26 74 M17 30 L24 52 L26 74" ${T(PIEL, 7)}/><path d="M-7 66 L-8 90 L-8 110 M7 66 L8 90 L8 110" ${T(PIEL, 8)}/>${z ? `<circle cx="${z[0]}" cy="${z[1]}" r="${z[2] + 2}" ${F(C.acc)} opacity=".45"/><circle cx="${z[0]}" cy="${z[1]}" r="${z[2] + 2}" fill="none" stroke="${C.acc}" stroke-width="1.5"/>` : ""}${extra || ""}</g>`;
+  };
+  const corazonOrg = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 -14 v-8 M3 -14 q2 -10 10 -10" ${T(ROJO, 5)}/><path d="M0 16 C-22 2 -18 -16 -6 -14 Q0 -13 2 -8 Q6 -15 13 -12 C22 -6 14 8 0 16 Z" ${F(ROJO)}/><path d="M2 -6 q-3 10 0 18" ${T("#a53f58", 1.5)}/></g>`;
+  const pulmones = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -20 v14 M0 -8 l-6 6 M0 -8 l6 6" ${T("#d8a7b8", 3)}/><path d="M-5 -8 C-20 -10 -24 12 -20 20 Q-10 24 -4 18 Z" ${F("#f1a9bd")}/><path d="M5 -8 C20 -10 24 12 20 20 Q10 24 4 18 Z" ${F("#f1a9bd")}/></g>`;
+  const higado = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 -4 Q-10 -14 18 -10 Q24 -8 20 0 Q8 12 -16 8 Q-26 4 -22 -4 Z" ${F("#a8584e")}/><path d="M2 -10 q-2 10 -6 18" ${T("#8a443c", 1.2)}/></g>`;
+  const rinon = (x, y, s = 1, voltear) => `<g transform="translate(${x} ${y}) scale(${voltear ? -s : s} ${s})"><path d="M0 -14 C-14 -14 -14 14 0 14 C6 14 8 8 4 4 Q2 0 4 -4 C8 -8 6 -14 0 -14 Z" ${F("#b85c6e")}/></g>`;
+  const estomago = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 -18 v6 C-6 -2 -18 4 -14 14 C-8 22 14 16 16 2 C18 -8 8 -12 4 -10 L4 -18 Z" ${F("#e89aa8")}/></g>`;
+  const cerebro = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-20 4 C-24 -10 -12 -20 0 -16 C12 -22 24 -10 20 4 C18 12 6 14 0 10 C-6 14 -18 12 -20 4 Z" ${F("#f2b6c6")}/><path d="M0 -16 v24 M-14 -6 q6 4 2 10 M-8 -14 q4 6 -2 10 M10 -12 q-4 6 2 10 M14 -2 q-6 2 -4 8" ${T("#d88aa2", 1.5)}/></g>`;
+  const craneo = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 2 C-18 -20 18 -20 16 2 C16 8 10 10 10 14 H-10 C-10 10 -16 8 -16 2 Z" ${F("#f6f0e6")} stroke="#d9cbb8" stroke-width="1.5"/><circle cx="-7" cy="0" r="4.5" ${F("#4a4252")}/><circle cx="7" cy="0" r="4.5" ${F("#4a4252")}/><path d="M0 4 l-2 4 h4 z" ${F("#4a4252")}/><path d="M-6 14 v4 M0 14 v4 M6 14 v4" ${T("#d9cbb8", 1.5)}/></g>`;
+  const hueso = (x, y, l, rot, c) => `<g transform="rotate(${rot || 0} ${x} ${y})"><rect x="${x - l / 2}" y="${y - 4}" width="${l}" height="8" ${F(c || "#f6f0e6")}/>${[-1, 1].map(k => `<circle cx="${x + k * l / 2}" cy="${y - 5}" r="6" ${F(c || "#f6f0e6")}/><circle cx="${x + k * l / 2}" cy="${y + 5}" r="6" ${F(c || "#f6f0e6")}/>`).join("")}</g>`;
+  const huesoT = (x, y, l, rot, c) => `<g stroke="#d9cbb8" stroke-width="2.4">${hueso(x, y, l, rot, "#d9cbb8")}</g>` + hueso(x, y, l, rot, c);
+  const costillas = (x, y) => `<path d="M${x} ${y - 24} v52" ${T("#d9cbb8", 5)}/>` + [0, 1, 2, 3, 4].map(i => `<path d="M${x} ${y - 18 + i * 10} q-22 2 -24 14 M${x} ${y - 18 + i * 10} q22 2 24 14" ${T("#f6f0e6", 4)}/>`).join("");
+  const columna = (x, y) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${x - 7 + Math.sin(i / 2) * 3}" y="${y - 40 + i * 10}" width="14" height="8" rx="3" ${F("#f6f0e6")} stroke="#d9cbb8"/>`).join("");
+  const vaso2 = (x, y, r, grosor, c) => `<circle cx="${x}" cy="${y}" r="${r}" ${F(c)}/><circle cx="${x}" cy="${y}" r="${r - grosor}" ${F("#fbe3e8")}/>`;
+  const gotaS = (x, y, s = 1) => `<path d="M${x} ${y - 14 * s} q${11 * s} ${14 * s} 0 ${22 * s} q${-11 * s} ${-8 * s} 0 ${-22 * s}" ${F(ROJO)}/>`;
+  const receta = (x, y) => `<rect x="${x - 20}" y="${y - 26}" width="40" height="52" rx="2" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/>${texto(x - 9, y - 10, "Rx", { tam: 11, c: C.acc })}<path d="M${x - 12} ${y} h24 M${x - 12} ${y + 8} h24 M${x - 12} ${y + 16} h14" ${T("#cca1c9", 1.2)}/>`;
+  const estetoscopio = (x, y) => `<path d="M${x - 10} ${y - 24} v10 q0 12 10 12 q10 0 10 -12 v-10 M${x} ${y - 2} v10 q0 10 12 10" ${T("#4a4252", 2.5)}/><circle cx="${x + 14}" cy="${y + 18}" r="5" ${F("#a7a2b0")}/>`;
+  const doctora = (x, y, s, o) => persona(x, y, s, Object.assign({ r: LAB, largo: true }, o || {})) + `<g transform="translate(${x} ${y - 46 * s}) scale(${s * .7}) translate(${-x} ${-y + 24})">${estetoscopio(x, y)}</g>`;
+  const mayor = (x, y) => texto(x, y, ">", { tam: 18, c: C.acc });
+  const numUno = (x, y) => corona(x, y);
+
   // ---------- Escenas ----------
   const P = { pelo2: "#3d3446", rubio: "#d9a95b", gris: "#b8b0bd" };
   const E = {
@@ -746,6 +773,71 @@ const Escenas = (() => {
     "u8-scale-b": () => opcional(166, 34) + `<g opacity=".4">${microscopio(166, 50)}</g>` + persona(60, 120, .9, { r: LAB, cara: "relajada" }) + persona(110, 120, .9, { r: LAB, largo: true, cara: "relajada" }) + encogida(85, 84),
     // Diálogo unidad 8
     "dl-u8": () => mesa(100, 70) + microscopio(80, 90) + vaso(116, 90, C.polar, 14) + antiparras(156, 30) + persona(40, 120, .9, { r: LAB, p: P.pelo2, brazos: "saludo", cara: "feliz" }) + persona(164, 120, .9, { r: C.lila, largo: true, cara: "sorpresa", voltear: true }),
+
+    // ===== Unidad 9 · Anatomía =====
+    "head": () => cuerpo(100, 10, .95, "head"),
+    "skull": () => craneo(100, 62, 2.2),
+    "brain": () => cerebro(100, 62, 2),
+    "jaw": () => craneo(100, 56, 2).replace(/<path d="M-6 14 v4/, `<path d="M-12 12 q12 10 24 0" stroke="${C.acc}" stroke-width="3" fill="none"/><path d="M-6 14 v4`),
+    "neck": () => cuerpo(100, 10, .95, "neck"),
+    "chest": () => cuerpo(100, 10, .95, "chest"),
+    "ribs": () => costillas(100, 62),
+    "spine": () => columna(100, 64) + cuerpo(150, 20, .7, "", `<path d="M0 26 v40" ${T(C.acc, 3)}/>`),
+    "shoulder": () => cuerpo(100, 10, .95, "shoulder"),
+    "hip": () => cuerpo(100, 10, .95, "hip"),
+    "arm": () => cuerpo(100, 10, .95, "arm"),
+    "elbow": () => cuerpo(100, 10, .95, "elbow"),
+    "wrist": () => cuerpo(100, 10, .95, "wrist"),
+    "knee": () => cuerpo(100, 10, .95, "knee"),
+    "ankle": () => cuerpo(100, 10, .95, "ankle"),
+    "heart": () => corazonOrg(100, 66, 2.2),
+    "lungs": () => pulmones(100, 64, 2),
+    "liver": () => higado(100, 64, 2.3),
+    "kidneys": () => rinon(76, 64, 1.8) + rinon(124, 64, 1.8, true) + `<path d="M80 88 q6 14 20 20 M120 88 q-6 14 -20 20" ${T("#e6c1c9", 2)}/>`,
+    "stomach": () => estomago(100, 64, 2.2),
+    "nervous-sys": () => cuerpo(100, 10, .95, "", `<circle cx="0" cy="12" r="6" ${F("#f2b6c6")}/><path d="M0 18 v48 M0 30 L-22 50 M0 30 L22 50 M0 66 L-8 106 M0 66 L8 106 M0 44 l-10 6 M0 44 l10 6" ${T("#e0b13d", 1.6)}/>`),
+    "circulatory-sys": () => cuerpo(100, 10, .95, "", `<path d="M-2 36 C-10 40 -18 50 -24 70 M2 36 C10 40 18 50 24 70 M-2 38 L-7 106 M2 38 L7 106 M0 36 v-24" ${T(ROJO, 1.6)}/><path d="M-4 40 L-9 106 M4 40 L9 106" ${T(AZUL, 1.2)}/>` + corazonOrg(0, 36, .3)),
+    "respiratory-sys": () => cuerpo(100, 10, .95, "", pulmones(0, 42, .55) + `<path d="M0 16 v10" ${T("#d8a7b8", 2)}/>`),
+    "digestive-sys": () => cuerpo(100, 10, .95, "", estomago(2, 46, .4) + `<path d="M-8 54 q-4 8 4 8 q10 0 10 6 q-2 6 -10 4" ${T("#e89aa8", 2.5)}/><path d="M0 18 v20" ${T("#e89aa8", 1.5)}/>`),
+    "immune-sys": () => `<path d="M100 28 l34 12 v24 q0 30 -34 44 q-34 -14 -34 -44 v-24 z" ${F(C.menta)}/>` + bacteria(52, 40, 20, "#a7a2b0") + bacteria(150, 100, -30, "#a7a2b0") + texto(100, 80, "+", { tam: 26, c: C.blanco }),
+    "muscle": () => `<path d="M30 96 H112" ${T("#e8b7a0", 18)}/><path d="M112 100 V44" ${T("#e8b7a0", 16)}/><circle cx="112" cy="38" r="11" ${F("#e8b7a0")}/><ellipse cx="78" cy="84" rx="26" ry="14" ${F("#e58c8a")}/><path d="M60 84 q18 -8 36 0" ${T("#c96a6a", 1.5)}/>` + estrellas([[80, 52, 8]]),
+    "bone": () => huesoT(100, 64, 80, -20),
+    "joint": () => huesoT(70, 44, 40, 40) + huesoT(124, 84, 40, 40) + `<circle cx="97" cy="64" r="12" ${F("none")} stroke="${C.acc}" stroke-width="2"/>`,
+    "tendon": () => huesoT(70, 70, 50, 0) + `<path d="M40 60 q30 -10 60 -2" ${F("none")} stroke="#e58c8a" stroke-width="12"/><path d="M100 58 q20 2 40 12" ${T("#f6ead6", 4)}/>` + `<circle cx="146" cy="72" r="8" ${F("#f6f0e6")} stroke="#d9cbb8"/>`,
+    "stretch": () => persona(100, 120, 1.1, { r: C.menta, largo: true, brazos: "arriba", cara: "relajada" }) + `<path d="M70 30 l-6 -6 M130 30 l6 -6" ${T(C.acc, 2)}/>`,
+    "blood": () => gotaS(80, 60, 2) + vaso2(140, 70, 14, 0, ROJO).replace(/<circle cx="140" cy="70" r="14"[^>]*\/>/, `<ellipse cx="140" cy="70" rx="14" ry="10" ${F(ROJO)}/>`).replace(/<circle[^>]*r="14"[^>]*\/>$/, "") + `<ellipse cx="140" cy="70" rx="5" ry="3" fill="#a53f58"/>`,
+    "vein": () => vaso2(100, 64, 30, 4, AZUL) + texto(100, 112, "vena", { tam: 9, c: AZUL }),
+    "artery": () => vaso2(100, 64, 30, 10, ROJO) + texto(100, 112, "arteria", { tam: 9, c: ROJO }),
+    "blood-pressure": () => persona(60, 120, 1, { r: C.lila, largo: true }) + `<rect x="74" y="72" width="18" height="12" rx="2" ${F("#4a4252")}/>` + `<path d="M92 78 q14 0 20 -12" ${T("#4a4252", 2)}/><rect x="112" y="40" width="50" height="34" rx="4" ${F(C.tinta)}/>` + texto(137, 56, "120/80", { tam: 9, c: C.menta }) + texto(137, 68, "mmHg", { tam: 6, c: C.blanco }),
+    "heart-rate": () => monitor(100, 56).replace(/<rect x="97"[^>]*\/>/, "") + corazonOrg(150, 96, .6) + texto(100, 100, "72 lpm", { tam: 10, c: C.acc }),
+    "pain": () => persona(100, 120, 1.1, { r: C.lila, largo: true, cara: "triste", brazos: "mano" }) + `<path d="M118 84 l8 -4 l-2 6 l8 -2" ${T(C.acc, 2)}/>` + `<path d="M128 74 l6 -6 M134 84 l8 0 M130 94 l6 6" ${T(C.acc, 2)}/>`,
+    "hurt": () => persona(80, 120, 1.05, { r: C.polar, p: P.pelo2, cara: "triste" }) + cuerpo(150, 20, .7, "knee") + curita(146, 86),
+    "dizzy": () => persona(100, 120, 1.1, { r: C.lila, largo: true, cara: "serio" }) + `<path d="M84 28 a16 6 0 1 0 32 0 a16 6 0 1 0 -32 0" ${T(C.acc, 1.5)}/>` + estrellas([[78, 22, 6], [122, 20, 6]]),
+    "swollen": () => cuerpo(80, 10, .95, "", `<ellipse cx="-8" cy="106" rx="10" ry="8" ${F("#e9a2a8")}/>`) + texto(140, 96, "!", { tam: 20, c: C.acc }) + `<path d="M116 104 q8 -4 12 0" ${T(C.acc, 2)}/>`,
+    "fever": () => persona(80, 120, 1.05, { r: C.lila, largo: true, cara: "triste" }) + sudor(98, 52) + termometro(150, 104, 40) + texto(150, 40, "39°", { tam: 11, c: C.acc }),
+    "patient": () => `<rect x="30" y="88" width="140" height="14" rx="4" ${F(C.polar)}/><rect x="36" y="78" width="30" height="12" rx="5" ${F(C.blanco)}/>` + persona(60, 100, .55, { r: C.lila, largo: true, cara: "relajada" }).replace(/^/, "") + doctora(150, 120, .9, { voltear: true }),
+    "appointment": () => calendario(30, 20, { t: "10:30", tam: 10 }) + hospital(140) + persona(90, 120, .9, { r: C.lila, largo: true }),
+    "examine": () => doctora(140, 120, 1, { voltear: true, brazos: "mano" }) + persona(64, 120, 1, { r: C.lila, largo: true, cara: "serio" }),
+    "diagnosis": () => doctora(56, 120, 1, { brazos: "mano", cara: "serio" }) + `<rect x="100" y="30" width="50" height="66" rx="3" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><rect x="114" y="24" width="22" height="8" rx="2" ${F("#a7a2b0")}/>` + texto(125, 52, "Dx:", { tam: 9, c: C.acc }) + `<path d="M108 62 h34 M108 72 h34 M108 82 h24" ${T("#cca1c9", 1.2)}/>`,
+    "prescription": () => receta(120, 64) + persona(56, 120, 1, { r: LAB, largo: true, brazos: "mano" }) + `<rect x="152" y="86" width="16" height="24" rx="3" ${F(C.acc)}/><rect x="150" y="82" width="20" height="6" rx="2" ${F(C.blanco)}/>`,
+    "left-side": () => cuerpo(100, 10, .95, "", `<rect x="-30" y="0" width="30" height="112" fill="${C.acc}" opacity=".18"/>`) + flecha(60, 60, 40, 60, C.acc) + texto(36, 80, "L", { tam: 12, c: C.acc }),
+    "upper": () => cuerpo(100, 10, .95, "upper"),
+    "lower": () => cuerpo(100, 10, .95, "lower"),
+    "inside": () => cuerpo(100, 10, .95, "", corazonOrg(-3, 38, .32) + pulmones(0, 40, .5).replace(/f1a9bd/g, "f1a9bd") ) + lupa(150, 46),
+    "between": () => huesoT(60, 64, 30, 90) + `<circle cx="100" cy="64" r="12" ${F(C.acc)} opacity=".5"/>` + huesoT(140, 64, 30, 90) + flecha(100, 100, 100, 82, C.acc),
+    // Gramática unidad 9 (comparativo / superlativo)
+    "u9-femur-a": () => huesoT(60, 56, 70, 90) + mayor(100, 64) + huesoT(140, 64, 46, 90) + texto(60, 116, "fémur", { tam: 8, c: C.tinta }) + texto(140, 116, "húmero", { tam: 8, c: C.tinta }),
+    "u9-femur-b": () => cuerpo(70, 10, .95, "", `<path d="M-7 68 L-8 90" ${T(C.acc, 8)}/>`) + numUno(150, 40) + huesoT(150, 84, 46, 90),
+    "u9-liver-a": () => corazonOrg(60, 64, 1.1) + texto(100, 64, "&lt;", { tam: 18, c: C.acc }) + higado(146, 64, 1.5),
+    "u9-liver-b": () => higado(100, 70, 2) + numUno(100, 26) + corazonOrg(40, 104, .6) + rinon(160, 104, .8) + estomago(170, 60, .6),
+    "u9-artery-a": () => vaso2(60, 64, 24, 9, ROJO) + mayor(100, 64) + vaso2(140, 64, 24, 3, AZUL),
+    "u9-artery-b": () => vaso2(100, 72, 30, 10, ROJO) + numUno(100, 26) + vaso2(36, 100, 10, 4, ROJO) + vaso2(164, 100, 12, 4, ROJO) + vaso2(160, 50, 8, 3, ROJO),
+    "u9-hard-a": () => calendario(24, 22, { t: "Ayer", tam: 9 }) + texto(52, 96, "😐", { tam: 1 }).slice(0, 0) + persona(56, 120, .7, { r: C.menta, largo: true, cara: "relajada" }) + texto(104, 70, "&lt;", { tam: 18, c: C.acc }) + persona(150, 120, .8, { r: C.menta, largo: true, cara: "serio" }) + sudor(160, 74) + calendario(128, 22, { t: "Hoy", tam: 9 }),
+    "u9-hard-b": () => [0, 1, 2, 3, 4].map(i => `<rect x="${30 + i * 30}" y="${100 - [14, 22, 18, 50, 26][i]}" width="20" height="${[14, 22, 18, 50, 26][i]}" rx="2" ${F(i === 3 ? C.acc : C.lila)}/>` + texto(40 + i * 30, 112, ["L", "M", "M", "J", "V"][i], { tam: 8, c: C.tinta })).join("") + numUno(130, 34),
+    "u9-skin-a": () => balanza(100, 100).replace(/rotate\([^)]*\)/, "rotate(-8 100 70)") + `<rect x="50" y="60" width="34" height="16" rx="4" ${F("#e9c7b0")}/>` + cerebro(136, 48, .8) + texto(100, 30, "piel > cerebro", { tam: 8, c: C.tinta }),
+    "u9-skin-b": () => cuerpo(100, 12, .9, "", `<g transform="scale(1)"><circle cx="0" cy="12" r="10.5" fill="none" stroke="${C.acc}" stroke-width="1.5"/><path d="M-16.5 28 Q0 23.5 16.5 28 L13.5 68.5 H-13.5 Z" fill="none" stroke="${C.acc}" stroke-width="1.5"/></g>`) + numUno(160, 40) + texto(160, 70, "kg", { tam: 12, c: C.acc }),
+    // Diálogo unidad 9
+    "dl-u9": () => hospital(170).replace(/<rect/, '<rect opacity=".9"') + doctora(120, 120, .95, { voltear: true, cara: "feliz", brazos: "mano" }) + persona(56, 120, .95, { r: C.lila, largo: true, cara: "serio" }),
 
     // Gramática unidad 1: lo permanente y lo temporal
     "u1-lives-living-a": () => casa(62) + arbol(146) + persona(110, 120, 1, { r: C.denim, largo: true }) + calendario(16, 14, { t: "10 años", hojas: 3, tam: 9 }),

@@ -90,5 +90,5 @@
 - [x] Inglés: unidad 1 ampliada (10 lecciones, 50 palabras, 2 ejemplos extra por palabra, diálogo «En la biblioteca» con comprensión/completar/hablar, dibujos nuevos) y ejercicio de parejas
 - [x] Inglés: unidades 2 y 3 ampliadas igual que la 1 (10 lecciones, ejemplos extra, diálogos «Una mañana apurada» y «En el café», dibujos en todas las palabras y la gramática)
 - [x] Inglés parte 2: unidades 4-10 completas (10 lecciones c/u, 3 ejemplos por palabra, gramática por contraste, bonus bíblico, diálogo): planes, emociones, universidad, papers y presentaciones, laboratorio, anatomía, electrónica y equipos médicos
-- [ ] Inglés: dibujos de vector para las unidades 9-10 (4 a 8 ya están; las demás con emojis y pista visible en la gramática)
+- [ ] Inglés: dibujos de vector para la unidad 10 (4 a 9 ya están; las demás con emojis y pista visible en la gramática)
 - [ ] Inglés: decidir para qué usar las gemas (comprar pétalos, etc.)
