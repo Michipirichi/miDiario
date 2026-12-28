@@ -52,12 +52,12 @@ CUQUI.forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; }); 
 // «poses»: caras con una versión propia de la prenda (ajustada a esa pose).
 // Una prenda puede venir en colores: el primero viene con la prenda; los demás se compran aparte.
 const ROPA = [
-  { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "celebrando", "durmiendo"],
-    poses: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "celebrando", "durmiendo"], colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
-  { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo", caras: ["serio", "feliz", "triste", "audifonos", "pensando"], poses: ["pensando"],
+  { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo"],
+    poses: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo"], colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
+  { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo", caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo"], poses: ["pensando", "juegos", "leyendo"],
     colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] }
 ];
-const V_ROPA = "?v=5";
+const V_ROPA = "?v=6";
 const imgRopa = (r, col, cara) => `icons/ropa-${r.id}-${col}${r.poses.includes(cara) ? "-" + cara : ""}.png${V_ROPA}`;
 const tieneRopa = (id) => compras("ropa:" + id) > 0;
 const tieneColor = (r, col) => tieneRopa(r.id) && (r.colores[0].id === col || compras("ropa:" + r.id + ":" + col) > 0);
@@ -237,7 +237,7 @@ function pintarTienda() {
     </div>
     <p class="en-ti-sec">Ropa de Cuqui</p>
     <div class="en-ropas">${ropa}</div>
-    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. El vestido se ve cuando Cuqui está sentado (serio, feliz, triste, pensando y con audífonos); la tiara, en todas sus poses.</p>
+    <p class="en-nota">Puede llevar algo en la cabeza y algo en el cuerpo a la vez. El vestido se ve cuando Cuqui está sentado (serio, feliz, triste, pensando, con audífonos, jugando y leyendo); la tiara, en todas sus poses.</p>
     <p class="en-nota">Ganas gemas en las lecciones, el bonus, los repasos y el memorice.</p>`;
   const v = $("v-tienda");
   v.querySelectorAll(".en-ti-btn[data-it]").forEach(b => b.addEventListener("click", () => comprar(b.dataset.it)));
