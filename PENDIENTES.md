@@ -95,8 +95,8 @@
 - [x] Inglés: ropa de Cuqui en la tienda: vestido (150 💎, rosa) con colores extra celeste, lila y amarillo (20 💎 c/u); ajustado con Python a la pose principal y a pensando
 - [x] Inglés: tiara para Cuqui (20 💎), ajustada con Python a las 8 poses; cabeza y cuerpo se combinan
 - [x] Inglés: vestido también en Cuqui jugando y leyendo (se borra donde va el control o el libro y vuelven las mangas)
-- [x] Ropa de Cuqui también en el inicio (solo la tiara: el vestido saludando quedaba extraño), Finanzas (billetera, encabezado y avisos) y Libros (cuqui-ropa.js común)
+- [x] Ropa de Cuqui también en el inicio (vestido saludando dibujado por Michi), Finanzas (billetera, encabezado y avisos) y Libros (cuqui-ropa.js común)
 - [x] Nueva Cuqui celebrando (sentada, brazos arriba, confeti), con vestido y tiara ajustados
 - [x] Vestido en Cuqui durmiendo: dibujado por Michi, extraído comparando con el Cuqui original
-- [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Saludando no quedó bien con Python (solo lleva la tiara)
+- [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Celebrando y saludando: vestido dibujado por Michi y extraído
 - [x] Inglés: memorice aparte del camino (7 mazos, 175 pares de vocabulario coloquial, chat, slang, phrasal verbs, abreviaciones académicas y falsos amigos; 2 gemas cada 20 pares)
