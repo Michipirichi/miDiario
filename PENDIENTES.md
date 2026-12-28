@@ -92,3 +92,4 @@
 - [x] Inglés parte 2: unidades 4-10 completas (10 lecciones c/u, 3 ejemplos por palabra, gramática por contraste, bonus bíblico, diálogo): planes, emociones, universidad, papers y presentaciones, laboratorio, anatomía, electrónica y equipos médicos
 - [x] Inglés: dibujos de vector en las 10 unidades (palabras, gramática y diálogos)
 - [ ] Inglés: decidir para qué usar las gemas (comprar pétalos, etc.)
+- [x] Inglés: memorice aparte del camino (7 mazos, 175 pares de vocabulario coloquial, chat, slang, phrasal verbs, abreviaciones académicas y falsos amigos; 2 gemas cada 20 pares)

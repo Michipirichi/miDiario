@@ -96,7 +96,7 @@ function svgFlor(p, tam) {
 }
 
 // ---------- Gemas y racha ----------
-function gemas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d|g|dl):/.test(k) ? (r.g || 0) : 0), 0); }
+function gemas() { return Object.entries(datos.regs).reduce((a, [k, r]) => a + (r && !r.borrado && /^(l|b|r|d|g|dl|m):/.test(k) ? (r.g || 0) : 0), 0); }
 function sumarDia(lecciones, g, repaso) {
   const k = "d:" + hoy(), d = reg(k) || { n: 0, g: 0 };
   poner(k, { n: (d.n || 0) + lecciones, g: (d.g || 0) + g, rep: !!(d.rep || repaso) });
@@ -125,7 +125,7 @@ $("st-flor").addEventListener("click", () => {
   aviso(f.p >= PETALOS ? "Tu flor está completa 🌸" : `Tienes ${f.p} de 6 pétalos. El próximo vuelve en ${Math.ceil(ms / 60000)} min (o al terminar un repaso).`, 3500);
 });
 $("st-racha").addEventListener("click", () => { const r = racha(); aviso(r.hoyOk ? `¡Racha de ${r.n} días! Hoy ya cumpliste ♥` : `Racha: ${r.n} días. Completa una lección hoy para sumar ♥`, 3200); });
-$("st-gemas").addEventListener("click", () => aviso(`Tienes ${gemas()} gemas 💎. Las ganas en lecciones, bonus y repasos.`, 3000));
+$("st-gemas").addEventListener("click", () => aviso(`Tienes ${gemas()} gemas 💎. Las ganas en lecciones, bonus, repasos y el memorice.`, 3000));
 
 // ---------- Repaso inteligente ----------
 function registrar(id, acerto) {
@@ -176,6 +176,8 @@ function mostrar(v) {
   document.querySelectorAll(".vista").forEach(s => s.hidden = s.id !== "v-" + v);
   document.body.classList.toggle("en-modo-lec", v === "leccion");
   if (v === "camino") pintarCamino();
+  if (v === "memo" && window.Memo) Memo.mazos();
+  if (v === "memojuego" && window.Memo) Memo.juego();
   window.scrollTo(0, v === "camino" ? (window._scrollCamino || 0) : 0);
 }
 function ir(v) { history.pushState({ v }, "", "#" + v); mostrar(v); }
