@@ -104,5 +104,6 @@
 - [x] Traje real en pensando y leyendo (dibujados por Michi); jugando, billetera y apuntes salen de leyendo
 - [x] Jardinera (150 💎 en el color que elijas; azul, rosado, amarillo, verde y morado), dibujada por Michi en 6 poses
 - [x] Sombrero vaquero (20 💎) y corona rebajada a 20 💎
+- [x] Blusa y falda (150 💎; blusa celeste, rosada o amarilla), dibujada por Michi en 6 poses
 - [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Celebrando y saludando: vestido dibujado por Michi y extraído
 - [x] Inglés: memorice aparte del camino (7 mazos, 175 pares de vocabulario coloquial, chat, slang, phrasal verbs, abreviaciones académicas y falsos amigos; 2 gemas cada 20 pares)
