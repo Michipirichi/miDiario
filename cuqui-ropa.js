@@ -1,0 +1,65 @@
+// ===== Ropa de Cuqui (se compra en la tienda de inglés) =====
+// Cada prenda es un PNG transparente con el mismo encuadre que las caras de Cuqui; solo se pone en las caras
+// donde calza. «poses»: caras con una versión propia de la prenda (ajustada a esa pose).
+// Una prenda puede venir en colores: el primero viene con la prenda; los demás se compran aparte.
+// Lo comprado y lo puesto se guarda con los datos de inglés («s:…» y «cq»), así que se sincroniza con ellos.
+// Cualquier <img data-cara="…"> de la página recibe a Cuqui con su ropa (CuquiRopa.armar()).
+const CuquiRopa = (() => {
+  const TODAS = ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo", "saludo", "finanzas", "libros"];
+  const ROPA = [
+    { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
+    { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo",
+      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "saludo", "finanzas", "libros"],
+      poses: ["pensando", "juegos", "leyendo", "saludo", "finanzas", "libros"],
+      colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] }
+  ];
+  const V = "?v=7";
+  // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
+  let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
+  const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
+  const compras = (it) => Object.entries(regs()).filter(([k, r]) => k.startsWith("s:") && r && !r.borrado && r.it === it).length;
+  const img = (r, col, cara) => `icons/ropa-${r.id}-${col}${r.poses.includes(cara) ? "-" + cara : ""}.png${V}`;
+  const tieneRopa = (id) => compras("ropa:" + id) > 0;
+  const tieneColor = (r, col) => tieneRopa(r.id) && (r.colores[0].id === col || compras("ropa:" + r.id + ":" + col) > 0);
+  // { cuerpo: "vestido:celeste", cabeza: "tiara:oro" } (antes: una sola prenda en «ropa» y «color»)
+  function guardado() {
+    const q = reg("cq") || {};
+    const z = Object.assign({}, q.z || {});
+    if (!q.z && q.ropa) z.cuerpo = q.ropa + ":" + (q.color || "");
+    return z;
+  }
+  // lo puesto (solo lo que tienes), de abajo hacia arriba
+  function puestas() {
+    const z = guardado();
+    return ["cuerpo", "cabeza"].map(zona => {
+      const [id, c] = String(z[zona] || "").split(":");
+      const r = ROPA.find(x => x.id === id && x.zona === zona); if (!r) return null;
+      const col = r.colores.some(x => x.id === c) ? c : r.colores[0].id;
+      return tieneColor(r, col) ? { r, col } : null;
+    }).filter(Boolean);
+  }
+  const cache = {};   // "vestido:celeste+tiara:oro:feliz" → imagen ya armada (data URL)
+  const clave = (ps, cara) => ps.filter(p => p.r.caras.includes(cara)).map(p => p.r.id + ":" + p.col).join("+") + ":" + cara;
+  function src(cara) { const k = clave(puestas(), cara); return (!k.startsWith(":") && cache[k]) || `icons/cuqui-${cara}.png`; }
+  function refrescar() { document.querySelectorAll("img[data-cara]").forEach(i => { const s = src(i.dataset.cara); if (i.getAttribute("src") !== s) i.src = s; }); }
+  // arma las imágenes (solo las caras pedidas, o todas las que la ropa usa) y actualiza la página
+  function armar(soloCaras) {
+    const ps = puestas();
+    if (!ps.length) { refrescar(); return Promise.resolve(); }
+    const cargar = (s) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = s; });
+    let caras = [...new Set(ps.flatMap(p => p.r.caras))];
+    if (soloCaras) caras = caras.filter(c => soloCaras.includes(c));
+    return Promise.all(caras.map(c => {
+      const k = clave(ps, c), capas = ps.filter(p => p.r.caras.includes(c));
+      if (cache[k]) return null;
+      return Promise.all([cargar(`icons/cuqui-${c}.png`)].concat(capas.map(p => cargar(img(p.r, p.col, c))))).then(([base, ...imgs]) => {
+        const cv = document.createElement("canvas"); cv.width = base.naturalWidth; cv.height = base.naturalHeight;
+        const cx = cv.getContext("2d"); cx.drawImage(base, 0, 0);
+        const lado = Math.min(cv.width, cv.height);
+        imgs.forEach(capa => cx.drawImage(capa, (cv.width - lado) / 2, 0, lado, lado));
+        cache[k] = cv.toDataURL("image/png");
+      }).catch(() => {});
+    })).then(refrescar);
+  }
+  return { ROPA, img, tieneRopa, tieneColor, guardado, puestas, src, armar, refrescar, usarDatos(f) { regs = f; } };
+})();

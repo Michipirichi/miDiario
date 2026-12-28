@@ -104,7 +104,7 @@
 
       <div class="greeting">
         <h1 id="greeting-text">Hola</h1>
-        <img class="greeting-cq" id="greeting-cq" src="icons/cuqui-saludo.png" alt="" aria-hidden="true">
+        <img class="greeting-cq" id="greeting-cq" data-cara="saludo" src="icons/cuqui-saludo.png" alt="" aria-hidden="true">
       </div>
       <p id="cumples" class="cumples" hidden></p>
 
@@ -141,7 +141,7 @@
         <span>Calendario</span>
       </button>
       <a class="tile t-juegos" id="tile-juegos" href="juegos.html">
-        <img class="tile-cq" src="icons/cuqui-juegos.png" alt="" aria-hidden="true">
+        <img class="tile-cq" data-cara="juegos" src="icons/cuqui-juegos.png" alt="" aria-hidden="true">
         <span class="tj-txt"><span>Juegos</span><small id="tile-juegos-sub">¿Quién soy? · personajes bíblicos</small></span>
         <svg class="tj-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </a>
@@ -156,7 +156,8 @@
   <script src="racha.js"></script>
   <script src="personajes.js"></script>
   <script src="juegos-comun.js?v=20261228g"></script>
-  <script src="app.js?v=20261226b"></script>
+  <script src="cuqui-ropa.js?v=20261228q"></script>
+  <script src="app.js?v=20261228q"></script>
   <script>
     Racha.chip(document.querySelector(".topbar"));
     // cuadro Juegos: cuántos personajes toca repasar hoy

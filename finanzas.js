@@ -31,11 +31,14 @@ let pend = leer("miDiario.fin.pend", { movs: [], config: [] });
 const vivos = () => Object.entries(movs).filter(([, m]) => m && !m.borrado);
 // ---------- Cuqui emergente: triste con un gasto, feliz con un ingreso, celebrando al pagar, diezmar o ahorrar ----------
 ["triste", "feliz", "celebrando"].forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });
+// Cuqui con la ropa que le compraste en la tienda de inglés (encabezado y avisos)
+const cqSrc = (cara) => typeof CuquiRopa !== "undefined" ? CuquiRopa.src(cara) : `icons/cuqui-${cara}.png`;
+if (typeof CuquiRopa !== "undefined") CuquiRopa.armar(["finanzas", "triste", "feliz", "celebrando"]);
 let tCuqui = 0;
 function cuquiSale(cara, texto) {
   let el = $("cuqui-pop");
   if (!el) { el = document.createElement("div"); el.id = "cuqui-pop"; el.className = "cuqui-pop"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
-  el.innerHTML = `<img src="icons/cuqui-${cara}.png" alt=""><span></span>`;
+  el.innerHTML = `<img src="${cqSrc(cara)}" alt=""><span></span>`;
   el.querySelector("span").textContent = texto;
   el.className = "cuqui-pop " + cara;
   void el.offsetWidth;

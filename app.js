@@ -84,7 +84,13 @@ function actualizarInicio() {
   document.getElementById("greeting-text").textContent =
     nombre ? `${saludo(ahora.getHours())}, ${nombre}` : saludo(ahora.getHours());
   const cqSaludo = document.getElementById("greeting-cq");   // de noche, Cuqui en pijama
-  if (cqSaludo) cqSaludo.src = saludo(ahora.getHours()) === "Buenas noches" ? "icons/cuqui-pijama.png" : "icons/cuqui-saludo.png";
+  if (cqSaludo) {
+    // de noche va en pijama (sin la ropa de la tienda); de día, con lo que lleve puesto
+    const cara = saludo(ahora.getHours()) === "Buenas noches" ? "pijama" : "saludo";
+    cqSaludo.dataset.cara = cara;
+    cqSaludo.src = typeof CuquiRopa !== "undefined" ? CuquiRopa.src(cara) : `icons/cuqui-${cara}.png`;
+    if (typeof CuquiRopa !== "undefined") CuquiRopa.armar(["saludo", "juegos"]);
+  }
 
   const fechaTexto = ahora.toLocaleDateString("es-CL", {
     weekday: "long", day: "numeric", month: "long"

@@ -47,59 +47,10 @@ function escenaDe(it, grande) {
 const CUQUI = ["serio", "feliz", "triste", "pensando", "audifonos", "celebrando", "leyendo", "durmiendo"];
 const CARA_EJ = { escuchar: "audifonos", dictado: "audifonos", hablar: "audifonos", escribir: "pensando", completar: "pensando", ordenar: "pensando" };
 CUQUI.forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });   // precargar las caras
-// ---------- Ropa de Cuqui (tienda) ----------
-// Cada prenda es un PNG transparente con el mismo encuadre que las caras; solo se pone en las caras donde calza.
-// «poses»: caras con una versión propia de la prenda (ajustada a esa pose).
-// Una prenda puede venir en colores: el primero viene con la prenda; los demás se compran aparte.
-const ROPA = [
-  { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo"],
-    poses: ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo"], colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
-  { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo", caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo"], poses: ["pensando", "juegos", "leyendo"],
-    colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] }
-];
-const V_ROPA = "?v=6";
-const imgRopa = (r, col, cara) => `icons/ropa-${r.id}-${col}${r.poses.includes(cara) ? "-" + cara : ""}.png${V_ROPA}`;
-const tieneRopa = (id) => compras("ropa:" + id) > 0;
-const tieneColor = (r, col) => tieneRopa(r.id) && (r.colores[0].id === col || compras("ropa:" + r.id + ":" + col) > 0);
-// Lo que lleva puesto Cuqui, por zona: { cuerpo: "vestido:celeste", cabeza: "tiara:oro" }
-// (antes se guardaba una sola prenda en «ropa» y «color»)
-function puestoGuardado() {
-  const q = reg("cq") || {};
-  const z = Object.assign({}, q.z || {});
-  if (!q.z && q.ropa) z.cuerpo = q.ropa + ":" + (q.color || "");
-  return z;
-}
-// la ropa puesta (solo lo que tienes; si no, Cuqui sale como siempre), de abajo hacia arriba
-function ropasPuestas() {
-  const z = puestoGuardado();
-  return ["cuerpo", "cabeza"].map(zona => {
-    const [id, c] = String(z[zona] || "").split(":");
-    const r = ROPA.find(x => x.id === id && x.zona === zona); if (!r) return null;
-    const col = r.colores.some(x => x.id === c) ? c : r.colores[0].id;
-    return tieneColor(r, col) ? { r, col } : null;
-  }).filter(Boolean);
-}
-const llevaPuesta = (r, col) => ropasPuestas().some(p => p.r.id === r.id && (!col || p.col === col));
-const ropaCache = {};   // "vestido:celeste+tiara:oro:feliz" → imagen ya armada (data URL)
-const claveRopa = (ps, cara) => ps.filter(p => p.r.caras.includes(cara)).map(p => p.r.id + ":" + p.col).join("+") + ":" + cara;
-function armarRopa() {
-  const ps = ropasPuestas();
-  if (!ps.length) return Promise.resolve();
-  const cargar = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
-  const caras = [...new Set(ps.flatMap(p => p.r.caras))];
-  return Promise.all(caras.map(c => {
-    const k = claveRopa(ps, c), capas = ps.filter(p => p.r.caras.includes(c));
-    if (ropaCache[k]) return null;
-    return Promise.all([cargar(`icons/cuqui-${c}.png`)].concat(capas.map(p => cargar(imgRopa(p.r, p.col, c))))).then(([base, ...imgs]) => {
-      const cv = document.createElement("canvas"); cv.width = base.naturalWidth; cv.height = base.naturalHeight;
-      const cx = cv.getContext("2d"); cx.drawImage(base, 0, 0);
-      const lado = Math.min(cv.width, cv.height);
-      imgs.forEach(capa => cx.drawImage(capa, (cv.width - lado) / 2, 0, lado, lado));
-      ropaCache[k] = cv.toDataURL("image/png");
-    }).catch(() => {});
-  })).then(() => document.querySelectorAll("img.en-cuqui[data-cara]").forEach(i => { i.src = cuquiSrc(i.dataset.cara); }));
-}
-function cuquiSrc(cara) { const ps = ropasPuestas(), k = claveRopa(ps, cara); return (!k.startsWith(":") && ropaCache[k]) || `icons/cuqui-${cara}.png`; }
+// ---------- Ropa de Cuqui (tienda): las prendas y el armado están en cuqui-ropa.js ----------
+CuquiRopa.usarDatos(() => datos.regs);
+const ROPA = CuquiRopa.ROPA, imgRopa = CuquiRopa.img, tieneRopa = CuquiRopa.tieneRopa, tieneColor = CuquiRopa.tieneColor;
+const puestoGuardado = CuquiRopa.guardado, ropasPuestas = CuquiRopa.puestas, cuquiSrc = CuquiRopa.src, armarRopa = () => CuquiRopa.armar();
 const cuquiImg = (cara, clase, id) => `<img ${id ? `id="${id}" ` : ""}class="en-cuqui ${clase || ""}" data-cara="${cara}" src="${cuquiSrc(cara)}" alt="Cuqui">`;
 armarRopa();
 // En los ejercicios sin dibujo, Cuqui hace la pregunta con un globo de diálogo
