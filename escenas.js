@@ -44,7 +44,7 @@ const Escenas = (() => {
   const hospital = (x) => g(x, 120, 1, `<rect x="-32" y="-70" width="64" height="70" rx="3" ${F(C.blanco)} stroke="#d8cfd8"/><rect x="-6" y="-62" width="12" height="28" ${F(C.acc)}/><rect x="-14" y="-54" width="28" height="12" ${F(C.acc)}/><rect x="-8" y="-20" width="16" height="20" rx="2" ${F(C.polar)}/>`);
   const arbol = (x, s = 1) => g(x, 120, s, `<rect x="-3" y="-34" width="6" height="34" ${F(C.cafe)}/><circle cy="-44" r="18" ${F(C.verde)}/><circle cx="-10" cy="-54" r="11" ${F(C.verde)}/>`);
   const sol = (x, y, r = 12) => `<circle cx="${x}" cy="${y}" r="${r}" ${F(C.sol)}/>`;
-  const luna = (x, y) => `<path d="M${x + 4} ${y - 12} A12 12 0 1 0 ${x + 4} ${y + 12} A9 9 0 1 1 ${x + 4} ${y - 12} Z" ${F(C.sol)}/>`;
+  const luna = (x, y) => `<path d="M${x + 3} ${y - 12} A12 12 0 0 0 ${x + 3} ${y + 12} A15 15 0 0 1 ${x + 3} ${y - 12} Z" ${F(C.sol)}/>`;
   const nube = (x, y) => `<g ${F(C.blanco)}><circle cx="${x}" cy="${y}" r="8"/><circle cx="${x + 10}" cy="${y - 4}" r="10"/><circle cx="${x + 21}" cy="${y}" r="8"/></g>`;
   function calendario(x, y, o = {}) {
     let h = "";
@@ -101,6 +101,51 @@ const Escenas = (() => {
   const estrellas = (pts, c) => pts.map(([x, y, t]) => texto(x, y, "★", { tam: t || 12, c: c || C.sol })).join("");
   const flecha = (x1, y1, x2, y2, c) => `<path d="M${x1} ${y1} L${x2} ${y2}" ${T(c || C.acc, 2.5)} stroke-dasharray="4 4"/><path d="M${x2} ${y2} l-7 -3 M${x2} ${y2} l-3 -7" ${T(c || C.acc, 2.5)}/>`;
   const sofa = (x) => `<rect x="${x - 30}" y="98" width="60" height="16" rx="6" ${F(C.libros)}/><rect x="${x - 34}" y="92" width="10" height="24" rx="4" ${F(C.libros)}/><rect x="${x + 24}" y="92" width="10" height="24" rx="4" ${F(C.libros)}/>`;
+
+  // ---------- Piezas extra (unidades 2 y 3) ----------
+  const despertador = (x, y, sonando) => `<circle cx="${x}" cy="${y}" r="12" ${F(C.acc)}/><circle cx="${x}" cy="${y}" r="9" ${F(C.blanco)}/><path d="M${x} ${y} v-6 M${x} ${y} h4" ${T(C.tinta, 1.6)}/><circle cx="${x - 9}" cy="${y - 11}" r="4" ${F(C.acc)}/><circle cx="${x + 9}" cy="${y - 11}" r="4" ${F(C.acc)}/><path d="M${x - 8} ${y + 11} l-3 5 M${x + 8} ${y + 11} l3 5" ${T(C.tinta, 2)}/>${sonando ? `<path d="M${x - 20} ${y - 10} q-4 10 0 20 M${x + 20} ${y - 10} q4 10 0 20" ${T(C.acc, 1.8)}/>` : ""}`;
+  const camisa = (x, y, c) => `<path d="M${x - 14} ${y - 10} l8 -6 h12 l8 6 l-5 7 l-4 -2 v19 h-14 v-19 l-4 2 z" ${F(c || C.polar)}/>`;
+  const platos = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="18" ry="4" ${F(C.blanco)} stroke="#d8c3d6"/><ellipse cx="${x}" cy="${y - 5}" rx="18" ry="4" ${F(C.blanco)} stroke="#d8c3d6"/><ellipse cx="${x}" cy="${y - 10}" rx="18" ry="4" ${F(C.blanco)} stroke="#d8c3d6"/><circle cx="${x + 20}" cy="${y - 20}" r="3" ${F(C.polar)}/><circle cx="${x + 26}" cy="${y - 26}" r="2" ${F(C.polar)}/><circle cx="${x + 14}" cy="${y - 28}" r="2.5" ${F(C.polar)}/>`;
+  const lavadora = (x) => `<rect x="${x - 20}" y="76" width="40" height="44" rx="4" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="2"/><circle cx="${x}" cy="102" r="12" ${F(C.polar)} stroke="#a9c3d9" stroke-width="3"/><circle cx="${x + 12}" cy="83" r="2" ${F(C.acc)}/>`;
+  const escoba = (x) => `<path d="M${x} 60 L${x + 8} 104" ${T(C.cafe, 3)}/><path d="M${x - 2} 104 h20 l-4 16 h-12 z" ${F(C.sol)}/>`;
+  const bolsaBasura = (x) => `<path d="M${x - 14} 120 q-4 -22 6 -30 l-3 -6 h22 l-3 6 q10 8 6 30 z" ${F(C.tinta)}/><path d="M${x - 4} 86 l4 -6 l4 6" ${T(C.tinta, 2)}/>`;
+  const botella = (x, y, c) => `<rect x="${x - 6}" y="${y - 26}" width="12" height="26" rx="4" ${F(c || C.polar)} opacity=".9"/><rect x="${x - 3}" y="${y - 32}" width="6" height="7" rx="1" ${F(C.acc)}/><rect x="${x - 6}" y="${y - 18}" width="12" height="7" ${F(C.blanco)}/>`;
+  const pesa = (x, y) => `<rect x="${x - 12}" y="${y - 2}" width="24" height="4" ${F(C.tinta)}/><rect x="${x - 18}" y="${y - 8}" width="6" height="16" rx="2" ${F(C.denim)}/><rect x="${x + 12}" y="${y - 8}" width="6" height="16" rx="2" ${F(C.denim)}/>`;
+  const checklist = (x, y, n = 3, hechos = 3) => { let h = `<rect x="${x - 18}" y="${y}" width="36" height="${12 + n * 10}" rx="3" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/>`; for (let i = 0; i < n; i++) { const yy = y + 10 + i * 10; h += `<rect x="${x - 13}" y="${yy - 4}" width="6" height="6" rx="1" ${F("none")} stroke="${"#cca1c9"}" stroke-width="1.3"/>${i < hechos ? `<path d="M${x - 12} ${yy - 1} l2 2 l4 -5" ${T(C.acc, 1.6)}/>` : ""}<path d="M${x - 4} ${yy - 1} h15" ${T("#d8c3d6", 1.5)}/>`; } return h; };
+  const papeles = (x, y, n = 4) => { let h = ""; for (let i = 0; i < n; i++) h += `<rect x="${x - 14 + (i % 2) * 2}" y="${y - (i + 1) * 4}" width="28" height="4" ${F(i % 2 ? "#f4ecef" : C.blanco)} stroke="#d8c3d6" stroke-width=".8"/>`; return h; };
+  const olla = (x, y, vapor) => `<rect x="${x - 18}" y="${y - 18}" width="36" height="18" rx="3" ${F("#a7a2b0")}/><rect x="${x - 21}" y="${y - 20}" width="42" height="5" rx="2" ${F("#8b8595")}/><rect x="${x - 26}" y="${y - 14}" width="6" height="3" ${F("#8b8595")}/><rect x="${x + 20}" y="${y - 14}" width="6" height="3" ${F("#8b8595")}/>${vapor ? `<path d="M${x - 6} ${y - 24} q4 -6 0 -12 M${x + 4} ${y - 24} q4 -6 0 -12" ${T(C.lila, 1.6)}/>` : ""}`;
+  const tabla = (x, y) => `<rect x="${x - 22}" y="${y - 8}" width="44" height="10" rx="3" ${F("#d9b98f")}/><path d="M${x + 6} ${y - 10} l16 -10" ${T("#a7a2b0", 4)}/><path d="M${x - 14} ${y - 10} h4 M${x - 6} ${y - 10} h4" ${T("#f0a35e", 4)}/>`;
+  const carro = (x) => `<path d="M${x - 24} 84 h6 l6 24 h26 l6 -18 h-36" ${T(C.tinta, 2.5)}/><circle cx="${x - 8}" cy="114" r="3.5" ${F(C.tinta)}/><circle cx="${x + 10}" cy="114" r="3.5" ${F(C.tinta)}/><rect x="${x - 10}" y="80" width="10" height="10" rx="1" ${F(C.menta)}/><rect x="${x + 2}" y="84" width="8" height="8" rx="1" ${F(C.rosa)}/>`;
+  const gondola = (x, vacia) => { let h = `<rect x="${x - 22}" y="40" width="44" height="80" rx="2" ${F("#e8dfe6")}/>`; const cs = [C.rosa, C.polar, C.menta, C.sol, C.lila]; [56, 80, 104].forEach((yy, f) => { h += `<rect x="${x - 22}" y="${yy}" width="44" height="3" ${F(C.cafe)}/>`; if (!vacia) for (let i = 0; i < 4; i++) h += `<rect x="${x - 19 + i * 10}" y="${yy - 12}" width="8" height="12" rx="1" ${F(cs[(i + f) % cs.length])}/>`; }); return h; };
+  const cajaReg = (x) => `<rect x="${x - 26}" y="92" width="52" height="28" rx="3" ${F(C.denim)}/><rect x="${x - 10}" y="78" width="20" height="14" rx="2" ${F(C.tinta)}/><rect x="${x - 7}" y="81" width="14" height="6" ${F(C.menta)}/>`;
+  const pizza = (x, y) => `<path d="M${x - 12} ${y - 14} L${x + 12} ${y - 14} L${x} ${y + 10} Z" ${F(C.sol)}/><path d="M${x - 13} ${y - 16} h26" ${T("#d9a95b", 4)}/><circle cx="${x - 4}" cy="${y - 8}" r="2.5" ${F(C.acc)}/><circle cx="${x + 4}" cy="${y - 6}" r="2.5" ${F(C.acc)}/><circle cx="${x}" cy="${y + 1}" r="2" ${F(C.acc)}/>`;
+  const horno = (x) => `<rect x="${x - 22}" y="72" width="44" height="48" rx="4" ${F("#b8b0bd")}/><rect x="${x - 16}" y="86" width="32" height="24" rx="3" ${F("#4a4252")}/><rect x="${x - 12}" y="96" width="24" height="3" ${F(C.sol)}/><circle cx="${x - 10}" cy="79" r="2.5" ${F(C.tinta)}/><circle cx="${x}" cy="79" r="2.5" ${F(C.tinta)}/><circle cx="${x + 10}" cy="79" r="2.5" ${F(C.tinta)}/>`;
+  const sarten = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="16" ry="6" ${F("#4a4252")}/><path d="M${x + 15} ${y} h16" ${T("#4a4252", 4)}/>`;
+  const huevo = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5" ${F(C.blanco)}/><circle cx="${x}" cy="${y}" r="3" ${F(C.sol)}/>`;
+  const microondas = (x, y) => `<rect x="${x - 22}" y="${y - 16}" width="44" height="28" rx="3" ${F("#b8b0bd")}/><rect x="${x - 18}" y="${y - 12}" width="26" height="20" rx="2" ${F("#4a4252")}/><rect x="${x + 11}" y="${y - 10}" width="6" height="4" ${F(C.menta)}/>`;
+  const plato = (x, y, comida) => `<ellipse cx="${x}" cy="${y}" rx="18" ry="5" ${F(C.blanco)} stroke="#d8c3d6"/>${comida === "vacio" ? "" : comida === "sopa" ? `<ellipse cx="${x}" cy="${y - 1}" rx="12" ry="3" ${F("#e8c39b")}/>` : comida === "ensalada" ? `<circle cx="${x - 5}" cy="${y - 4}" r="5" ${F("#8fbfa8")}/><circle cx="${x + 4}" cy="${y - 5}" r="5" ${F("#a9d0a0")}/><circle cx="${x}" cy="${y - 7}" r="3" ${F(C.acc)}/>` : `<ellipse cx="${x}" cy="${y - 4}" rx="10" ry="5" ${F("#d9a95b")}/><rect x="${x - 9}" y="${y - 6}" width="18" height="3" ${F("#8fbfa8")}/>`}`;
+  const carta = (x, y) => `<rect x="${x - 12}" y="${y - 18}" width="24" height="32" rx="3" ${F(C.denim)}/><rect x="${x - 8}" y="${y - 12}" width="16" height="2" ${F(C.blanco)}/><rect x="${x - 8}" y="${y - 6}" width="12" height="2" ${F(C.blanco)}/><rect x="${x - 8}" y="${y}" width="14" height="2" ${F(C.blanco)}/>`;
+  const bolsa = (x, c) => `<path d="M${x - 14} 96 h28 l3 24 h-34 z" ${F(c || C.libros)}/><path d="M${x - 6} 96 q0 -10 6 -10 q6 0 6 10" ${T(C.tinta, 1.8)}/>`;
+  const etiqueta = (x, y, t) => `<path d="M${x - 16} ${y - 9} h24 l8 9 l-8 9 h-24 z" ${F(C.sol)}/><circle cx="${x + 9}" cy="${y}" r="2" ${F(C.blanco)}/>${texto(x - 4, y + 4, t, { tam: 9, c: C.tinta })}`;
+  const tarjeta = (x, y) => `<rect x="${x - 14}" y="${y - 9}" width="28" height="18" rx="3" ${F(C.denim)}/><rect x="${x - 14}" y="${y - 4}" width="28" height="4" ${F(C.tinta)}/><rect x="${x - 10}" y="${y + 3}" width="8" height="3" ${F(C.sol)}/>`;
+  const billete = (x, y) => `<rect x="${x - 15}" y="${y - 8}" width="30" height="16" rx="2" ${F("#a9d0a0")}/><circle cx="${x}" cy="${y}" r="4" ${F("#7fb57a")}/>`;
+  const boleta = (x, y) => `<path d="M${x - 10} ${y - 18} h20 v34 l-3.3 -3 l-3.3 3 l-3.4 -3 l-3.3 3 l-3.3 -3 l-3.4 3 z" ${F(C.blanco)} stroke="#d8c3d6"/><path d="M${x - 6} ${y - 11} h12 M${x - 6} ${y - 5} h9 M${x - 6} ${y + 1} h12" ${T("#cca1c9", 1.5)}/>`;
+  const vestido = (x, y, c) => `<path d="M${x - 6} ${y - 18} h12 l2 8 l8 26 h-32 l8 -26 z" ${F(c || C.rosa)}/><path d="M${x} ${y - 18} v-5 q0 -3 3 -3" ${T(C.tinta, 1.5)}/>`;
+  const aji = (x, y) => `<path d="M${x - 14} ${y - 4} q12 -10 26 0 q-6 10 -26 4 z" ${F("#d9534f")}/><path d="M${x + 12} ${y - 4} q4 -4 2 -8" ${T("#7fb57a", 2.5)}/>`;
+  const hamburguesa = (x, y) => `<path d="M${x - 16} ${y - 8} q16 -16 32 0 z" ${F("#d9a95b")}/><rect x="${x - 17}" y="${y - 8}" width="34" height="4" rx="2" ${F("#8fbfa8")}/><rect x="${x - 16}" y="${y - 4}" width="32" height="5" rx="2" ${F("#8b5a3c")}/><rect x="${x - 16}" y="${y + 1}" width="32" height="5" rx="2" ${F("#d9a95b")}/>`;
+  const papas = (x, y) => `<path d="M${x - 8} ${y - 18} v-6 M${x - 3} ${y - 18} v-9 M${x + 2} ${y - 18} v-7 M${x + 7} ${y - 18} v-8" ${T(C.sol, 3)}/><path d="M${x - 10} ${y - 18} h20 l-3 18 h-14 z" ${F(C.acc)}/>`;
+  const manzana = (x, y, c) => `<circle cx="${x}" cy="${y}" r="7" ${F(c || "#d9534f")}/><path d="M${x} ${y - 7} q2 -4 5 -4" ${T("#7fb57a", 2)}/>`;
+  const zanahoria = (x, y) => `<path d="M${x - 3} ${y - 10} l6 0 l-3 18 z" ${F("#f0a35e")}/><path d="M${x} ${y - 10} l-3 -6 M${x} ${y - 10} l3 -6" ${T("#7fb57a", 2)}/>`;
+  const tupper = (x, y) => `<rect x="${x - 16}" y="${y - 12}" width="32" height="14" rx="3" ${F(C.polar)} opacity=".85"/><rect x="${x - 17}" y="${y - 15}" width="34" height="4" rx="2" ${F(C.denim)}/><circle cx="${x - 5}" cy="${y - 5}" r="3" ${F("#d9a95b")}/><circle cx="${x + 5}" cy="${y - 5}" r="3" ${F("#8fbfa8")}/>`;
+  const auto = (x, c) => `<path d="M${x - 18} 112 v-8 l6 -8 h20 l6 8 h4 v8 z" ${F(c || C.rosa)}/><rect x="${x - 9}" y="99" width="8" height="5" ${F(C.blanco)}/><rect x="${x + 2}" y="99" width="8" height="5" ${F(C.blanco)}/><circle cx="${x - 10}" cy="113" r="4" ${F(C.tinta)}/><circle cx="${x + 10}" cy="113" r="4" ${F(C.tinta)}/>`;
+  const celular = (x, y) => `<rect x="${x - 6}" y="${y - 11}" width="12" height="22" rx="2.5" ${F(C.tinta)}/><rect x="${x - 4}" y="${y - 8}" width="8" height="14" rx="1" ${F(C.polar)}/>`;
+  const helado = (x, y) => `<path d="M${x - 7} ${y - 6} l7 18 l7 -18 z" ${F("#e8c39b")}/><circle cx="${x}" cy="${y - 10}" r="8" ${F(C.rosa)}/><circle cx="${x + 2}" cy="${y - 17}" r="5" ${F(C.blanco)}/>`;
+  const lluvia = (x, y) => nube(x, y) + `<path d="M${x - 2} ${y + 12} l-3 8 M${x + 8} ${y + 12} l-3 8 M${x + 18} ${y + 12} l-3 8" ${T(C.denim, 2)}/>`;
+  const tazaVaso = (x, y) => `<path d="M${x - 7} ${y - 18} h14 l-2 18 h-10 z" ${F(C.blanco)} stroke="#d8c3d6"/><rect x="${x - 8}" y="${y - 21}" width="16" height="4" rx="1" ${F(C.cafe)}/><rect x="${x - 6}" y="${y - 12}" width="12" height="5" ${F(C.cafe)}/>`;
+  const mani = (x, y) => `<ellipse cx="${x - 3}" cy="${y}" rx="5" ry="4" ${F("#d9b98f")}/><ellipse cx="${x + 4}" cy="${y - 1}" rx="5" ry="4" ${F("#d9b98f")}/>`;
+  const tachado = (x, y, r = 16) => `<circle cx="${x}" cy="${y}" r="${r}" ${F("none")} stroke="${"#c9607a"}" stroke-width="3"/><path d="M${x - r * .7} ${y + r * .7} L${x + r * .7} ${y - r * .7}" ${T(C.acc, 3)}/>`;
+  const tienda = (x, t) => `<rect x="${x - 34}" y="54" width="68" height="66" rx="3" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="2"/><path d="M${x - 38} 54 h76 l-6 -12 h-64 z" ${F(C.acc)}/>${texto(x, 66, t, { tam: 9, c: C.tinta })}<rect x="${x - 26}" y="76" width="22" height="20" rx="2" ${F(C.polar)}/><rect x="${x + 4}" y="76" width="22" height="44" rx="2" ${F(C.polar)}/>`;
+  const mesero = (x, o = {}) => persona(x, 120, 1, Object.assign({ r: C.tinta, p: P.pelo2, brazos: "mano" }, o)) + `<rect x="${x + (o.voltear ? -30 : 22)}" y="${86}" width="9" height="12" rx="1" ${F(C.blanco)} stroke="#d8c3d6"/>`;
 
   // ---------- Escenas ----------
   const P = { pelo2: "#3d3446", rubio: "#d9a95b", gris: "#b8b0bd" };
@@ -166,6 +211,136 @@ const Escenas = (() => {
     "abroad": () => mundo(140, 62, 30) + avion(120, 30) + persona(56, 120, 1, { r: C.polar, largo: true, brazos: "mano" }) + maleta(84),
     // Diálogo de la unidad 1: en la biblioteca
     "dl-u1": () => estante(34, 52) + estante(140, 52) + mesa(100, 74) + libros(88, 90, 2) + laptop(116, 90) + persona(46, 120, 1, { r: C.polar, p: P.pelo2, brazos: "mano" }) + persona(156, 120, 1, { r: C.lila, largo: true, cara: "feliz", voltear: true }),
+
+    // ===== Unidad 2 · Rutina diaria =====
+    "wake-up": () => sol(170, 34) + cama(118) + persona(56, 120, 1, { r: C.lila, largo: true, cara: "sorpresa" }) + despertador(150, 62, true),
+    "get-up": () => sol(166, 30) + cama(130) + persona(64, 120, 1.05, { r: C.lila, largo: true, brazos: "arriba", cara: "relajada" }),
+    "snooze": () => cama(108) + persona(108, 100, .55, { r: C.lila, largo: true, cara: "dormida" }) + despertador(166, 76) + texto(166, 50, "+5", { tam: 13 }) + zzz(130, 60),
+    "get-dressed": () => persona(70, 120, 1.05, { r: C.rosa, largo: true, brazos: "mano" }) + camisa(108, 86, C.polar) + espejo(162),
+    "running-late": () => persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "sorpresa", brazos: "arriba" }) + reloj(140, 50, 8) + texto(162, 40, "!", { tam: 18 }) + `<path d="M30 96 h-14 M32 106 h-18" ${T("#d8c3d6", 2)}/>`,
+    "catch-bus": () => micro(130) + persona(70, 120, 1, { r: C.lila, largo: true, brazos: "saludo" }) + reloj(170, 40, 8),
+    "miss-bus": () => micro(150) + `<path d="M112 100 h-14 M112 108 h-20" ${T("#d8c3d6", 2)}/>` + persona(56, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + reloj(56, 30, 8),
+    "traffic-jam": () => auto(40, C.rosa) + auto(88, C.polar) + auto(136, C.menta) + micro(178) + nube(70, 30) + texto(120, 50, "!", { tam: 15 }),
+    "on-my-way": () => persona(52, 120, 1, { r: C.rosa, largo: true }) + celular(74, 92) + flecha(90, 104, 132, 104) + casa(166, .6),
+    "commute": () => micro(64) + persona(120, 120, 1, { r: C.lila, largo: true, brazos: "libro" }) + reloj(168, 40, 7) + flecha(30, 60, 70, 60, C.menta),
+    "dishes": () => persona(62, 120, 1, { r: C.menta, largo: true, brazos: "mano" }) + mesa(130, 54) + platos(124, 88),
+    "laundry": () => lavadora(128) + persona(62, 120, 1, { r: C.polar, largo: true, brazos: "mano" }) + camisa(170, 70, C.rosa),
+    "tidy-up": () => persona(70, 120, 1, { r: C.lila, largo: true }) + escoba(96) + caja(146, 120, 26) + libros(146, 99, 2),
+    "trash": () => persona(66, 120, 1, { r: C.denim, p: P.pelo2, brazos: "mano" }) + bolsaBasura(102) + puerta(160),
+    "errands": () => persona(56, 120, 1, { r: C.rosa, largo: true }) + checklist(100, 24, 3, 1) + tienda(158, "BANCO") + bolsa(96),
+    "hang-out": () => mesa(100, 52) + taza(90, 90) + taza(112, 90) + persona(50, 120, 1, { r: C.lila, largo: true, cara: "feliz" }) + persona(152, 120, 1, { r: C.menta, largo: true, p: P.rubio, cara: "feliz", voltear: true }),
+    "unwind": () => sofa(80) + persona(80, 112, .85, { r: C.lila, largo: true, cara: "relajada" }) + tv(160, 70) + taza(46, 96),
+    "stay-up": () => luna(168, 26) + mesa(118, 60) + laptop(118, 90) + persona(62, 120, 1, { r: C.denim, largo: true, cara: "serio" }) + reloj(150, 50, 2),
+    "fall-asleep": () => mesa(110, 70) + libros(96, 90, 3) + persona(130, 104, .7, { r: C.lila, largo: true, cara: "dormida" }) + zzz(150, 50) + luna(30, 26),
+    "get-rest": () => cama(110) + persona(110, 100, .55, { r: C.polar, largo: true, cara: "relajada" }) + zzz(142, 62) + luna(170, 26),
+    "every-other": () => persona(52, 120, 1, { r: C.menta, largo: true }) + `<rect x="90" y="30" width="88" height="62" rx="6" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><rect x="90" y="30" width="88" height="12" rx="5" ${F(C.lila)}/>` + [0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i => `<rect x="${96 + (i % 7) * 11.5}" y="${50 + Math.floor(i / 7) * 18}" width="8" height="12" rx="2" ${F(i % 2 ? "#f4e6ea" : C.acc)}/>`).join(""),
+    "once-while": () => persona(64, 120, 1.05, { r: C.rosa, largo: true, cara: "feliz", brazos: "mano" }) + helado(104, 90) + calendario(130, 24, { dias: 1 }),
+    "hardly-ever": () => tv(140, 70, "") + tachado(140, 68, 22) + persona(60, 120, 1, { r: C.lila, largo: true, brazos: "libro" }),
+    "used-to-ing": () => sol(160, 50, 14) + persona(76, 120, 1.05, { r: C.lila, largo: true, cara: "relajada" }) + reloj(130, 34, 6) + taza(118, 100),
+    "habit": () => persona(56, 120, 1, { r: C.menta, largo: true, cara: "feliz" }) + botella(96, 100, C.polar) + checklist(150, 30, 5, 4),
+    "work-out": () => persona(90, 120, 1.05, { r: C.acc, largo: true, brazos: "arriba", cara: "feliz" }) + pesa(90, 58) + botella(160, 120, C.polar),
+    "take-nap": () => sol(170, 26) + sofa(96) + persona(96, 112, .85, { r: C.lila, largo: true, cara: "dormida" }) + zzz(126, 56),
+    "enough-sleep": () => luna(170, 26) + cama(100) + persona(100, 100, .55, { r: C.polar, largo: true, cara: "relajada" }) + texto(40, 50, "8h", { tam: 16, c: C.acc }) + zzz(132, 64),
+    "drink-water": () => sol(166, 30) + persona(76, 120, 1.05, { r: C.menta, largo: true, brazos: "mano" }) + botella(110, 98, C.polar),
+    "take-break": () => mesa(132, 54) + laptop(126, 90) + taza(146, 90) + persona(62, 120, 1, { r: C.lila, largo: true, cara: "relajada", brazos: "arriba" }) + reloj(150, 40, 4),
+    "busy": () => persona(70, 120, 1, { r: C.denim, largo: true, cara: "serio" }) + papeles(130, 120, 8) + celular(170, 96) + reloj(140, 40, 10) + texto(52, 46, "!", { tam: 15 }),
+    "on-my-plate": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "sorpresa" }) + mesa(132, 56) + plato(132, 90, "vacio") + papeles(132, 88, 7),
+    "deadline": () => calendario(110, 24, { t: "Vie", tam: 12 }) + `<circle cx="132" cy="49" r="16" ${F("none")} stroke="#c9607a" stroke-width="2.5"/>` + reloj(170, 92, 11) + papeles(50, 120, 6) + texto(50, 80, "!", { tam: 15 }),
+    "plan-ahead": () => persona(60, 120, 1, { r: C.menta, largo: true, cara: "feliz" }) + checklist(112, 26, 4, 2) + calendario(150, 40, { dias: 3 }),
+    "put-off": () => sofa(70) + persona(70, 112, .85, { r: C.lila, largo: true, cara: "relajada" }) + papeles(150, 120, 9) + texto(150, 70, "después", { tam: 9, c: C.tinta }) + tv(160, 40),
+    "hand-in": () => persona(60, 120, 1, { r: C.lila, largo: true, brazos: "mano" }) + papeles(96, 92, 3) + persona(146, 120, 1, { r: C.tinta, p: P.gris, voltear: true }),
+    "show-up": () => puerta(110) + persona(110, 120, 1, { r: C.rosa, largo: true, brazos: "saludo", cara: "feliz" }) + texto(160, 50, "Hi!", { tam: 13 }),
+    "late-for": () => pizarra(146, 28, "9:00") + puerta(60) + persona(60, 120, 1, { r: C.lila, largo: true, cara: "sorpresa" }) + reloj(100, 40, 9),
+    "catch-up": () => persona(58, 120, 1, { r: C.lila, largo: true, brazos: "mano" }) + persona(146, 120, 1, { r: C.menta, largo: true, p: P.rubio, brazos: "mano", voltear: true }) + `<rect x="92" y="86" width="16" height="12" rx="1" ${F(C.acc)}/>` + calendario(80, 16, { dias: 5 }),
+    "study-for": () => persona(60, 120, 1, { r: C.lila, largo: true, brazos: "libro" }) + mesa(136, 52) + laptop(136, 90) + calendario(118, 24, { t: "Prueba", tam: 9 }),
+    "sleep-in": () => sol(150, 30, 14) + cama(104) + persona(104, 100, .55, { r: C.lila, largo: true, cara: "dormida" }) + reloj(40, 40, 10) + zzz(136, 64),
+    "go-out": () => luna(170, 24) + estrellas([[40, 24, 10], [120, 18, 9]]) + edificio(150, .7) + persona(56, 120, 1, { r: C.acc, largo: true, cara: "feliz" }) + persona(96, 120, 1, { r: C.polar, p: P.pelo2, cara: "feliz" }),
+    "stay-home": () => lluvia(130, 26) + casa(150, .8) + sofa(60) + persona(60, 112, .85, { r: C.lila, largo: true, cara: "relajada" }),
+    "up-to": () => persona(70, 120, 1.05, { r: C.rosa, largo: true }) + celular(94, 90) + burbuja(100, 24, texto(122, 42, "?", { tam: 15 }), { w: 44, h: 26, izq: true }),
+    "chill": () => sofa(100) + persona(100, 112, .85, { r: C.menta, largo: true, cara: "relajada" }) + taza(150, 96) + texto(150, 60, "♪", { tam: 14, c: C.lila }),
+    "how-day": () => luna(170, 24) + persona(60, 120, 1, { r: C.rosa, largo: true, brazos: "saludo" }) + persona(140, 120, 1, { r: C.lila, largo: true, p: P.rubio, cara: "serio", voltear: true }) + burbuja(24, 24, sol(44, 38, 6) + texto(56, 43, "?", { tam: 12 }), { w: 40, h: 26 }),
+    "exhausting": () => persona(80, 120, 1.05, { r: C.lila, largo: true, cara: "dormida" }) + papeles(130, 120, 6) + luna(166, 26) + `<path d="M106 48 q3 6 0 10 M112 52 q3 6 0 10" ${T(C.polar, 2)}/>`,
+    "productive": () => checklist(140, 24, 5, 5) + persona(70, 120, 1.05, { r: C.menta, largo: true, brazos: "arriba", cara: "feliz" }) + estrellas([[30, 40, 12], [104, 30, 10]]),
+    "long-day": () => sol(30, 28, 9) + flecha(46, 28, 150, 28, C.lila) + luna(170, 28) + persona(90, 120, 1.05, { r: C.lila, largo: true, cara: "triste" }) + reloj(150, 80, 9),
+    "so-far": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "feliz" }) + checklist(140, 26, 5, 2) + flecha(106, 60, 118, 46, C.menta),
+    // Gramática unidad 2 (antes / ahora)
+    "u2-wake-a": () => marcoRecuerdo(16, 18, 120, 106, cama(76) + persona(76, 100, .5, { r: C.lila, largo: true, cara: "dormida" })) + texto(76, 14, "antes", { tam: 10, c: C.lila }) + reloj(166, 50, 10),
+    "u2-wake-b": () => sol(160, 34) + persona(80, 120, 1.05, { r: C.lila, largo: true, cara: "feliz", brazos: "arriba" }) + reloj(140, 70, 6),
+    "u2-bus-a": () => marcoRecuerdo(16, 18, 120, 106, micro(76) + persona(40, 120, .6, { r: C.rosa, largo: true })) + texto(76, 14, "antes", { tam: 10, c: C.lila }) + `<circle cx="160" cy="110" r="9" ${F("none")} stroke="${"#4a4252"}" stroke-width="2.5"/><circle cx="184" cy="110" r="9" ${F("none")} stroke="${"#4a4252"}" stroke-width="2.5"/><path d="M160 110 l10 -14 l14 14 M170 96 h8" ${T(C.acc, 2.5)}/>`,
+    "u2-bus-b": () => micro(130) + persona(64, 120, 1, { r: C.rosa, largo: true, cara: "relajada" }) + calendario(150, 16, { dias: 8 }),
+    "u2-beach-a": () => marcoRecuerdo(16, 18, 140, 106, `<path d="M18 112 q30 -8 60 0 q30 -8 70 0" ${F(C.polar)}/>` + casa(110, .5) + persona(56, 116, .55, { r: C.menta, largo: true })) + texto(86, 14, "antes", { tam: 10, c: C.lila }),
+    "u2-beach-b": () => `<path d="M0 116 q40 -10 80 0 q40 -10 120 0 v4 h-200 z" ${F(C.polar)}/>` + casa(150, .65) + persona(64, 120, 1, { r: C.menta, largo: true, cara: "relajada" }) + sol(36, 28),
+    "u2-coffee-a": () => marcoRecuerdo(16, 30, 80, 80, taza(56, 90) + persona(56, 112, .5, { r: C.denim, p: P.pelo2 })) + texto(56, 26, "antes", { tam: 10, c: C.lila }) + persona(150, 120, 1, { r: C.denim, p: P.pelo2, brazos: "mano" }) + taza(178, 92) + texto(178, 72, "té", { tam: 9, c: C.tinta }),
+    "u2-coffee-b": () => luna(166, 26) + persona(74, 120, 1.05, { r: C.denim, p: P.pelo2, cara: "relajada", brazos: "mano" }) + taza(104, 94) + zzz(140, 70),
+    "u2-study-a": () => marcoRecuerdo(16, 18, 120, 106, persona(60, 120, .7, { r: C.lila, largo: true, brazos: "libro" }) + libros(104, 120, 3)) + texto(76, 14, "antes", { tam: 10, c: C.lila }),
+    "u2-study-b": () => mesa(100, 70) + libros(100, 90, 3) + persona(40, 120, .9, { r: C.lila, largo: true, cara: "feliz" }) + persona(160, 120, .9, { r: C.menta, p: P.rubio, cara: "feliz", voltear: true }) + persona(100, 86, .55, { r: C.polar, p: P.pelo2, cara: "feliz" }),
+    // Diálogo unidad 2
+    "dl-u2": () => sol(170, 26) + despertador(40, 40, true) + mesa(100, 50) + plato(96, 90) + taza(114, 90) + persona(52, 120, 1, { r: C.menta, largo: true, p: P.pelo2, brazos: "mano" }) + persona(152, 120, 1, { r: C.lila, largo: true, cara: "sorpresa", voltear: true }),
+
+    // ===== Unidad 3 · Comida y compras =====
+    "boil": () => olla(100, 96, true) + `<rect x="70" y="96" width="60" height="6" rx="2" ${F(C.tinta)}/><path d="M86 108 q4 -5 0 -10 M100 108 q4 -5 0 -10 M114 108 q4 -5 0 -10" ${T("#f0a35e", 2)}/>` + persona(36, 120, .9, { r: C.rosa, largo: true }),
+    "chop": () => mesa(118, 70) + tabla(118, 90) + persona(52, 120, 1, { r: C.menta, largo: true, brazos: "mano" }),
+    "stir": () => olla(116, 96, true) + `<path d="M126 70 L112 92" ${T(C.cafe, 3)}/>` + persona(54, 120, 1, { r: C.lila, largo: true, brazos: "mano" }),
+    "leftovers": () => tupper(110, 96) + plato(150, 104, "vacio") + persona(52, 120, 1, { r: C.rosa, largo: true }) + `<rect x="84" y="104" width="86" height="4" ${F(C.cafe)}/>`,
+    "run-out": () => `<rect x="110" y="64" width="26" height="40" rx="2" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="2"/><path d="M110 64 l13 -10 l13 10" ${F(C.polar)}/>` + texto(123, 90, "0", { tam: 14, c: C.acc }) + persona(60, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + taza(160, 104),
+    "id-like": () => persona(60, 120, 1, { r: C.rosa, largo: true, brazos: "saludo" }) + carta(104, 92) + mesero(158, { voltear: true }),
+    "check": () => mesa(100, 60) + taza(88, 90) + plato(116, 90, "vacio") + persona(44, 120, 1, { r: C.lila, largo: true, brazos: "saludo" }) + boleta(160, 60) + texto(160, 92, "$", { tam: 14, c: C.tinta }),
+    "order": () => persona(60, 120, 1, { r: C.menta, largo: true }) + carta(96, 92) + mesero(150, { voltear: true }),
+    "tip": () => mesa(100, 70) + taza(80, 90) + billete(112, 86) + corazon(140, 50, 1, C.rosa) + persona(40, 120, .9, { r: C.lila, largo: true, cara: "feliz" }),
+    "here-go": () => mesa(70, 50) + taza(70, 90) + texto(70, 60, "aquí", { tam: 10, c: C.tinta }) + tazaVaso(150, 100) + texto(150, 66, "llevar", { tam: 10, c: C.tinta }) + `<path d="M108 40 v80" ${T("#d8c3d6", 1.5)} stroke-dasharray="3 4"/>`,
+    "spicy": () => aji(130, 60) + persona(70, 120, 1.05, { r: C.rosa, largo: true, cara: "sorpresa" }) + texto(100, 50, "!!", { tam: 15 }) + `<path d="M150 40 q6 -8 0 -16 M160 44 q6 -8 0 -16" ${T("#d9534f", 2)}/>`,
+    "bland": () => mesa(120, 60) + plato(120, 90, "sopa") + persona(58, 120, 1, { r: C.lila, largo: true, cara: "serio" }) + texto(120, 60, "…", { tam: 18, c: C.tinta }),
+    "tasty": () => mesa(120, 60) + plato(120, 90) + persona(58, 120, 1, { r: C.rosa, largo: true, cara: "feliz" }) + estrellas([[100, 50, 12], [140, 44, 14]]),
+    "starving": () => persona(70, 120, 1.05, { r: C.lila, largo: true, cara: "triste" }) + mesa(140, 50) + plato(140, 90, "vacio") + texto(110, 50, "!", { tam: 16 }) + reloj(150, 40, 2),
+    "full": () => persona(70, 120, 1.05, { r: C.menta, largo: true, cara: "relajada" }) + mesa(140, 50) + plato(140, 90, "vacio") + torta(140, 62) + tachado(140, 50, 20),
+    "how-much": () => persona(56, 120, 1, { r: C.lila, largo: true, cara: "sorpresa" }) + vestido(120, 76, C.polar) + etiqueta(160, 54, "?"),
+    "on-sale": () => etiqueta(120, 40, "-50%") + bolsa(80, C.rosa) + bolsa(110, C.menta) + persona(160, 120, 1, { r: C.lila, largo: true, cara: "feliz", brazos: "arriba", voltear: true }),
+    "try-on": () => persona(76, 120, 1.05, { r: C.rosa, largo: true, cara: "feliz" }) + vestido(116, 80, C.lila) + espejo(166),
+    "out-stock": () => gondola(130, true) + persona(56, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + texto(130, 74, "✕", { tam: 20, c: C.acc }),
+    "bargain": () => etiqueta(130, 50, "$5") + vestido(100, 92, C.menta) + persona(160, 120, .95, { r: C.rosa, largo: true, cara: "feliz", voltear: true }) + estrellas([[60, 40, 14]]),
+    "cash-card": () => persona(56, 120, 1, { r: C.lila, largo: true, brazos: "mano" }) + tarjeta(112, 76) + billete(150, 96) + texto(132, 50, "?", { tam: 14 }),
+    "receipt": () => boleta(110, 70) + bolsa(160, C.libros) + persona(50, 120, 1, { r: C.menta, largo: true }),
+    "return": () => tienda(150, "TIENDA") + bolsa(90, C.rosa) + flecha(110, 80, 130, 80) + persona(46, 120, 1, { r: C.lila, largo: true }),
+    "refund": () => billete(120, 60) + billete(140, 74) + flecha(160, 100, 120, 100, C.menta) + persona(60, 120, 1, { r: C.rosa, largo: true, cara: "feliz" }),
+    "afford": () => persona(60, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + laptop(136, 86) + etiqueta(146, 54, "$$$") + `<rect x="80" y="96" width="16" height="12" rx="2" ${F(C.cafe)}/>`,
+    "grocery": () => tienda(130, "MARKET") + carro(46),
+    "aisle": () => gondola(44) + gondola(156) + persona(100, 120, 1, { r: C.lila, largo: true, cara: "serio" }) + texto(100, 34, "5", { tam: 14, c: C.tinta }),
+    "shopping-list": () => persona(52, 120, 1, { r: C.rosa, largo: true, brazos: "mano" }) + checklist(96, 40, 4, 2) + carro(156),
+    "checkout": () => cajaReg(120) + persona(52, 120, 1, { r: C.menta, largo: true }) + bolsa(160, C.rosa) + persona(178, 120, .8, { r: C.tinta, p: P.pelo2, voltear: true }),
+    "bottle-of": () => persona(66, 120, 1.05, { r: C.lila, largo: true, brazos: "mano" }) + botella(104, 104, C.polar) + gondola(160),
+    "slice": () => mesa(120, 60) + torta(110, 90) + plato(146, 90, "vacio") + `<path d="M140 86 l10 -4 v4 z" ${F(C.rosa)}/>` + persona(50, 120, 1, { r: C.rosa, largo: true, cara: "feliz" }),
+    "a-few": () => manzana(90, 100, "#e06a5a") + manzana(108, 104, "#e06a5a") + manzana(126, 100, "#e06a5a") + `<rect x="150" y="84" width="12" height="20" rx="3" ${F(C.blanco)} stroke="#d8c3d6"/><circle cx="153" cy="88" r="1" ${F(C.tinta)}/><circle cx="158" cy="88" r="1" ${F(C.tinta)}/>` + persona(46, 120, .9, { r: C.lila, largo: true }) + `<rect x="78" y="108" width="94" height="4" ${F(C.cafe)}/>`,
+    "how-many-much": () => huevo(100, 96) + huevo(118, 96) + huevo(109, 88) + `<rect x="140" y="62" width="22" height="34" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>` + texto(110, 60, "?", { tam: 16 }) + persona(50, 120, 1, { r: C.menta, largo: true, cara: "sorpresa" }) + `<rect x="82" y="100" width="94" height="4" ${F(C.cafe)}/>`,
+    "enough": () => mesa(100, 110) + [70, 100, 130].map(x => `<ellipse cx="${x}" cy="86" rx="10" ry="6" ${F("#d9a95b")}/>`).join("") + persona(40, 120, .8, { r: C.rosa, largo: true, cara: "feliz" }) + persona(100, 76, .5, { r: C.polar, p: P.pelo2 }) + persona(162, 120, .8, { r: C.menta, largo: true, voltear: true }),
+    "a-couple": () => persona(60, 120, 1, { r: C.lila, largo: true, brazos: "mano" }) + manzana(110, 90, "#e8d65a") + manzana(128, 92, "#e8d65a") + texto(120, 70, "2", { tam: 14, c: C.tinta }),
+    "recipe": () => `<path d="M90 70 l30 6 l30 -6 v34 l-30 6 l-30 -6 z" ${F(C.blanco)} stroke="#d8c3d6" stroke-width="1.5"/><path d="M120 76 v34 M96 82 h18 M96 90 h14 M126 84 h18 M126 92 h12" ${T("#cca1c9", 1.5)}/>` + olla(160, 120) + persona(46, 120, .9, { r: C.rosa, largo: true }),
+    "bake": () => horno(140) + persona(62, 120, 1, { r: C.menta, largo: true, brazos: "mano", cara: "feliz" }) + [128, 140, 152].map(x => `<circle cx="${x}" cy="97" r="4" ${F("#d9a95b")}/>`).join(""),
+    "fry": () => `<rect x="94" y="96" width="60" height="6" rx="2" ${F(C.tinta)}/>` + sarten(116, 92) + huevo(116, 89) + persona(52, 120, 1, { r: C.lila, largo: true, brazos: "mano" }),
+    "heat-up": () => microondas(130, 80) + plato(124, 80) + persona(54, 120, 1, { r: C.polar, largo: true }) + `<rect x="100" y="92" width="64" height="4" ${F(C.cafe)}/>` + texto(140, 50, "1:00", { tam: 9, c: C.tinta }),
+    "ingredients": () => huevo(70, 100) + `<rect x="92" y="78" width="20" height="26" rx="2" ${F(C.blanco)} stroke="#d8c3d6"/>` + `<path d="M124 104 v-18 q10 -8 20 0 v18 z" ${F("#e8dfd0")}/>` + manzana(162, 98) + zanahoria(46, 98) + `<rect x="30" y="104" width="150" height="4" ${F(C.cafe)}/>`,
+    "could-i-have": () => persona(56, 120, 1, { r: C.rosa, largo: true, brazos: "saludo" }) + mesero(150, { voltear: true }) + `<path d="M92 104 h12 l-2 16 h-8 z" ${F(C.polar)} opacity=".8"/>`,
+    "not-ordered": () => mesa(120, 60) + plato(120, 90) + persona(58, 120, 1, { r: C.lila, largo: true, cara: "sorpresa" }) + burbuja(80, 18, hamburguesa(98, 40), { w: 40, h: 30, izq: true }) + tachado(98, 33, 12),
+    "split-bill": () => boleta(100, 60) + `<path d="M100 38 v40" ${T(C.acc, 2)} stroke-dasharray="3 3"/>` + persona(50, 120, 1, { r: C.lila, largo: true, brazos: "mano" }) + persona(150, 120, 1, { r: C.polar, p: P.pelo2, brazos: "mano", voltear: true }),
+    "takeout": () => sofa(70) + persona(70, 112, .85, { r: C.lila, largo: true, cara: "feliz" }) + `<rect x="124" y="98" width="40" height="8" rx="1" ${F("#d9b98f")}/>` + bolsa(164, C.libros) + celular(130, 76),
+    "recommend": () => mesero(140, { voltear: true }) + carta(100, 80) + estrellas([[100, 50, 14]]) + persona(44, 120, .95, { r: C.rosa, largo: true }),
+    "healthy": () => persona(60, 120, 1.05, { r: C.menta, largo: true, cara: "feliz" }) + `<path d="M106 92 h44 q-4 18 -22 18 q-18 0 -22 -18 z" ${F(C.blanco)} stroke="#d8c3d6"/><circle cx="118" cy="90" r="6" ${F("#8fbfa8")}/><circle cx="130" cy="88" r="6" ${F("#a9d0a0")}/><circle cx="140" cy="91" r="4" ${F(C.acc)}/>` + manzana(168, 104),
+    "junk-food": () => hamburguesa(116, 90) + papas(150, 104) + persona(54, 120, 1, { r: C.lila, largo: true, cara: "sorpresa" }) + `<rect x="94" y="104" width="76" height="4" ${F(C.cafe)}/>`,
+    "vegetarian": () => zanahoria(100, 96) + `<circle cx="124" cy="92" r="10" ${F("#8fbfa8")}/>` + manzana(146, 98, "#7fb57a") + persona(52, 120, 1, { r: C.menta, largo: true, cara: "feliz" }) + texto(124, 60, "✓", { tam: 16, c: "#4f9a74" }) + `<rect x="84" y="104" width="80" height="4" ${F(C.cafe)}/>`,
+    "allergic": () => mani(124, 70) + tachado(124, 70, 18) + persona(60, 120, 1.05, { r: C.lila, largo: true, cara: "serio", brazos: "cruzados" }),
+    "cut-down": () => [0, 1, 2].map(i => `<rect x="${110 + i * 14}" y="64" width="11" height="11" rx="1" ${F(C.blanco)} stroke="#d8c3d6"/>`).join("") + flecha(140, 82, 140, 110, C.acc) + persona(60, 120, 1, { r: C.menta, largo: true, cara: "serio" }) + taza(168, 104),
+    // Gramática unidad 3 (like / would like)
+    "u3-coffee-a": () => taza(130, 92) + corazon(130, 56, 1.4) + persona(64, 120, 1, { r: C.rosa, largo: true, cara: "relajada" }),
+    "u3-coffee-b": () => `<rect x="110" y="88" width="80" height="32" rx="3" ${F(C.cafe)}/>` + mesero(160, { voltear: true }) + persona(64, 120, 1, { r: C.rosa, largo: true, brazos: "saludo" }) + taza(124, 88),
+    "u3-pizza-a": () => pizza(130, 70) + corazon(150, 40, 1) + persona(64, 120, 1, { r: C.lila, largo: true, cara: "feliz" }),
+    "u3-pizza-b": () => persona(64, 120, 1, { r: C.lila, largo: true, cara: "triste" }) + burbuja(84, 20, pizza(104, 42), { w: 40, h: 34, izq: true }) + reloj(160, 60, 1) + plato(150, 108, "vacio"),
+    "u3-tea-a": () => persona(60, 120, 1, { r: C.polar, p: P.pelo2 }) + burbuja(76, 22, taza(94, 44) + texto(106, 40, "?", { tam: 12 }), { w: 40, h: 28, izq: true }) + persona(150, 120, 1, { r: C.rosa, largo: true, voltear: true }),
+    "u3-tea-b": () => sofa(140) + persona(140, 112, .85, { r: C.rosa, largo: true, voltear: true }) + persona(60, 120, 1, { r: C.polar, p: P.pelo2, brazos: "mano", cara: "feliz" }) + taza(92, 94),
+    "u3-restaurant-a": () => tienda(120, "RESTAURANT") + corazon(120, 30, 1.2) + persona(40, 120, .9, { r: C.lila, largo: true, cara: "feliz" }),
+    "u3-restaurant-b": () => mesero(150, { voltear: true }) + persona(46, 120, 1, { r: C.lila, largo: true, brazos: "saludo" }) + persona(80, 120, .95, { r: C.polar, p: P.pelo2 }) + texto(112, 50, "2", { tam: 18, c: C.acc }),
+    "u3-shopping-a": () => persona(80, 120, 1.05, { r: C.acc, p: P.pelo2, cara: "feliz", brazos: "arriba" }) + bolsa(130, C.rosa) + bolsa(160, C.menta) + corazon(60, 40, 1),
+    "u3-shopping-b": () => persona(70, 120, 1.05, { r: C.acc, p: P.pelo2, brazos: "mano" }) + camisa(110, 86, C.menta) + espejo(166),
+    // Diálogo unidad 3
+    "dl-u3": () => mesa(100, 64) + taza(84, 90) + plato(110, 90) + persona(44, 120, 1, { r: C.polar, p: P.pelo2, cara: "feliz" }) + persona(158, 120, 1, { r: C.lila, largo: true, cara: "feliz", voltear: true }) + carta(100, 40),
 
     // Gramática unidad 1: lo permanente y lo temporal
     "u1-lives-living-a": () => casa(62) + arbol(146) + persona(110, 120, 1, { r: C.denim, largo: true }) + calendario(16, 14, { t: "10 años", hojas: 3, tam: 9 }),
