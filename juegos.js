@@ -168,9 +168,12 @@ function turno() {
 
 // ---------- Cuqui acompaña: da la consigna y reacciona ----------
 ["pensando", "leyendo", "feliz", "triste", "celebrando"].forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });
+// Cuqui con la ropa que le compraste en la tienda de inglés
+const cqSrc = (cara) => typeof CuquiRopa !== "undefined" ? CuquiRopa.src(cara) : `icons/cuqui-${cara}.png`;
+if (typeof CuquiRopa !== "undefined") CuquiRopa.armar(["pensando", "leyendo", "feliz", "triste", "celebrando", "serio", "durmiendo"]);
 function cuqui(cara, txt) {
   const q = $("jg-cq");
-  q.src = `icons/cuqui-${cara}.png`;
+  q.dataset.cara = cara; q.src = cqSrc(cara);
   if (txt != null) $("jg-cq-txt").textContent = txt;
   if (cara === "feliz" || cara === "triste") { q.classList.remove("salta"); void q.offsetWidth; q.classList.add("salta"); }
 }
@@ -281,7 +284,7 @@ function fin() {
   const s = sesion, total = s.lista.length;
   const crecieron = s.cambios.filter(c => c[1] === "planta" || c[1] === "arbol");
   $("v-fin").innerHTML = `<div class="jg-fin">
-      <img class="jg-fin-cq" src="icons/cuqui-${s.aciertos === total ? "celebrando" : "feliz"}.png" alt="Cuqui">
+      <img class="jg-fin-cq" data-cara="${s.aciertos === total ? "celebrando" : "feliz"}" src="${cqSrc(s.aciertos === total ? "celebrando" : "feliz")}" alt="Cuqui">
       <p class="jg-fin-tit">${s.aciertos} de ${total} correctos</p>
       <p class="jg-fin-sub">${s.puntos} punto${s.puntos === 1 ? "" : "s"}${s.repaso ? "" : " · juego libre (no cambia tu repaso)"}</p>
       ${crecieron.length ? `<p class="jg-fin-crec">Crecieron: ${crecieron.map(c => esc(c[0]) + " " + ETAPA[c[1]]).join(", ")}</p>` : ""}

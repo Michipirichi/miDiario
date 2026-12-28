@@ -142,3 +142,5 @@ body.juegos { font-family: var(--f-ui); background: var(--r-bg); color: var(--r-
 .jg-fin-cq { display: block; width: 150px; height: 150px; object-fit: contain; margin: 0 auto 6px; animation: jg-salta .6s ease 2; }
 
 .jg-pasaje { display: block; margin-top: 2px; font-weight: 600; opacity: .85; }
+
+a.jg-versos, a.jg-versos:visited { text-decoration: none; color: var(--r-tx); }

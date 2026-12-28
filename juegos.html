@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="biblia.css?v=20261226d">
-  <link rel="stylesheet" href="juegos.css?v=20261228g">
+  <link rel="stylesheet" href="juegos.css?v=20261228x">
   <script src="tema.js"></script>
 </head>
 <body class="juegos">
@@ -30,7 +30,7 @@
         <span class="jg-repaso-tit">Repaso de hoy</span>
         <span id="repaso-sub" class="jg-repaso-sub"></span>
         <span class="jg-repaso-btn">Empezar</span>
-        <img class="jg-repaso-cq" src="icons/cuqui-durmiendo.png" alt="">
+        <img class="jg-repaso-cq" data-cara="durmiendo" src="icons/cuqui-durmiendo.png" alt="">
       </button>
 
       <h2 class="h-sec">Juegos</h2>
@@ -45,18 +45,18 @@
       <button id="btn-mis" class="jg-link">Ver y editar personajes ›</button>
 
       <h2 class="h-sec">Versículos</h2>
-      <button id="btn-versos" class="jg-versos"><span class="jg-ic jg-cuqui"><img src="icons/cuqui-leyendo.png" alt=""></span><span class="jg-juego-txt"><b>Mis versículos</b><small id="versos-stats"></small></span><span class="jg-flecha">›</span></button>
+      <button id="btn-versos" class="jg-versos"><span class="jg-ic jg-cuqui"><img data-cara="leyendo" src="icons/cuqui-leyendo.png" alt=""></span><span class="jg-juego-txt"><b>Mis versículos</b><small id="versos-stats"></small></span><span class="jg-flecha">›</span></button>
       <div id="juegos-v" class="jg-lista-v"></div>
 
       <h2 class="h-sec">Inglés</h2>
-      <a href="ingles.html" class="jg-versos jg-ingles"><span class="jg-ic jg-cuqui"><img src="icons/cuqui-serio.png" alt=""></span><span class="jg-juego-txt"><b>Aprender inglés</b><small id="ingles-stats">Camino por unidades, con repaso</small></span><span class="jg-flecha">›</span></a>
+      <a href="ingles.html" class="jg-versos jg-ingles"><span class="jg-ic jg-cuqui"><img data-cara="serio" src="icons/cuqui-serio.png" alt=""></span><span class="jg-juego-txt"><b>Aprender inglés</b><small id="ingles-stats">Camino por unidades, con repaso</small></span><span class="jg-flecha">›</span></a>
     </section>
 
     <!-- Juego -->
     <section id="v-juego" class="vista" hidden>
       <div class="jg-progreso"><span id="jg-cuenta"></span><span id="jg-vale"></span></div>
       <div class="jg-barra"><i id="jg-barra"></i></div>
-      <div class="jg-cq-fila"><img id="jg-cq" class="jg-cq" src="icons/cuqui-pensando.png" alt="Cuqui"><div id="jg-cq-txt" class="jg-cq-globo"></div></div>
+      <div class="jg-cq-fila"><img id="jg-cq" class="jg-cq" data-cara="pensando" src="icons/cuqui-pensando.png" alt="Cuqui"><div id="jg-cq-txt" class="jg-cq-globo"></div></div>
       <div id="jg-pistas" class="jg-pistas"></div>
       <button id="jg-otra" class="jg-otra">Ver otra pista <small>(vale menos)</small></button>
       <div id="jg-resp"></div>
@@ -123,6 +123,7 @@
   <script src="versiculos.js"></script>
   <script src="personajes.js"></script>
   <script src="juegos-comun.js?v=20261228g"></script>
-  <script src="juegos.js?v=20261228g"></script>
+  <script src="cuqui-ropa.js?v=20261228w"></script>
+  <script src="juegos.js?v=20261228x"></script>
 </body>
 </html>
