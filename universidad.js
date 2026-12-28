@@ -15,6 +15,9 @@ const fmt = Uni.fmt, num = Uni.numero;
 // ---------- Cuqui según la nota: 1–3,9 triste · 4–4,9 serio · 5–5,9 feliz · 6–7 celebrando ----------
 const caraNota = (n) => n < 3.95 ? "triste" : n < 4.95 ? "serio" : n < 5.95 ? "feliz" : "celebrando";
 ["triste", "serio", "feliz", "celebrando"].forEach(c => { const i = new Image(); i.src = `icons/cuqui-${c}.png`; });
+// Cuqui con la ropa que le compraste en la tienda de inglés
+const cqSrc = (cara) => typeof CuquiRopa !== "undefined" ? CuquiRopa.src(cara) : `icons/cuqui-${cara}.png`;
+if (typeof CuquiRopa !== "undefined") CuquiRopa.armar(["universidad", "triste", "serio", "feliz", "celebrando"]).then(() => { try { pintarNotas(); } catch (e) {} });
 let tCuqui = 0;
 function cuquiNota(n) {
   if (n == null) return;
@@ -23,7 +26,7 @@ function cuquiNota(n) {
   let el = $("cuqui-pop");
   if (!el) { el = document.createElement("div"); el.id = "cuqui-pop"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
   el.className = "cuqui-pop " + cara;
-  el.innerHTML = `<img src="icons/cuqui-${cara}.png" alt=""><span></span>`;
+  el.innerHTML = `<img src="${cqSrc(cara)}" alt=""><span></span>`;
   el.querySelector("span").textContent = fmt(n) + " · " + txt;
   void el.offsetWidth;
   el.classList.add("ver");
@@ -344,7 +347,7 @@ function pintarNotas() {
   const p = Uni.promedios();
   $("pg-n").textContent = (p.global == null ? "—" : fmt2(p.global));
   const cqG = $("pg-cq");
-  if (cqG) { cqG.hidden = p.global == null; if (p.global != null) cqG.src = `icons/cuqui-${caraNota(p.global)}.png`; }
+  if (cqG) { cqG.hidden = p.global == null; if (p.global != null) cqG.src = cqSrc(caraNota(p.global)); }
   $("pg-s").textContent = p.n ? "Ponderado por créditos · " + p.n + (p.n === 1 ? " ramo" : " ramos") : "Pon tus notas finales en la Malla o aquí";
   $("pg-periodos").innerHTML = Object.entries(p.porPeriodo).filter(([per]) => per).sort((a, b) => b[0].localeCompare(a[0]))
     .map(([per, x]) => `<span>${esc(per)} · ${fmt(x.prom)}</span>`).join("");
@@ -449,7 +452,7 @@ function pintarRamo() {
   const notaRamo = c.final != null ? c.final : c.prom;
   ind.classList.toggle("con-cq", notaRamo != null);
   ind.innerHTML = `<b>${esc(tit)}</b>${txt ? `<span>${esc(txt)}</span>` : ""}` +
-    (notaRamo != null ? `<img class="ind-cq" src="icons/cuqui-${caraNota(notaRamo)}.png" alt="" aria-hidden="true">` : "");
+    (notaRamo != null ? `<img class="ind-cq" src="${cqSrc(caraNota(notaRamo))}" alt="" aria-hidden="true">` : "");
   // resumen
   const est = c.fase === "en-curso" && c.prom != null ? fmt(c.prom) : null;
   $("ramo-resumen").innerHTML = evals.length ? (c.final != null

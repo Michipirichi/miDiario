@@ -174,7 +174,7 @@ function pintarTienda() {
     else if (!tc) btn = `<button class="en-ti-btn" data-color="${r.id}" data-col="${ver}" ${g >= col.c ? "" : "disabled"}>Comprar · ${col.c} 💎</button>${g < col.c ? `<small class="en-ti-mot">Te faltan ${col.c - g}</small>` : ""}`;
     else btn = `<button class="en-ti-btn ${lleva ? "sec" : ""}" data-poner="${lleva ? "" : r.id}" data-quitar="${r.id}" data-col="${ver}">${lleva ? "Quitársela" : "Ponérsela"}</button>`;
     return `<div class="en-ropa${lleva ? " puesta" : ""}"><div class="en-ropa-ver"><img src="icons/cuqui-serio.png" alt=""><img src="${imgRopa(r, ver, "serio")}" alt=""></div>
-      <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(col.n.toLowerCase()) : ""}</b><small>${!tiene ? (r.colores.length > 1 ? `${r.c} 💎 con el color ${esc(r.colores[0].n.toLowerCase())}` : `${r.c} 💎`) : tc ? (lleva ? "Puesta" : "Es tuya") : `Color extra · ${col.c} 💎`}</small>
+      <b>${esc(r.n)}${r.colores.length > 1 ? " " + esc(col.n.toLowerCase()) : ""}</b><small>${r.c === 0 && !tiene ? "Gratis" : !tiene ? (r.colores.length > 1 ? `${r.c} 💎 con el color ${esc(r.colores[0].n.toLowerCase())}` : `${r.c} 💎`) : tc ? (lleva ? "Puesta" : r.c === 0 ? "Gratis por ahora" : "Es tuya") : `Color extra · ${col.c} 💎`}</small>
       <div class="en-ropa-cols" role="group" aria-label="Colores"${r.colores.length > 1 ? "" : " hidden"}>${r.colores.map(c => `<button class="en-ropa-col${c.id === ver ? " activo" : ""}" data-ver="${r.id}" data-col="${c.id}" style="--c:${c.hex}" aria-label="${esc(c.n)}${tieneColor(r, c.id) ? " (tuyo)" : ""}" aria-pressed="${c.id === ver}">${tieneColor(r, c.id) ? "✓" : ""}</button>`).join("")}</div>
       ${btn}</div>`;
   }).join("");

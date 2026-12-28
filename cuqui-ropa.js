@@ -5,22 +5,24 @@
 // Lo comprado y lo puesto se guarda con los datos de inglés («s:…» y «cq»), así que se sincroniza con ellos.
 // Cualquier <img data-cara="…"> de la página recibe a Cuqui con su ropa (CuquiRopa.armar()).
 const CuquiRopa = (() => {
-  const TODAS = ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo", "saludo", "finanzas", "libros"];
+  // caras con tiara (universidad lleva birrete; el bíblico, su manto: sin ropa)
+  const TODAS = ["serio", "feliz", "triste", "pensando", "audifonos", "juegos", "leyendo", "celebrando", "durmiendo", "saludo", "finanzas", "libros", "apuntes", "calendario", "trabajo"];
   const ROPA = [
     { id: "tiara", n: "Tiara", c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
-    { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo",
-      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo"],
-      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo"],
-      colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] }
+    // GRATIS POR AHORA para probar (precio normal: 150 💎 y 20 💎 cada color extra)
+    { id: "vestido", n: "Vestido", c: 0, zona: "cuerpo",
+      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
+      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
+      colores: [{ id: "rosa", n: "Rosa", c: 0, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 0, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 0, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 0, hex: "#f5e08f" }] }
   ];
-  const V = "?v=11";
+  const V = "?v=12";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
   const compras = (it) => Object.entries(regs()).filter(([k, r]) => k.startsWith("s:") && r && !r.borrado && r.it === it).length;
   const img = (r, col, cara) => `icons/ropa-${r.id}-${col}${r.poses.includes(cara) ? "-" + cara : ""}.png${V}`;
-  const tieneRopa = (id) => compras("ropa:" + id) > 0;
-  const tieneColor = (r, col) => tieneRopa(r.id) && (r.colores[0].id === col || compras("ropa:" + r.id + ":" + col) > 0);
+  const tieneRopa = (id) => { const r = ROPA.find(x => x.id === id); return (r && r.c === 0) || compras("ropa:" + id) > 0; };
+  const tieneColor = (r, col) => { const c = r.colores.find(x => x.id === col); return tieneRopa(r.id) && (r.colores[0].id === col || (c && c.c === 0) || compras("ropa:" + r.id + ":" + col) > 0); };
   // { cuerpo: "vestido:celeste", cabeza: "tiara:oro" } (antes: una sola prenda en «ropa» y «color»)
   function guardado() {
     const q = reg("cq") || {};
