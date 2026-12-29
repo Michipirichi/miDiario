@@ -223,6 +223,9 @@ function moverAro(e, i) {
 // por eso también se mira el botón mientras el lápiz flota sobre la hoja, y se puede empezar a borrar
 // con solo mover el lápiz apoyado y el botón apretado.
 let botonFlotando = false;
+// En la tablet de Michi (Chrome + S Pen), con el botón apretado llegan movimientos con buttons=1 y presión 0
+// (sin pointerdown); escribiendo normal siempre hay presión. Eso marca «botón apretado».
+const conBotonPen = (e) => (e.buttons & 34) !== 0 || ((e.buttons & 1) !== 0 && !(e.pressure > 0));
 const botonGoma = (e) => e.pointerType === "pen" && ((e.buttons & 34) !== 0 || (e.type === "pointerdown" && botonFlotando));
 let gomaImplicita = false;
 
@@ -322,18 +325,17 @@ hojasEl.addEventListener("pointermove", (e) => {
     arrastre.y = e.clientY; arrastre.x = e.clientX; arrastre.t = ahora;
     return;
   }
-  if (e.pointerType === "pen") botonFlotando = (e.buttons & 34) !== 0;
   if (e.pointerType === "pen" && punteroTrazo == null) {
-    const conBoton = botonFlotando;
+    botonFlotando = conBotonPen(e);
     const el = e.target.closest(".cz-hoja");
-    if (conBoton && e.pressure > 0 && el) {   // lápiz apoyado con el botón, sin «pointerdown»: empieza a borrar
+    if (botonFlotando && el) {   // lápiz apoyado con el botón, sin «pointerdown»: empieza a borrar
       punteroTrazo = e.pointerId; tipoTrazo = "pen"; gomaImplicita = true; recienCerrado = null;
       borrando = []; borrarEn(e, +el.dataset.i); moverAro(e, +el.dataset.i);
     }
     return;
   }
   if (e.pointerId !== punteroTrazo) return;
-  if (gomaImplicita && ((e.buttons & 34) === 0 || !e.pressure)) { terminar(e); return; }   // soltó el botón o levantó el lápiz
+  if (gomaImplicita && !conBotonPen(e)) { terminar(e); return; }   // soltó el botón o levantó el lápiz
   const i = trazo ? trazo.hoja : +e.target.closest(".cz-hoja")?.dataset.i;
   let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   if (!evs.length) evs = [e];
