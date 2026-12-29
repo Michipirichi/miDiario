@@ -1,7 +1,7 @@
 /* ===== Cuaderno a mano (usa las variables de biblia.css) ===== */
 [hidden] { display: none !important; }
-body.cuaderno { background: var(--r-s1); margin: 0; font-family: var(--f-ui); color: var(--r-tx); overscroll-behavior-y: none; }
-.cz-cab { position: sticky; top: 0; z-index: 10; background: var(--r-bg); border-bottom: 1px solid var(--r-s1); padding-top: env(safe-area-inset-top); }
+body.cuaderno { background: var(--r-s1); margin: 0; width: max-content; min-width: 100%; font-family: var(--f-ui); color: var(--r-tx); overscroll-behavior-y: none; }
+.cz-cab { position: sticky; top: 0; left: 0; width: 100vw; box-sizing: border-box; z-index: 10; background: var(--r-bg); border-bottom: 1px solid var(--r-s1); padding-top: env(safe-area-inset-top); }
 .cz-fila { display: flex; align-items: center; gap: 4px; padding: 6px 8px 2px; }
 .cz-ib { flex: none; width: 38px; height: 38px; border: 0; background: none; color: var(--r-tx); border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .cz-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -18,11 +18,11 @@ body.cuaderno { background: var(--r-s1); margin: 0; font-family: var(--f-ui); co
 .cz-grosor { flex: none; width: 30px; height: 30px; border: 0; background: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .cz-grosor i { display: block; border-radius: 50%; background: var(--r-tx); }
 .cz-grosor.activo { background: color-mix(in srgb, var(--r-sel) 55%, transparent); }
-.cz-hojas { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 8px 20px; }
+.cz-hojas { display: flex; flex-direction: column; align-items: safe center; gap: 14px; padding: 14px 8px 20px; width: max-content; min-width: 100%; box-sizing: border-box; touch-action: none; }
 .cz-hoja { position: relative; background: #fff; box-shadow: 0 1px 4px rgba(40, 35, 50, .18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .cz-hoja canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cz-hoja .cz-num { position: absolute; right: 8px; bottom: 6px; font-size: .68rem; color: #a9a3b3; pointer-events: none; }
-.cz-mas-hoja { display: block; margin: 0 auto 40px; border: 1.5px dashed var(--r-mu); background: transparent; color: var(--r-mu); font: 700 .95rem var(--f-ui); border-radius: 12px; padding: 12px 28px; }
+.cz-mas-hoja { display: block; position: sticky; left: calc(50vw - 60px); margin: 0 0 40px; border: 1.5px dashed var(--r-mu); background: transparent; color: var(--r-mu); font: 700 .95rem var(--f-ui); border-radius: 12px; padding: 12px 28px; }
 .cz-pista { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--r-tx); color: var(--r-bg); padding: 9px 16px; border-radius: 999px; font-size: .82rem; width: max-content; max-width: 90vw; text-align: center; z-index: 20; }
 .cz-seg { display: flex; gap: 6px; margin-bottom: 10px; }
 .cz-seg button { flex: 1; border: 1.5px solid var(--r-s1); background: none; color: var(--r-tx); border-radius: 10px; padding: 9px; font: 600 .9rem var(--f-ui); }
@@ -40,3 +40,10 @@ body.cuaderno { background: var(--r-s1); margin: 0; font-family: var(--f-ui); co
 }
 .cz-sub { margin: 6px 2px 6px; font: 600 .85rem var(--f-ui); color: var(--r-mu); }
 #cz-fondo[hidden], #cz-nueva[hidden] { display: none; }
+.cz-aro { position: fixed; left: 0; top: 0; z-index: 30; border-radius: 50%; border: 1.5px solid rgba(60, 55, 70, .55); background: rgba(255, 255, 255, .25); box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); pointer-events: none; }
+.cz-g-btn { flex: none; height: 32px; min-width: 44px; border: 0; background: color-mix(in srgb, var(--r-sel) 40%, transparent); border-radius: 9px; display: flex; align-items: center; gap: 6px; padding: 0 8px; cursor: pointer; color: var(--r-tx); font: 700 .78rem var(--f-ui); }
+.cz-g-btn i { display: block; border-radius: 50%; background: var(--r-tx); flex: none; }
+.cz-g-pop { position: fixed; z-index: 45; background: var(--r-bg); border-radius: 14px; box-shadow: 0 6px 24px rgba(40, 35, 50, .22); padding: 12px 14px 10px; width: min(300px, 86vw); }
+.cz-g-pop canvas { display: block; width: 100%; height: 56px; border-radius: 8px; background: #fff; }
+.cz-g-pop input { width: 100%; margin: 10px 0 2px; accent-color: var(--r-acc); }
+.cz-g-pop .cz-g-fila { display: flex; justify-content: space-between; font-size: .74rem; color: var(--r-mu); }

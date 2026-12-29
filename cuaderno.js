@@ -8,12 +8,17 @@ const $ = (id) => document.getElementById(id);
 const ANCHO = 612, ALTO = 792, CUADRO = 14.17;   // carta; cuadros de 5 mm
 const COLORES = ["#2b2733", "#d4537e", "#378add", "#1d9e75", "#d6453d", "#7f62c8", "#f2c230"];
 const GROSOR = { p: [1.4, 2.6, 4.4], d: [10, 16, 24], g: [8, 16, 28] };
+// grosor libre de cada herramienta (en puntos de la hoja): mínimo, máximo y paso de la barra
+const RANGO = { p: [0.6, 10, 0.2], d: [4, 40, 1], g: [4, 60, 1] };
 const params = new URLSearchParams(location.search);
 const ID = params.get("id"), CID = params.get("c");
 const CLAVE_AJ = "miDiario.cuaderno.ajustes";
 
 let doc = null, nombre = params.get("n") || "Cuaderno", pdfId = "";
 let aj = Object.assign({ h: "p", c: { p: 0, d: 6 }, g: { p: 1, d: 1, g: 1 }, dedo: false }, leerJSON(CLAVE_AJ, {}));
+if (!aj.gr) aj.gr = { p: GROSOR.p[aj.g.p] || 2.6, d: GROSOR.d[aj.g.d] || 16, g: GROSOR.g[aj.g.g] || 16 };   // antes eran 3 tamaños fijos
+const grosor = (h) => aj.gr[h];
+let zoom = 1;   // 1 = la hoja al ancho de la pantalla; se cambia pellizcando con dos dedos
 const deshacer = [], rehacer = [];
 
 function leerJSON(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
@@ -100,8 +105,8 @@ function fondo(ctx, hj, i) {
   const [W, H] = dims(i);
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
   if (hj.b) {   // página del original
-    const img = Base.fondoDe(i);
-    if (img) ctx.drawImage(img, 0, 0, W, H);
+    const img = Base.fondoDe(i) || Base.parecida(i);
+    if (img) { ctx.drawImage(img, 0, 0, W, H); if (!Base.fondoDe(i)) Base.pedir(i); }
     else { Base.pedir(i); ctx.fillStyle = "#b9adb8"; ctx.font = "14px Quicksand, sans-serif"; ctx.textAlign = "center"; ctx.fillText(Base.error || "Cargando página " + hj.b + "…", W / 2, H / 2); }
     return;
   }
@@ -121,8 +126,8 @@ function pintarHoja(i) {
   doc.hojas[i].s.filter(s => s.h !== "d").forEach(s => dibujarTrazo(ctx, s));
 }
 function medir() {
-  const ancho = Math.min(document.documentElement.clientWidth - 16, 860);
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const ancho = Math.round(Math.min(document.documentElement.clientWidth - 16, 860) * zoom);
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, 3200 / ancho);   // con mucho zoom, el lienzo no crece sin límite
   hojasDom.forEach((h, i) => {
     const [W, H] = dims(i);
     h.el.style.width = ancho + "px"; h.el.style.height = Math.round(ancho * H / W) + "px";
@@ -185,7 +190,7 @@ function pedirVivo() { if (!rafVivo) rafVivo = requestAnimationFrame(() => { raf
 
 function borrarEn(e, i) {
   const [x, y] = aHoja(e, i);
-  const rad = GROSOR.g[aj.g.g] / 2;
+  const rad = grosor("g") / 2;
   const s = doc.hojas[i].s;
   for (let k = s.length - 1; k >= 0; k--) {
     const t = s[k], c = caja(t);
@@ -205,12 +210,81 @@ function borrarEn(e, i) {
 
 // Botón lateral del S Pen (o la goma de otros lápices): mientras lo aprietas, borra, sin cambiar de herramienta
 let recienCerrado = null;
+// aro que muestra el tamaño de la goma bajo la punta
+const aro = document.createElement("div"); aro.className = "cz-aro"; aro.hidden = true; document.body.appendChild(aro);
+function moverAro(e, i) {
+  if (!hojasDom[i]) return;
+  const d = grosor("g") * hojasDom[i].el.getBoundingClientRect().width / dims(i)[0];
+  aro.style.width = aro.style.height = d + "px";
+  aro.style.transform = `translate(${e.clientX - d / 2}px, ${e.clientY - d / 2}px)`;
+  aro.hidden = false;
+}
 const botonGoma = (e) => e.pointerType === "pen" && (e.buttons & 34) !== 0;
 
 const hojasEl = $("cz-hojas");
+// ---------- Zoom: pellizcar con dos dedos ----------
+const toques = new Map(), ignorados = new Set();
+let pell = null, tipoTrazo = "";
+const ZMIN = 1, ZMAX = 3;
+function cortarConDedo() {   // un dedo que ya estaba dibujando o borrando deja de hacerlo al pellizcar
+  if (tipoTrazo !== "touch") return;
+  if (trazo) { const h = hojasDom[trazo.hoja], c = h.vivo.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, h.vivo.width, h.vivo.height); trazo = null; }
+  if (borrando) { if (borrando.length) { deshacer.push({ t: "borrar", l: borrando }); rehacer.length = 0; cambio(); } borrando = null; }
+  aro.hidden = true; punteroTrazo = null;
+}
+hojasEl.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "touch") return;
+  if (pell) { ignorados.add(e.pointerId); e.stopImmediatePropagation(); return; }
+  toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (toques.size !== 2 || (punteroTrazo != null && tipoTrazo === "pen")) return;   // con el lápiz escribiendo, los dedos son la palma
+  e.stopImmediatePropagation();
+  arrastre = null; if (inercia) { cancelAnimationFrame(inercia); inercia = 0; }
+  cortarConDedo();
+  const [a, b] = [...toques.values()];
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  let k = hojasDom.findIndex(h => { const r = h.el.getBoundingClientRect(); return m.y >= r.top && m.y <= r.bottom + 14; });
+  if (k < 0) k = 0;
+  const r = hojasDom[k].el.getBoundingClientRect(), rc = hojasEl.getBoundingClientRect();
+  pell = { ids: [...toques.keys()], d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, m0: m, m, z0: zoom, z: zoom, k, fx: (m.x - r.left) / r.width, fy: (m.y - r.top) / r.height };
+  hojasEl.style.transformOrigin = `${m.x - rc.left}px ${m.y - rc.top}px`;
+}, true);
+hojasEl.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "touch") return;
+  if (ignorados.has(e.pointerId)) { e.stopImmediatePropagation(); return; }
+  if (toques.has(e.pointerId)) toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!pell) return;
+  e.stopImmediatePropagation();
+  const [a, b] = pell.ids.map(id => toques.get(id));
+  if (!a || !b) return;
+  pell.z = Math.min(ZMAX, Math.max(ZMIN, pell.z0 * Math.hypot(a.x - b.x, a.y - b.y) / pell.d0));
+  pell.m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  hojasEl.style.transform = `translate(${pell.m.x - pell.m0.x}px, ${pell.m.y - pell.m0.y}px) scale(${pell.z / pell.z0})`;
+}, true);
+function soltarToque(e) {
+  if (e.pointerType !== "touch") return;
+  toques.delete(e.pointerId);
+  if (ignorados.delete(e.pointerId)) { e.stopImmediatePropagation(); return; }
+  if (!pell) return;
+  e.stopImmediatePropagation();
+  const p = pell; pell = null;
+  p.ids.forEach(id => { if (id !== e.pointerId && toques.has(id)) ignorados.add(id); });   // el otro dedo no empieza a mover ni a rayar
+  hojasEl.style.transform = ""; hojasEl.style.transformOrigin = "";
+  const cambia = Math.abs(p.z - zoom) > .01;
+  zoom = Math.abs(p.z - 1) < .06 ? 1 : p.z;
+  if (cambia) medir();
+  const r = hojasDom[p.k].el.getBoundingClientRect();
+  window.scrollBy(r.left + p.fx * r.width - p.m.x, r.top + p.fy * r.height - p.m.y);
+  if (cambia) aviso(Math.round(zoom * 100) + " %", 900);
+}
+hojasEl.addEventListener("pointerup", soltarToque, true);
+hojasEl.addEventListener("pointercancel", soltarToque, true);
+
 hojasEl.addEventListener("pointerdown", (e) => {
   const el = e.target.closest(".cz-hoja");
-  if (!el) return;
+  if (!el) {   // entre hojas o a los lados: el dedo mueve
+    if (e.pointerType === "touch" && !trazo && !borrando) { inercia = 0; arrastre = { id: e.pointerId, y: e.clientY, x: e.clientX, t: performance.now(), v: 0, vx: 0 }; }
+    return;
+  }
   const i = +el.dataset.i;
   if (e.pointerType === "pen") vioLapiz = true;
   const dibuja = e.pointerType === "pen" || e.pointerType === "mouse" || aj.dedo;
@@ -224,10 +298,10 @@ hojasEl.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "touch" && vioLapiz && !aj.dedo) return;   // la palma no raya
   e.preventDefault();
   try { el.setPointerCapture(e.pointerId); } catch (x) {}
-  punteroTrazo = e.pointerId;
+  punteroTrazo = e.pointerId; tipoTrazo = e.pointerType;
   recienCerrado = null;
-  if (aj.h === "g" || botonGoma(e)) { borrando = []; borrarEn(e, i); return; }
-  const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: GROSOR[aj.h][aj.g[aj.h]], p: [] };
+  if (aj.h === "g" || botonGoma(e)) { borrando = []; borrarEn(e, i); moverAro(e, i); return; }
+  const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: grosor(aj.h), p: [] };
   if (aj.h === "p" && e.pointerType === "pen") s.q = 1;
   trazo = { hoja: i, s, q: !!s.q };
   trazo.p = s.p;
@@ -247,7 +321,7 @@ hojasEl.addEventListener("pointermove", (e) => {
   const i = trazo ? trazo.hoja : +e.target.closest(".cz-hoja")?.dataset.i;
   let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   if (!evs.length) evs = [e];
-  if (borrando) { evs.forEach(ev => borrarEn(ev, Number.isFinite(i) ? i : 0)); return; }
+  if (borrando) { evs.forEach(ev => borrarEn(ev, Number.isFinite(i) ? i : 0)); moverAro(e, Number.isFinite(i) ? i : 0); return; }
   if (!trazo) return;
   if (botonGoma(e)) {
     const hoja = trazo.hoja;
@@ -255,6 +329,7 @@ hojasEl.addEventListener("pointermove", (e) => {
     cerrarTrazo();
     borrando = [];
     evs.forEach(ev => borrarEn(ev, hoja));
+    moverAro(e, hoja);
     return;
   }
   evs.forEach(ev => agregarPunto(ev, trazo.hoja));
@@ -270,6 +345,7 @@ function terminar(e) {
   }
   if (e.pointerId !== punteroTrazo) return;
   punteroTrazo = null;
+  aro.hidden = true;
   if (borrando) {
     if (borrando.length) { deshacer.push({ t: "borrar", l: borrando }); rehacer.length = 0; cambio(); }
     borrando = null;
@@ -328,18 +404,54 @@ function pintarHerr() {
   });
   const gr = $("cz-grosores");
   gr.innerHTML = "";
-  [0, 1, 2].forEach(k => {
-    const b = document.createElement("button");
-    b.className = "cz-grosor" + (aj.g[aj.h] === k ? " activo" : "");
-    b.setAttribute("aria-label", ["Fino", "Medio", "Grueso"][k]);
-    const d = [4, 7, 11][k];
-    b.innerHTML = `<i style="width:${d}px;height:${d}px"></i>`;
-    b.addEventListener("click", () => { aj.g[aj.h] = k; guardarAj(); pintarHerr(); });
-    gr.appendChild(b);
-  });
+  const b = document.createElement("button");
+  b.className = "cz-g-btn"; b.id = "cz-g-btn"; b.setAttribute("aria-label", "Grosor");
+  const [mn, mx] = RANGO[aj.h], d = 4 + 12 * (grosor(aj.h) - mn) / (mx - mn);
+  b.innerHTML = `<i style="width:${d}px;height:${d}px"></i>${fmtGrosor(aj.h)}`;
+  b.addEventListener("click", (ev) => { ev.stopPropagation(); abrirGrosor(); });
+  gr.appendChild(b);
   $("cz-dedo").setAttribute("aria-pressed", aj.dedo ? "true" : "false");
 }
-document.querySelectorAll(".cz-h").forEach(b => b.addEventListener("click", () => { aj.h = b.dataset.h; guardarAj(); pintarHerr(); }));
+document.querySelectorAll(".cz-h").forEach(b => b.addEventListener("click", () => { aj.h = b.dataset.h; guardarAj(); cerrarGrosor(); pintarHerr(); }));
+
+// ---------- Grosor: barra deslizante con vista previa del trazo ----------
+const fmtGrosor = (h) => { const v = grosor(h); return (v < 10 ? v.toFixed(1).replace(".", ",") : Math.round(v)) + ""; };
+let popG = null;
+function cerrarGrosor() { if (popG) { popG.remove(); popG = null; } }
+function vistaGrosor(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  // misma escala que la hoja en pantalla, para que el trazo se vea del tamaño que va a quedar
+  const k = hojasDom[0] ? hojasDom[0].el.getBoundingClientRect().width / dims(0)[0] : 1;
+  const ctx = cv.getContext("2d"), W = r.width / k, H = r.height / k;
+  ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (aj.h === "g") {   // la goma: un círculo de su tamaño real en la hoja
+    ctx.strokeStyle = "rgba(60,55,70,.6)"; ctx.lineWidth = 1 / k; ctx.fillStyle = "rgba(200,190,205,.25)";
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, grosor("g") / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    return;
+  }
+  const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: grosor(aj.h), q: aj.h === "p" ? 1 : 0, p: [] };
+  for (let t = 0; t <= 40; t++) { const x = W * .1 + W * .8 * t / 40; s.p.push(x, H / 2 + Math.sin(t / 40 * Math.PI * 2) * H * .18, .35 + .5 * Math.sin(t / 40 * Math.PI)); }
+  dibujarTrazo(ctx, s);
+}
+function abrirGrosor() {
+  if (popG) { cerrarGrosor(); return; }
+  const h = aj.h, [mn, mx, paso] = RANGO[h];
+  popG = document.createElement("div"); popG.className = "cz-g-pop";
+  popG.innerHTML = `<canvas></canvas><input type="range" min="${mn}" max="${mx}" step="${paso}" value="${grosor(h)}" aria-label="Grosor"><div class="cz-g-fila"><span>Fino</span><b id="cz-g-val"></b><span>Grueso</span></div>`;
+  document.body.appendChild(popG);
+  const bt = $("cz-g-btn").getBoundingClientRect();
+  popG.style.top = (bt.bottom + 8) + "px";
+  popG.style.left = Math.max(8, Math.min(window.innerWidth - popG.offsetWidth - 8, bt.left + bt.width / 2 - popG.offsetWidth / 2)) + "px";
+  const cv = popG.querySelector("canvas"), inp = popG.querySelector("input");
+  const pintar = () => { $("cz-g-val").textContent = fmtGrosor(h); vistaGrosor(cv); };
+  inp.addEventListener("input", () => { aj.gr[h] = +inp.value; pintar(); const b = $("cz-g-btn"); const d = 4 + 12 * (grosor(h) - mn) / (mx - mn); b.innerHTML = `<i style="width:${d}px;height:${d}px"></i>${fmtGrosor(h)}`; });
+  inp.addEventListener("change", guardarAj);
+  popG.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+  pintar();
+}
+document.addEventListener("pointerdown", () => cerrarGrosor());
 $("cz-dedo").addEventListener("click", () => {
   aj.dedo = !aj.dedo; guardarAj(); pintarHerr();
   aviso(aj.dedo ? "El dedo ahora dibuja. Para moverte, desliza fuera de la hoja o vuelve a tocar la manito." : "El dedo ahora mueve la hoja");
@@ -401,6 +513,7 @@ const Base = {
   },
   clave(i) { const h = hojasDom[i]; return doc.hojas[i].b + "@" + (h ? h.base.width : 0); },
   fondoDe(i) { if (this.img) return this.img; return this.cache.get(this.clave(i)) || null; },
+  parecida(i) { const b = doc.hojas[i].b + "@"; for (const [k, c] of this.cache) if (k.startsWith(b)) return c; return null; },
   pedir(i) {
     const hj = doc.hojas[i];
     if (!hj || !hj.b || this.img || !this.pdf || this.fondoDe(i)) return;
