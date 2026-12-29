@@ -13,37 +13,42 @@ const CuquiRopa = (() => {
     { id: "tiara", n: "Tiara", f: true, c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#f1cf7a" }] },
     { id: "vestido", n: "Vestido", c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
-      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "durmiendo", "celebrando", "saludo", "apuntes", "calendario", "trabajo", "universidad"],
       colores: [{ id: "rosa", n: "Rosa", c: 20, hex: "#f2a9bd" }, { id: "celeste", n: "Celeste", c: 20, hex: "#a9cdf0" }, { id: "lila", n: "Lila", c: 20, hex: "#c7b0ec" }, { id: "amarillo", n: "Amarillo", c: 20, hex: "#f5e08f" }] },
     // traje con capa: dibujado por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo; jugando, billetera y apuntes salen de leyendo
     { id: "traje", n: "Traje real", c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
-      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "azul", n: "Azul", c: 20, hex: "#2f3d6b" }, { id: "celeste", n: "Celeste", c: 20, hex: "#9cc7ea" }, { id: "verde", n: "Verde", c: 20, hex: "#2f6b4a" }] },
     // jardinera con polera: dibujada por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo
     { id: "jardinera", n: "Jardinera", f: true, c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
-      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "azul", n: "Azul", c: 20, hex: "#5f7fa8" }, { id: "rosado", n: "Rosado", nf: "Rosada", c: 20, hex: "#d99ab0" }, { id: "amarillo", n: "Amarillo", nf: "Amarilla", c: 20, hex: "#e6cf72" }, { id: "verde", n: "Verde", c: 20, hex: "#6fa77d" }, { id: "morado", n: "Morado", nf: "Morada", c: 20, hex: "#8e78b8" }] },
     // blusa y falda: dibujada por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo
     { id: "blusa", n: "Blusa y falda", f: true, c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
-      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "celeste", n: "Celeste", c: 20, hex: "#bcd3ef" }, { id: "rosado", n: "Rosado", nf: "Rosada", c: 20, hex: "#efbccd" }, { id: "amarillo", n: "Amarillo", nf: "Amarilla", c: 20, hex: "#f0e2a0" }] },
     // chaleco tejido y falda: dibujado por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo; el color va en la falda
     { id: "chaleco", n: "Chaleco y falda", c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
-      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "burdeo", n: "Burdeo", c: 20, hex: "#7d1d2a" }, { id: "celeste", n: "Celeste", c: 20, hex: "#8fb9dd" }, { id: "rosado", n: "Rosado", c: 20, hex: "#d98aa6" }, { id: "menta", n: "Menta", c: 20, hex: "#8fd6b8" }] },
     // tenida formal (camisa, saco y pantalón): dibujada por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo
     { id: "tenida", n: "Tenida formal", f: true, c: 150, zona: "cuerpo",
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
-      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "negro", n: "Saco negro", nf: "con saco negro", c: 20, hex: "#2a2a2a" }, { id: "beige", n: "Saco beige", nf: "con saco beige", c: 20, hex: "#d6c3ac" }] },
+    // chaqueta de jeans con polerón: dibujada por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo
+    { id: "jeans", n: "Chaqueta de jeans", f: true, c: 150, zona: "cuerpo",
+      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      colores: [{ id: "azul", n: "Azul", c: 0, hex: "#6f86a3" }] },
     { id: "corona", n: "Corona", f: true, c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] },
     { id: "sombrero", n: "Sombrero vaquero", c: 20, zona: "cabeza", aire: 0.86, caras: TODAS, poses: TODAS, colores: [{ id: "cafe", n: "Café", c: 0, hex: "#c4844f" }] }
   ];
-  const V = "?v=22";
+  const V = "?v=23";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
