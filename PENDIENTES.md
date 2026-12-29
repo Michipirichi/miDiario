@@ -108,5 +108,6 @@
 - [x] Chaleco y falda (150 💎; falda burdeo, celeste, rosada o menta), dibujado por Michi en 6 poses
 - [x] Tenida formal (150 💎; saco negro y pantalón beige, o al revés), dibujada por Michi en 6 poses
 - [x] Chaqueta de jeans con polerón (150 💎, un color), dibujada por Michi en 6 poses; feliz, triste y audífonos con capa propia ajustada en toda la ropa
+- [x] Camiseta y pantalón (150 💎; negra, azul marino, menta con jeans o naranja con jeans negros), dibujada por Michi en 6 poses
 - [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Celebrando y saludando: vestido dibujado por Michi y extraído
 - [x] Inglés: memorice aparte del camino (7 mazos, 175 pares de vocabulario coloquial, chat, slang, phrasal verbs, abreviaciones académicas y falsos amigos; 2 gemas cada 20 pares)

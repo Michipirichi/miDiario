@@ -45,10 +45,15 @@ const CuquiRopa = (() => {
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "azul", n: "Azul", c: 0, hex: "#6f86a3" }] },
+    // camiseta y pantalón: dibujada por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo
+    { id: "camiseta", n: "Camiseta y pantalón", f: true, c: 150, zona: "cuerpo",
+      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      colores: [{ id: "negra", n: "Negra", c: 20, hex: "#2f2c2f" }, { id: "marino", n: "Azul marino", c: 20, hex: "#26325c" }, { id: "menta", n: "Menta con jeans", c: 20, hex: "#96d6bc" }, { id: "naranja", n: "Naranja con jeans negros", c: 20, hex: "#ec8e3e" }] },
     { id: "corona", n: "Corona", f: true, c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] },
     { id: "sombrero", n: "Sombrero vaquero", c: 20, zona: "cabeza", aire: 0.86, caras: TODAS, poses: TODAS, colores: [{ id: "cafe", n: "Café", c: 0, hex: "#c4844f" }] }
   ];
-  const V = "?v=23";
+  const V = "?v=24";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
