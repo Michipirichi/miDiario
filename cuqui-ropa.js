@@ -54,9 +54,11 @@ const CuquiRopa = (() => {
     // boina (sin audífonos: se ve rara sobre el cintillo) y moño, dibujados por Michi sobre Cuqui serio
     { id: "boina", n: "Boina", f: true, c: 20, zona: "cabeza", caras: TODAS.filter(c => c !== "audifonos"), poses: TODAS.filter(c => c !== "audifonos"), colores: [{ id: "azul", n: "Azul marino", c: 5, hex: "#2f3552" }, { id: "rosado", n: "Rosado", nf: "Rosada", c: 5, hex: "#e6a3b8" }, { id: "celeste", n: "Celeste", c: 5, hex: "#9fc6e6" }, { id: "amarillo", n: "Amarillo", nf: "Amarilla", c: 5, hex: "#eedc8a" }, { id: "menta", n: "Menta", c: 5, hex: "#97d9bd" }, { id: "lila", n: "Lila", c: 5, hex: "#bba6e3" }] },
     { id: "mono", n: "Moño", c: 10, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "azul", n: "Azul marino", c: 5, hex: "#2f3552" }, { id: "rosado", n: "Rosado", nf: "Rosada", c: 5, hex: "#e6a3b8" }, { id: "celeste", n: "Celeste", c: 5, hex: "#9fc6e6" }, { id: "amarillo", n: "Amarillo", nf: "Amarilla", c: 5, hex: "#eedc8a" }, { id: "menta", n: "Menta", c: 5, hex: "#97d9bd" }, { id: "lila", n: "Lila", c: 5, hex: "#bba6e3" }] },
+    // cintillo de orejas de conejo: las orejas son altas, así que Cuqui se achica un poco (aire); sin audífonos ni durmiendo
+    { id: "orejas", n: "Orejas de conejo", f: true, c: 10, zona: "cabeza", aire: 0.84, caras: TODAS.filter(c => c !== "audifonos" && c !== "durmiendo"), poses: TODAS.filter(c => c !== "audifonos" && c !== "durmiendo"), colores: [{ id: "blanco", n: "Blancas", c: 0, hex: "#f6efe9" }] },
     { id: "sombrero", n: "Sombrero vaquero", c: 20, zona: "cabeza", aire: 0.86, caras: TODAS, poses: TODAS, colores: [{ id: "cafe", n: "Café", c: 0, hex: "#c4844f" }] }
   ];
-  const V = "?v=25";
+  const V = "?v=26";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
