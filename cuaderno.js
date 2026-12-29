@@ -158,9 +158,208 @@ function armarHojas() {
 window.addEventListener("resize", () => { clearTimeout(medir._t); medir._t = setTimeout(medir, 150); });
 
 // ---------------------------------------------------------------
+//  Formas: si terminas un trazo y dejas el lápiz quieto un segundo, se convierte en la forma perfecta
+//  (línea, flecha, círculo, óvalo, triángulo, rectángulo, cuadrado, polígonos de 5 a 8 lados, estrella y corazón)
+// ---------------------------------------------------------------
+const Formas = (() => {
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function largo(l, cerrado) { let s = 0; for (let i = 1; i < l.length; i++) s += dist(l[i - 1], l[i]); if (cerrado && l.length > 1) s += dist(l[l.length - 1], l[0]); return s; }
+  function rdp(l, eps) {   // simplifica una línea quedándose con las esquinas
+    if (l.length < 3) return l.slice();
+    const a = l[0], b = l[l.length - 1], L = dist(a, b);
+    let k = -1, dm = 0;
+    for (let i = 1; i < l.length - 1; i++) {
+      const d = L < 1e-6 ? dist(a, l[i]) : Math.abs((b[0] - a[0]) * (a[1] - l[i][1]) - (a[0] - l[i][0]) * (b[1] - a[1])) / L;
+      if (d > dm) { dm = d; k = i; }
+    }
+    if (dm <= eps) return [a, b];
+    return rdp(l.slice(0, k + 1), eps).slice(0, -1).concat(rdp(l.slice(k), eps));
+  }
+  function rdpCerrado(l, eps) {   // empieza en el punto más lejano del centro, para no partir una esquina
+    const c = centro(l); let k = 0, dm = -1;
+    l.forEach((p, i) => { const d = dist(p, c); if (d > dm) { dm = d; k = i; } });
+    const r = l.slice(k).concat(l.slice(0, k)); r.push(r[0]);
+    const v = rdp(r, eps); v.pop();
+    // junta vértices muy cercanos
+    const out = [];
+    v.forEach(p => { if (!out.length || dist(out[out.length - 1], p) > eps * 1.5) out.push(p); });
+    if (out.length > 2 && dist(out[0], out[out.length - 1]) <= eps * 1.5) out.pop();
+    return out;
+  }
+  const centro = (l) => { let x = 0, y = 0; l.forEach(p => { x += p[0]; y += p[1]; }); return [x / l.length, y / l.length]; };
+  function cajaDe(l) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; l.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 }; }
+  function area(l) { let s = 0; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+  function angulo(a, b, c) {   // ángulo interior en b (grados)
+    const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]];
+    const cs = (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(...u) * Math.hypot(...v)) || 1);
+    return Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI;
+  }
+  // ---- dibujar formas perfectas como lista de puntos ----
+  function muestrear(vs, cerrado, paso) {
+    const out = [], n = vs.length, segs = cerrado ? n : n - 1;
+    for (let i = 0; i < segs; i++) {
+      const a = vs[i], b = vs[(i + 1) % n], L = dist(a, b), m = Math.max(1, Math.ceil(L / paso));
+      for (let k = 0; k < m; k++) out.push([a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m]);
+    }
+    out.push(cerrado ? vs[0].slice() : vs[n - 1].slice());
+    return out;
+  }
+  function elipse(cx, cy, rx, ry, rot) {
+    const n = Math.max(48, Math.round((rx + ry) * .6)), l = [], c = Math.cos(rot || 0), s = Math.sin(rot || 0);
+    for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * 2 - Math.PI / 2, x = rx * Math.cos(t), y = ry * Math.sin(t); l.push([cx + x * c - y * s, cy + x * s + y * c]); }
+    return l;
+  }
+  function regular(cx, cy, r, n, rot) { const v = []; for (let k = 0; k < n; k++) { const t = rot + k / n * Math.PI * 2; v.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return v; }
+  function estrella(cx, cy, R, r, n, rot) { const v = []; for (let k = 0; k < n * 2; k++) { const t = rot + k / (n * 2) * Math.PI * 2, rr = k % 2 ? r : R; v.push([cx + rr * Math.cos(t), cy + rr * Math.sin(t)]); } return v; }
+  function corazon(b) {   // corazón clásico dentro de la caja
+    const l = [], n = 90;
+    for (let k = 0; k <= n; k++) {
+      const t = k / n * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(t), 3), y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      l.push([x, y]);
+    }
+    const c = cajaDe(l);
+    return l.map(p => [b.x0 + (p[0] - c.x0) / c.w * b.w, b.y0 + (p[1] - c.y0) / c.h * b.h]);
+  }
+  function cruzado(v) {   // ¿algún lado del polígono cruza a otro?
+    const n = v.length, cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const a = v[i], b = v[(i + 1) % n], c = v[j], d = v[(j + 1) % n];
+      if (cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0) return true;
+    }
+    return false;
+  }
+  // ---- reconocer ----
+  function reconocer(pts) {
+    // fuera el temblor del final (el segundo que dejaste el lápiz quieto)
+    const ult = pts[pts.length - 1];
+    let e = pts.length - 1; while (e > 1 && dist(pts[e - 1], ult) < 4) e--;
+    pts = pts.slice(0, e + 1);
+    if (pts.length < 4) return null;
+    const b = cajaDe(pts), diag = Math.hypot(b.w, b.h);
+    if (diag < 8) return null;
+    const L = largo(pts), ini = pts[0], fin = pts[pts.length - 1];
+    let cerrado = dist(ini, fin) < Math.max(12, .22 * diag) && L > 1.8 * diag;
+    if (!cerrado && L > 1.8 * diag) {   // el final se pasó del comienzo: se corta lo que sobra
+      let j = -1, dm = Infinity, acc = 0;
+      for (let i = 1; i < pts.length && acc < .3 * L; i++) { acc += dist(pts[i - 1], pts[i]); const d = dist(pts[i], fin); if (d < dm) { dm = d; j = i; } }
+      if (dm < Math.max(12, .15 * diag)) { pts = pts.slice(j); cerrado = true; }
+    }
+    if (!cerrado) {
+      if (dist(ini, fin) / L > .9) return { n: "Línea", p: muestrear([ini, fin], false, 3) };
+      // flecha: un trazo largo y después la punta dibujada cerca de su extremo
+      const v = rdp(pts, .06 * diag);
+      if (v.length >= 4) {
+        let k = 1, best = 0;
+        for (let i = 1; i < v.length; i++) { const d = dist(v[i - 1], v[i]); if (d > best) { best = d; k = i; } }
+        if (k === 1) {
+          const tip = v[1], cola = v[0], resto = v.slice(2);
+          if (resto.every(p => dist(p, tip) < .5 * best)) {
+            const ang = Math.atan2(tip[1] - cola[1], tip[0] - cola[0]), lp = Math.min(.3 * best, Math.max(...resto.map(p => dist(p, tip))) * 1.1);
+            const ba = [tip[0] - lp * Math.cos(ang - .45), tip[1] - lp * Math.sin(ang - .45)], bb = [tip[0] - lp * Math.cos(ang + .45), tip[1] - lp * Math.sin(ang + .45)];
+            return { n: "Flecha", p: muestrear([cola, tip, ba], false, 3).concat(muestrear([tip, bb], false, 3)) };
+          }
+        }
+      }
+      return null;
+    }
+    const cuerpo = pts.slice();
+    const c = centro(cuerpo), A = area(cuerpo), lleno = A / (b.w * b.h || 1);
+    // corazón: muesca arriba al centro y punta abajo al centro
+    {
+      const cx = b.x0 + b.w / 2, banda = b.w * .05;
+      const arriba = cuerpo.filter(p => Math.abs(p[0] - cx) < banda && p[1] < b.y0 + b.h * .5);
+      const abajo = cuerpo.reduce((m, p) => p[1] > m[1] ? p : m, cuerpo[0]);
+      const lobI = cuerpo.filter(p => p[0] < cx - b.w * .15).reduce((m, p) => Math.min(m, p[1]), Infinity);
+      const lobD = cuerpo.filter(p => p[0] > cx + b.w * .15).reduce((m, p) => Math.min(m, p[1]), Infinity);
+      if (arriba.length) {
+        const muesca = Math.min(...arriba.map(p => p[1]));
+        if (muesca - b.y0 > b.h * .08 && Math.abs(lobI - lobD) < b.h * .2 && muesca - Math.max(lobI, lobD) > b.h * .07 && Math.abs(abajo[0] - cx) < b.w * .2 && lleno > .45 && lleno < .8)
+          return { n: "Corazón", p: corazon(b) };
+      }
+    }
+    // óvalo o círculo: los puntos quedan a la misma «distancia relativa» del centro
+    const ec = [b.x0 + b.w / 2, b.y0 + b.h / 2], rx = b.w / 2, ry = b.h / 2;
+    const dev = cuerpo.reduce((s, p) => s + Math.abs(Math.hypot((p[0] - ec[0]) / rx, (p[1] - ec[1]) / ry) - 1), 0) / cuerpo.length;
+    let v = rdpCerrado(cuerpo, .07 * diag);
+    // quita «esquinas» que en realidad son casi rectas
+    for (let k = 0; k < 3 && v.length > 3; k++) v = v.filter((p, i) => angulo(v[(i - 1 + v.length) % v.length], p, v[(i + 1) % v.length]) < 160);
+    // ¿se parece más a una elipse o al polígono de sus esquinas?
+    const rm = (rx + ry) / 2, errEl = dev * rm;
+    const aSeg = (p, a, b2) => { const dx = b2[0] - a[0], dy = b2[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+    const errPol = v.length >= 3 ? cuerpo.reduce((s2, p) => s2 + Math.min(...v.map((a, i) => aSeg(p, a, v[(i + 1) % v.length]))), 0) / cuerpo.length : Infinity;
+    if (dev < .14 && errEl < errPol * (v.length >= 7 ? 2.8 : v.length === 6 ? 1.5 : 1) && lleno > .66) {
+      if (Math.max(rx, ry) / Math.min(rx, ry) < 1.2) { const r = (rx + ry) / 2; return { n: "Círculo", p: elipse(ec[0], ec[1], r, r) }; }
+      return { n: "Óvalo", p: elipse(ec[0], ec[1], rx, ry) };
+    }
+    if (errPol > .06 * diag || cruzado(v)) return null;   // no calza con ninguna forma (o se cruza): queda como lo dibujaste
+    // estrella: los vértices alternan lejos y cerca del centro
+    if (v.length >= 8 && v.length % 2 === 0) {
+      const rs = v.map(p => dist(p, c)), par = rs.filter((r, i) => i % 2 === 0), impar = rs.filter((r, i) => i % 2 === 1);
+      const [ext, int] = Math.min(...par) > Math.max(...impar) ? [par, impar] : Math.min(...impar) > Math.max(...par) ? [impar, par] : [null, null];
+      if (ext && ext.length >= 4 && ext.length <= 8) {
+        const R = ext.reduce((a, b2) => a + b2, 0) / ext.length, r = int.reduce((a, b2) => a + b2, 0) / int.length;
+        const vi = v[rs.indexOf(Math.max(...ext))], rot = Math.atan2(vi[1] - c[1], vi[0] - c[0]);
+        return { n: "Estrella", p: muestrear(estrella(c[0], c[1], R, r, ext.length, rot), true, 3) };
+      }
+    }
+    if (v.length === 3) return { n: "Triángulo", p: muestrear(v, true, 3) };
+    if (v.length === 4) {
+      const ang = v.map((p, i) => angulo(v[(i + 3) % 4], p, v[(i + 1) % 4]));
+      if (ang.every(a => Math.abs(a - 90) < 22)) {   // rectángulo, con el giro del primer lado
+        const t = Math.atan2(v[1][1] - v[0][1], v[1][0] - v[0][0]), t2 = Math.round(t / (Math.PI / 2)) * (Math.PI / 2);
+        const giro = Math.abs(t - t2) < .14 ? t2 : t, cs = Math.cos(-giro), sn = Math.sin(-giro);
+        const loc = cuerpo.map(p => [(p[0] - c[0]) * cs - (p[1] - c[1]) * sn, (p[0] - c[0]) * sn + (p[1] - c[1]) * cs]);
+        const lb = cajaDe(loc); let w = lb.w, h = lb.h, mx = (lb.x0 + lb.x1) / 2, my = (lb.y0 + lb.y1) / 2;
+        let n = "Rectángulo";
+        if (Math.max(w, h) / Math.min(w, h) < 1.15) { w = h = (w + h) / 2; n = "Cuadrado"; }
+        const cs2 = Math.cos(giro), sn2 = Math.sin(giro);
+        const vs = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [c[0] + (x + mx) * cs2 - (y + my) * sn2, c[1] + (x + mx) * sn2 + (y + my) * cs2]);
+        return { n, p: muestrear(vs, true, 3) };
+      }
+      return { n: "Polígono", p: muestrear(v, true, 3) };
+    }
+    if (v.length >= 5 && v.length <= 8) {
+      const rs = v.map(p => dist(p, c)), m = rs.reduce((a, b2) => a + b2, 0) / rs.length;
+      if (rs.every(r => Math.abs(r - m) < .22 * m)) {   // casi regular: lo deja parejo
+        const rot = Math.atan2(v[0][1] - c[1], v[0][0] - c[0]);
+        return { n: ["", "", "", "", "", "Pentágono", "Hexágono", "Heptágono", "Octágono"][v.length], p: muestrear(regular(c[0], c[1], m, v.length, rot), true, 3) };
+      }
+      return { n: "Polígono", p: muestrear(v, true, 3) };
+    }
+    return null;
+  }
+  return { reconocer };
+})();
+
+// ---------------------------------------------------------------
 //  Lápiz, destacador, goma y desplazamiento con el dedo
 // ---------------------------------------------------------------
 let trazo = null, borrando = null, punteroTrazo = null, vioLapiz = false;
+// Espera de un segundo con el lápiz quieto al final del trazo → forma perfecta
+let esperaForma = 0;
+function vigilarQuieto(e, i) {
+  if (!trazo || trazo.forma) return;
+  const [x, y] = aHoja(e, i);
+  if (trazo.ancla && Math.hypot(x - trazo.ancla[0], y - trazo.ancla[1]) < 3) return;   // sigue quieto: la cuenta sigue
+  trazo.ancla = [x, y];
+  clearTimeout(esperaForma);
+  const t = trazo;
+  esperaForma = setTimeout(() => {
+    if (trazo !== t || t.forma || t.p.length < 12) return;
+    const pts = []; for (let k = 0; k < t.p.length; k += 3) pts.push([t.p[k], t.p[k + 1]]);
+    const r = Formas.reconocer(pts);
+    if (!r) return;
+    t.p.length = 0;
+    const q = r.p.slice();
+    if (q.length > 3 && Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) < 1) q.push(q[1], q[2]);   // forma cerrada: que la unión no se note
+    q.forEach(p => t.p.push(r1(p[0]), r1(p[1]), .5));
+    t.forma = true;
+    pedirVivo();
+    aviso(r.n, 900);
+  }, 1000);
+}
 let arrastre = null, inercia = 0;
 function aHoja(e, i) {
   const r = hojasDom[i].el.getBoundingClientRect(), [W, H] = dims(i);
@@ -362,6 +561,7 @@ hojasEl.addEventListener("pointerdown", (e) => {
   trazo = { hoja: i, s, q: !!s.q };
   trazo.p = s.p;
   agregarPunto(e, i);
+  vigilarQuieto(e, i);
   pedirVivo();
 });
 hojasEl.addEventListener("pointermove", (e) => {
@@ -400,7 +600,9 @@ hojasEl.addEventListener("pointermove", (e) => {
     moverAro(e, hoja);
     return;
   }
+  if (trazo.forma) return;   // ya es una forma: queda así hasta que levantes el lápiz
   evs.forEach(ev => agregarPunto(ev, trazo.hoja));
+  vigilarQuieto(e, trazo.hoja);
   pedirVivo();
 });
 function terminar(e) {
@@ -419,6 +621,7 @@ function terminar(e) {
   cerrarTrazo();
 }
 function cerrarTrazo() {
+  clearTimeout(esperaForma);
   if (!trazo) return;
   const { hoja, s } = trazo;
   trazo = null;
