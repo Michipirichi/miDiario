@@ -225,7 +225,7 @@ function moverAro(e, i) {
 let botonFlotando = false;
 // En la tablet de Michi (Chrome + S Pen), con el botón apretado llegan movimientos con buttons=1 y presión 0
 // (sin pointerdown); escribiendo normal siempre hay presión. Eso marca «botón apretado».
-const conBotonPen = (e) => (e.buttons & 34) !== 0 || ((e.buttons & 1) !== 0 && !(e.pressure > 0));
+const conBotonPen = (e) => (e.buttons & 34) !== 0;
 const botonGoma = (e) => e.pointerType === "pen" && ((e.buttons & 34) !== 0 || (e.type === "pointerdown" && botonFlotando));
 let gomaImplicita = false;
 
@@ -310,7 +310,7 @@ hojasEl.addEventListener("pointerdown", (e) => {
   recienCerrado = null;
   if (aj.h === "g" || botonGoma(e)) { borrando = []; borrarEn(e, i); moverAro(e, i); return; }
   const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: grosor(aj.h), p: [] };
-  if (aj.h === "p" && e.pointerType === "pen") s.q = 1;
+  if (aj.h === "p" && e.pointerType === "pen" && aj.presion !== false) s.q = 1;
   trazo = { hoja: i, s, q: !!s.q };
   trazo.p = s.p;
   agregarPunto(e, i);
@@ -328,6 +328,8 @@ hojasEl.addEventListener("pointermove", (e) => {
   if (e.pointerType === "pen" && punteroTrazo == null) {
     botonFlotando = conBotonPen(e);
     const el = e.target.closest(".cz-hoja");
+    if (botonFlotando && el && !(e.pressure > 0)) { moverAro(e, +el.dataset.i); return; }   // flotando con el botón: solo muestra dónde borraría
+    aro.hidden = true;
     if (botonFlotando && el) {   // lápiz apoyado con el botón, sin «pointerdown»: empieza a borrar
       punteroTrazo = e.pointerId; tipoTrazo = "pen"; gomaImplicita = true; recienCerrado = null;
       borrando = []; borrarEn(e, +el.dataset.i); moverAro(e, +el.dataset.i);
@@ -335,7 +337,7 @@ hojasEl.addEventListener("pointermove", (e) => {
     return;
   }
   if (e.pointerId !== punteroTrazo) return;
-  if (gomaImplicita && !conBotonPen(e)) { terminar(e); return; }   // soltó el botón o levantó el lápiz
+  if (gomaImplicita && (!conBotonPen(e) || !(e.pressure > 0))) { terminar(e); return; }   // soltó el botón o levantó el lápiz
   const i = trazo ? trazo.hoja : +e.target.closest(".cz-hoja")?.dataset.i;
   let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   if (!evs.length) evs = [e];
@@ -434,7 +436,10 @@ function pintarHerr() {
   gr.appendChild(b);
   $("cz-dedo").setAttribute("aria-pressed", aj.dedo ? "true" : "false");
 }
-document.querySelectorAll(".cz-h").forEach(b => b.addEventListener("click", () => { aj.h = b.dataset.h; guardarAj(); cerrarGrosor(); pintarHerr(); }));
+document.querySelectorAll(".cz-h").forEach(b => b.addEventListener("click", (ev) => {
+  if (aj.h === b.dataset.h) { ev.stopPropagation(); abrirGrosor(); return; }   // tocar otra vez la herramienta abre su grosor (y la presión, en el lápiz)
+  aj.h = b.dataset.h; guardarAj(); cerrarGrosor(); pintarHerr();
+}));
 
 // ---------- Grosor: barra deslizante con vista previa del trazo ----------
 const fmtGrosor = (h) => { const v = grosor(h); return (v < 10 ? v.toFixed(1).replace(".", ",") : Math.round(v)) + ""; };
@@ -453,7 +458,7 @@ function vistaGrosor(cv) {
     ctx.beginPath(); ctx.arc(W / 2, H / 2, grosor("g") / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     return;
   }
-  const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: grosor(aj.h), q: aj.h === "p" ? 1 : 0, p: [] };
+  const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: grosor(aj.h), q: aj.h === "p" && aj.presion !== false ? 1 : 0, p: [] };
   for (let t = 0; t <= 40; t++) { const x = W * .1 + W * .8 * t / 40; s.p.push(x, H / 2 + Math.sin(t / 40 * Math.PI * 2) * H * .18, .35 + .5 * Math.sin(t / 40 * Math.PI)); }
   dibujarTrazo(ctx, s);
 }
@@ -461,7 +466,7 @@ function abrirGrosor() {
   if (popG) { cerrarGrosor(); return; }
   const h = aj.h, [mn, mx, paso] = RANGO[h];
   popG = document.createElement("div"); popG.className = "cz-g-pop";
-  popG.innerHTML = `<canvas></canvas><input type="range" min="${mn}" max="${mx}" step="${paso}" value="${grosor(h)}" aria-label="Grosor"><div class="cz-g-fila"><span>Fino</span><b id="cz-g-val"></b><span>Grueso</span></div>`;
+  popG.innerHTML = `<canvas></canvas><input type="range" min="${mn}" max="${mx}" step="${paso}" value="${grosor(h)}" aria-label="Grosor"><div class="cz-g-fila"><span>Fino</span><b id="cz-g-val"></b><span>Grueso</span></div>${h === "p" ? `<label class="cz-g-pres"><span>Presión del lápiz<small>El trazo se engrosa cuanto más aprietas</small></span><input type="checkbox" id="cz-g-pres" ${aj.presion !== false ? "checked" : ""}><i></i></label>` : ""}`;
   document.body.appendChild(popG);
   const bt = $("cz-g-btn").getBoundingClientRect();
   popG.style.top = (bt.bottom + 8) + "px";
@@ -470,6 +475,8 @@ function abrirGrosor() {
   const pintar = () => { $("cz-g-val").textContent = fmtGrosor(h); vistaGrosor(cv); };
   inp.addEventListener("input", () => { aj.gr[h] = +inp.value; pintar(); const b = $("cz-g-btn"); const d = 4 + 12 * (grosor(h) - mn) / (mx - mn); b.innerHTML = `<i style="width:${d}px;height:${d}px"></i>${fmtGrosor(h)}`; });
   inp.addEventListener("change", guardarAj);
+  const pres = popG.querySelector("#cz-g-pres");
+  if (pres) pres.addEventListener("change", () => { aj.presion = pres.checked; guardarAj(); pintar(); aviso(pres.checked ? "Presión activada" : "Presión desactivada: trazo parejo", 1500); });
   popG.addEventListener("pointerdown", (ev) => ev.stopPropagation());
   pintar();
 }

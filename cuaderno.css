@@ -47,3 +47,10 @@ body.cuaderno { background: var(--r-s1); margin: 0; width: max-content; min-widt
 .cz-g-pop canvas { display: block; width: 100%; height: 56px; border-radius: 8px; background: #fff; }
 .cz-g-pop input { width: 100%; margin: 10px 0 2px; accent-color: var(--r-acc); }
 .cz-g-pop .cz-g-fila { display: flex; justify-content: space-between; font-size: .74rem; color: var(--r-mu); }
+.cz-g-pres { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--r-s1); font-weight: 700; font-size: .88rem; cursor: pointer; }
+.cz-g-pres small { display: block; font-weight: 400; font-size: .72rem; color: var(--r-mu); margin-top: 2px; }
+.cz-g-pres input { position: absolute; opacity: 0; pointer-events: none; }
+.cz-g-pres i { flex: none; width: 40px; height: 24px; border-radius: 999px; background: var(--r-s1); position: relative; transition: .15s; }
+.cz-g-pres i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: .15s; }
+.cz-g-pres input:checked + i { background: var(--r-acc); }
+.cz-g-pres input:checked + i::after { left: 19px; }
