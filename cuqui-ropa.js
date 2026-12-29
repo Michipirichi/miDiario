@@ -35,10 +35,15 @@ const CuquiRopa = (() => {
       caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
       colores: [{ id: "burdeo", n: "Burdeo", c: 20, hex: "#7d1d2a" }, { id: "celeste", n: "Celeste", c: 20, hex: "#8fb9dd" }, { id: "rosado", n: "Rosado", c: 20, hex: "#d98aa6" }, { id: "menta", n: "Menta", c: 20, hex: "#8fd6b8" }] },
+    // tenida formal (camisa, saco y pantalón): dibujada por Michi en serio, celebrando, saludando, durmiendo, pensando y leyendo
+    { id: "tenida", n: "Tenida formal", f: true, c: 150, zona: "cuerpo",
+      caras: ["serio", "feliz", "triste", "audifonos", "pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      poses: ["pensando", "juegos", "leyendo", "finanzas", "libros", "apuntes", "calendario", "trabajo", "universidad", "celebrando", "saludo", "durmiendo"],
+      colores: [{ id: "negro", n: "Saco negro", nf: "con saco negro", c: 20, hex: "#2a2a2a" }, { id: "beige", n: "Saco beige", nf: "con saco beige", c: 20, hex: "#d6c3ac" }] },
     { id: "corona", n: "Corona", f: true, c: 20, zona: "cabeza", caras: TODAS, poses: TODAS, colores: [{ id: "oro", n: "Dorada", c: 0, hex: "#e7b94f" }] },
     { id: "sombrero", n: "Sombrero vaquero", c: 20, zona: "cabeza", aire: 0.86, caras: TODAS, poses: TODAS, colores: [{ id: "cafe", n: "Café", c: 0, hex: "#c4844f" }] }
   ];
-  const V = "?v=21";
+  const V = "?v=22";
   // de dónde salen los datos: en inglés, los que tiene en memoria; en las demás páginas, los guardados
   let regs = () => { try { return (JSON.parse(localStorage.getItem("miDiario.ingles")) || {}).regs || {}; } catch (e) { return {}; } };
   const reg = (k) => { const r = regs()[k]; return r && !r.borrado ? r : null; };
