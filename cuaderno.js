@@ -189,6 +189,7 @@ function borrarEn(e, i) {
   const s = doc.hojas[i].s;
   for (let k = s.length - 1; k >= 0; k--) {
     const t = s[k], c = caja(t);
+    if (t === recienCerrado) continue;   // lo que escribiste justo antes de apretar el botón no se borra solo
     if (x < c[0] - rad || x > c[2] + rad || y < c[1] - rad || y > c[3] + rad) continue;
     const lim = rad + t.w / 2;
     for (let j = 0; j < t.p.length; j += 3) {
@@ -201,6 +202,10 @@ function borrarEn(e, i) {
     }
   }
 }
+
+// Botón lateral del S Pen (o la goma de otros lápices): mientras lo aprietas, borra, sin cambiar de herramienta
+let recienCerrado = null;
+const botonGoma = (e) => e.pointerType === "pen" && (e.buttons & 34) !== 0;
 
 const hojasEl = $("cz-hojas");
 hojasEl.addEventListener("pointerdown", (e) => {
@@ -220,7 +225,8 @@ hojasEl.addEventListener("pointerdown", (e) => {
   e.preventDefault();
   try { el.setPointerCapture(e.pointerId); } catch (x) {}
   punteroTrazo = e.pointerId;
-  if (aj.h === "g") { borrando = []; borrarEn(e, i); return; }
+  recienCerrado = null;
+  if (aj.h === "g" || botonGoma(e)) { borrando = []; borrarEn(e, i); return; }
   const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: GROSOR[aj.h][aj.g[aj.h]], p: [] };
   if (aj.h === "p" && e.pointerType === "pen") s.q = 1;
   trazo = { hoja: i, s, q: !!s.q };
@@ -243,6 +249,14 @@ hojasEl.addEventListener("pointermove", (e) => {
   if (!evs.length) evs = [e];
   if (borrando) { evs.forEach(ev => borrarEn(ev, Number.isFinite(i) ? i : 0)); return; }
   if (!trazo) return;
+  if (botonGoma(e)) {
+    const hoja = trazo.hoja;
+    recienCerrado = trazo.s;
+    cerrarTrazo();
+    borrando = [];
+    evs.forEach(ev => borrarEn(ev, hoja));
+    return;
+  }
   evs.forEach(ev => agregarPunto(ev, trazo.hoja));
   pedirVivo();
 });
@@ -261,6 +275,9 @@ function terminar(e) {
     borrando = null;
     return;
   }
+  cerrarTrazo();
+}
+function cerrarTrazo() {
   if (!trazo) return;
   const { hoja, s } = trazo;
   trazo = null;
