@@ -219,7 +219,12 @@ function moverAro(e, i) {
   aro.style.transform = `translate(${e.clientX - d / 2}px, ${e.clientY - d / 2}px)`;
   aro.hidden = false;
 }
-const botonGoma = (e) => e.pointerType === "pen" && (e.buttons & 34) !== 0;
+// En Chrome con el S Pen, apretar el botón suele no mandar «pointerdown» (Chrome lo toma como selección):
+// por eso también se mira el botón mientras el lápiz flota sobre la hoja, y se puede empezar a borrar
+// con solo mover el lápiz apoyado y el botón apretado.
+let botonFlotando = false;
+const botonGoma = (e) => e.pointerType === "pen" && ((e.buttons & 34) !== 0 || (e.type === "pointerdown" && botonFlotando));
+let gomaImplicita = false;
 
 const hojasEl = $("cz-hojas");
 // ---------- Zoom: pellizcar con dos dedos ----------
@@ -317,7 +322,18 @@ hojasEl.addEventListener("pointermove", (e) => {
     arrastre.y = e.clientY; arrastre.x = e.clientX; arrastre.t = ahora;
     return;
   }
+  if (e.pointerType === "pen") botonFlotando = (e.buttons & 34) !== 0;
+  if (e.pointerType === "pen" && punteroTrazo == null) {
+    const conBoton = botonFlotando;
+    const el = e.target.closest(".cz-hoja");
+    if (conBoton && e.pressure > 0 && el) {   // lápiz apoyado con el botón, sin «pointerdown»: empieza a borrar
+      punteroTrazo = e.pointerId; tipoTrazo = "pen"; gomaImplicita = true; recienCerrado = null;
+      borrando = []; borrarEn(e, +el.dataset.i); moverAro(e, +el.dataset.i);
+    }
+    return;
+  }
   if (e.pointerId !== punteroTrazo) return;
+  if (gomaImplicita && ((e.buttons & 34) === 0 || !e.pressure)) { terminar(e); return; }   // soltó el botón o levantó el lápiz
   const i = trazo ? trazo.hoja : +e.target.closest(".cz-hoja")?.dataset.i;
   let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   if (!evs.length) evs = [e];
@@ -343,8 +359,9 @@ function terminar(e) {
     inercia = requestAnimationFrame(paso);
     return;
   }
+  if (e.pointerType === "pen") botonFlotando = false;
   if (e.pointerId !== punteroTrazo) return;
-  punteroTrazo = null;
+  punteroTrazo = null; gomaImplicita = false;
   aro.hidden = true;
   if (borrando) {
     if (borrando.length) { deshacer.push({ t: "borrar", l: borrando }); rehacer.length = 0; cambio(); }
@@ -368,6 +385,9 @@ function cerrarTrazo() {
 }
 hojasEl.addEventListener("pointerup", terminar);
 hojasEl.addEventListener("pointercancel", terminar);
+hojasEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "pen") botonFlotando = false; if (gomaImplicita) terminar(e); });
+// que Chrome no seleccione nada al usar el botón del lápiz
+document.addEventListener("selectstart", (e) => { if (e.target.closest && e.target.closest(".cz-hojas")) e.preventDefault(); });
 window.addEventListener("pointerdown", () => { if (inercia) { cancelAnimationFrame(inercia); inercia = 0; } }, true);
 hojasEl.addEventListener("contextmenu", (e) => e.preventDefault());
 
