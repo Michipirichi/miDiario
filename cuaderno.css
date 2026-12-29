@@ -54,3 +54,9 @@ body.cuaderno { background: var(--r-s1); margin: 0; width: max-content; min-widt
 .cz-g-pres i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: .15s; }
 .cz-g-pres input:checked + i { background: var(--r-acc); }
 .cz-g-pres input:checked + i::after { left: 19px; }
+.cz-g-modo { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--r-s1); }
+.cz-g-modo > span { display: block; font-weight: 700; font-size: .88rem; margin-bottom: 6px; }
+.cz-g-modo .cz-seg { margin: 0; }
+.cz-g-modo .cz-seg button { padding: 7px 4px; font-size: .82rem; }
+.cz-h .cz-h-area { position: absolute; right: 3px; bottom: 3px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px dashed currentColor; }
+.cz-h { position: relative; }

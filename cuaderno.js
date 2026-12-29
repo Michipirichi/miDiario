@@ -188,9 +188,57 @@ function pintarVivo() {
 let rafVivo = 0;
 function pedirVivo() { if (!rafVivo) rafVivo = requestAnimationFrame(() => { rafVivo = 0; pintarVivo(); }); }
 
+// Goma de área: corta solo el pedazo de tinta que toca el círculo (el resto del trazo queda en uno o más trazos)
+function borrarArea(x, y, i, rad) {
+  const s = doc.hojas[i].s, A = borrando.area;
+  let cambio_ = false;
+  for (let k = s.length - 1; k >= 0; k--) {
+    const t = s[k], c = caja(t), R = rad + t.w / 2;
+    if (x < c[0] - rad || x > c[2] + rad || y < c[1] - rad || y > c[3] + rad) continue;
+    // puntos más juntos que el círculo, para no saltarse un tramo largo
+    const paso = Math.max(.5, R / 3), d = [];
+    for (let j = 0; j < t.p.length; j += 3) {
+      if (j) {
+        const x0 = t.p[j - 3], y0 = t.p[j - 2], p0 = t.p[j - 1], L = Math.hypot(t.p[j] - x0, t.p[j + 1] - y0), n = Math.floor(L / paso);
+        for (let m = 1; m <= n; m++) { const f = m / (n + 1); d.push(r1(x0 + (t.p[j] - x0) * f), r1(y0 + (t.p[j + 1] - y0) * f), Math.round((p0 + (t.p[j + 2] - p0) * f) * 100) / 100); }
+      }
+      d.push(t.p[j], t.p[j + 1], t.p[j + 2]);
+    }
+    const tramos = []; let cur = [], toca = false;
+    for (let j = 0; j < d.length; j += 3) {
+      if (Math.hypot(d[j] - x, d[j + 1] - y) <= R) { toca = true; if (cur.length) { tramos.push(cur); cur = []; } }
+      else cur.push(d[j], d[j + 1], d[j + 2]);
+    }
+    if (!toca) continue;
+    if (cur.length) tramos.push(cur);
+    const piezas = tramos.filter(p => p.length >= 6).map(p => { const n = Object.assign({}, t, { p }); delete n._caja; return n; });
+    s.splice(k, 1, ...piezas);
+    if (A.creados.has(t)) A.creados.delete(t); else A.quitados.push([i, k, t]);
+    piezas.forEach(p => A.creados.add(p));
+    A.hojas.add(i); cambio_ = true;
+  }
+  if (cambio_) pintarHoja(i);
+}
+function empezarBorrado() {
+  borrando = [];
+  if (aj.gm === "area") borrando.area = { creados: new Set(), quitados: [], hojas: new Set() };
+}
+function cerrarBorrado() {
+  if (!borrando) return;
+  const A = borrando.area;
+  if (A) {
+    if (A.quitados.length) {
+      const pone = [];
+      A.hojas.forEach(i => doc.hojas[i].s.forEach(t => { if (A.creados.has(t)) pone.push([i, t]); }));
+      deshacer.push({ t: "area", l: A.quitados, pone }); rehacer.length = 0; cambio();
+    }
+  } else if (borrando.length) { deshacer.push({ t: "borrar", l: borrando }); rehacer.length = 0; cambio(); }
+  borrando = null;
+}
 function borrarEn(e, i) {
   const [x, y] = aHoja(e, i);
   const rad = grosor("g") / 2;
+  if (borrando.area) { borrarArea(x, y, i, rad); return; }
   const s = doc.hojas[i].s;
   for (let k = s.length - 1; k >= 0; k--) {
     const t = s[k], c = caja(t);
@@ -237,7 +285,7 @@ const ZMIN = 1, ZMAX = 3;
 function cortarConDedo() {   // un dedo que ya estaba dibujando o borrando deja de hacerlo al pellizcar
   if (tipoTrazo !== "touch") return;
   if (trazo) { const h = hojasDom[trazo.hoja], c = h.vivo.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, h.vivo.width, h.vivo.height); trazo = null; }
-  if (borrando) { if (borrando.length) { deshacer.push({ t: "borrar", l: borrando }); rehacer.length = 0; cambio(); } borrando = null; }
+  cerrarBorrado();
   aro.hidden = true; punteroTrazo = null;
 }
 hojasEl.addEventListener("pointerdown", (e) => {
@@ -308,7 +356,7 @@ hojasEl.addEventListener("pointerdown", (e) => {
   try { el.setPointerCapture(e.pointerId); } catch (x) {}
   punteroTrazo = e.pointerId; tipoTrazo = e.pointerType;
   recienCerrado = null;
-  if (aj.h === "g" || botonGoma(e)) { borrando = []; borrarEn(e, i); moverAro(e, i); return; }
+  if (aj.h === "g" || botonGoma(e)) { empezarBorrado(); borrarEn(e, i); moverAro(e, i); return; }
   const s = { h: aj.h, c: COLORES[aj.c[aj.h]], w: grosor(aj.h), p: [] };
   if (aj.h === "p" && e.pointerType === "pen" && aj.presion !== false) s.q = 1;
   trazo = { hoja: i, s, q: !!s.q };
@@ -332,7 +380,7 @@ hojasEl.addEventListener("pointermove", (e) => {
     aro.hidden = true;
     if (botonFlotando && el) {   // lápiz apoyado con el botón, sin «pointerdown»: empieza a borrar
       punteroTrazo = e.pointerId; tipoTrazo = "pen"; gomaImplicita = true; recienCerrado = null;
-      borrando = []; borrarEn(e, +el.dataset.i); moverAro(e, +el.dataset.i);
+      empezarBorrado(); borrarEn(e, +el.dataset.i); moverAro(e, +el.dataset.i);
     }
     return;
   }
@@ -347,7 +395,7 @@ hojasEl.addEventListener("pointermove", (e) => {
     const hoja = trazo.hoja;
     recienCerrado = trazo.s;
     cerrarTrazo();
-    borrando = [];
+    empezarBorrado();
     evs.forEach(ev => borrarEn(ev, hoja));
     moverAro(e, hoja);
     return;
@@ -367,11 +415,7 @@ function terminar(e) {
   if (e.pointerId !== punteroTrazo) return;
   punteroTrazo = null; gomaImplicita = false;
   aro.hidden = true;
-  if (borrando) {
-    if (borrando.length) { deshacer.push({ t: "borrar", l: borrando }); rehacer.length = 0; cambio(); }
-    borrando = null;
-    return;
-  }
+  if (borrando) { cerrarBorrado(); return; }
   cerrarTrazo();
 }
 function cerrarTrazo() {
@@ -406,6 +450,17 @@ function aplicar(op, revertir) {
     if (revertir) op.l.slice().reverse().forEach(([i, k, s]) => { doc.hojas[i].s.splice(Math.min(k, doc.hojas[i].s.length), 0, s); hojas.add(i); });
     else op.l.forEach(([i, , s]) => { const k = doc.hojas[i].s.indexOf(s); if (k >= 0) doc.hojas[i].s.splice(k, 1); hojas.add(i); });
     hojas.forEach(pintarHoja);
+  } else if (op.t === "area") {   // goma de área: cambia los trazos originales por los pedazos que quedaron
+    const hojas = new Set();
+    const quitar = (i, t) => { const k = doc.hojas[i].s.indexOf(t); if (k >= 0) doc.hojas[i].s.splice(k, 1); hojas.add(i); };
+    if (revertir) {
+      op.pone.forEach(([i, t]) => quitar(i, t));
+      op.l.slice().reverse().forEach(([i, k, t]) => { doc.hojas[i].s.splice(Math.min(k, doc.hojas[i].s.length), 0, t); hojas.add(i); });
+    } else {
+      op.l.forEach(([i, , t]) => quitar(i, t));
+      op.pone.forEach(([i, t]) => { doc.hojas[i].s.push(t); hojas.add(i); });
+    }
+    hojas.forEach(pintarHoja);
   }
 }
 $("cz-deshacer").addEventListener("click", () => { const op = deshacer.pop(); if (!op) return; aplicar(op, true); rehacer.push(op); cambio(); });
@@ -415,6 +470,10 @@ function pintarBotonesHist() { $("cz-deshacer").disabled = !deshacer.length; $("
 // ---------- Herramientas ----------
 function pintarHerr() {
   document.querySelectorAll(".cz-h").forEach(b => b.classList.toggle("activo", b.dataset.h === aj.h));
+  const bg = document.querySelector(".cz-h[data-h='g']");   // goma de área: un circulito punteado en el ícono
+  let marca = bg.querySelector(".cz-h-area");
+  if (aj.gm === "area" && !marca) { marca = document.createElement("i"); marca.className = "cz-h-area"; bg.appendChild(marca); }
+  if (aj.gm !== "area" && marca) marca.remove();
   const col = $("cz-colores");
   col.innerHTML = "";
   col.hidden = aj.h === "g";
@@ -466,7 +525,7 @@ function abrirGrosor() {
   if (popG) { cerrarGrosor(); return; }
   const h = aj.h, [mn, mx, paso] = RANGO[h];
   popG = document.createElement("div"); popG.className = "cz-g-pop";
-  popG.innerHTML = `<canvas></canvas><input type="range" min="${mn}" max="${mx}" step="${paso}" value="${grosor(h)}" aria-label="Grosor"><div class="cz-g-fila"><span>Fino</span><b id="cz-g-val"></b><span>Grueso</span></div>${h === "p" ? `<label class="cz-g-pres"><span>Presión del lápiz<small>El trazo se engrosa cuanto más aprietas</small></span><input type="checkbox" id="cz-g-pres" ${aj.presion !== false ? "checked" : ""}><i></i></label>` : ""}`;
+  popG.innerHTML = `<canvas></canvas><input type="range" min="${mn}" max="${mx}" step="${paso}" value="${grosor(h)}" aria-label="Grosor"><div class="cz-g-fila"><span>Fino</span><b id="cz-g-val"></b><span>Grueso</span></div>${h === "g" ? `<div class="cz-g-modo"><span>Borrar</span><div class="cz-seg"><button data-gm="trazo" class="${aj.gm !== "area" ? "activo" : ""}">Trazo completo</button><button data-gm="area" class="${aj.gm === "area" ? "activo" : ""}">Solo lo que toca</button></div></div>` : ""}${h === "p" ? `<label class="cz-g-pres"><span>Presión del lápiz<small>El trazo se engrosa cuanto más aprietas</small></span><input type="checkbox" id="cz-g-pres" ${aj.presion !== false ? "checked" : ""}><i></i></label>` : ""}`;
   document.body.appendChild(popG);
   const bt = $("cz-g-btn").getBoundingClientRect();
   popG.style.top = (bt.bottom + 8) + "px";
@@ -475,6 +534,11 @@ function abrirGrosor() {
   const pintar = () => { $("cz-g-val").textContent = fmtGrosor(h); vistaGrosor(cv); };
   inp.addEventListener("input", () => { aj.gr[h] = +inp.value; pintar(); const b = $("cz-g-btn"); const d = 4 + 12 * (grosor(h) - mn) / (mx - mn); b.innerHTML = `<i style="width:${d}px;height:${d}px"></i>${fmtGrosor(h)}`; });
   inp.addEventListener("change", guardarAj);
+  popG.querySelectorAll("[data-gm]").forEach(b => b.addEventListener("click", () => {
+    aj.gm = b.dataset.gm; guardarAj();
+    popG.querySelectorAll("[data-gm]").forEach(x => x.classList.toggle("activo", x === b));
+    pintarHerr();
+  }));
   const pres = popG.querySelector("#cz-g-pres");
   if (pres) pres.addEventListener("change", () => { aj.presion = pres.checked; guardarAj(); pintar(); aviso(pres.checked ? "Presión activada" : "Presión desactivada: trazo parejo", 1500); });
   popG.addEventListener("pointerdown", (ev) => ev.stopPropagation());
