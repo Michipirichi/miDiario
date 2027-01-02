@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="biblia.css?v=20261226d">
-  <link rel="stylesheet" href="planes.css?v=20270102a">
+  <link rel="stylesheet" href="planes.css?v=20270102b">
   <script src="tema.js"></script>
 </head>
 <body>
@@ -74,6 +74,21 @@
     </div>
   </section>
 
+  <!-- Hoja al tocar una cita del estudio: el capítulo encima, para leer y destacar -->
+  <div id="velo-cita" class="velo" hidden></div>
+  <section id="panel-cita" class="hoja hoja-cita" hidden aria-label="Cita bíblica">
+    <div class="cita-cab">
+      <div class="hoja-asa"></div>
+      <div class="cita-fila"><p id="cita-titulo" class="cita-titulo"></p><a id="cita-biblia" class="cita-ir">Abrir en la Biblia ›</a><button id="cita-cerrar" class="ib" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p id="cita-nota" class="cita-nota"></p>
+    </div>
+    <div id="cita-texto" class="cita-texto"></div>
+    <div class="cita-pie">
+      <p id="cita-pista" class="cita-nota"></p>
+      <div id="cita-colores" class="colores"></div>
+    </div>
+  </section>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js"></script>
@@ -81,6 +96,6 @@
   <script src="refs.js"></script>
   <script src="planes-comun.js"></script>
   <script src="frases.js"></script>
-  <script src="planes.js?v=20270102a"></script>
+  <script src="planes.js?v=20270102b"></script>
 </body>
 </html>

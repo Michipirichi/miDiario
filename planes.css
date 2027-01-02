@@ -117,4 +117,25 @@
 #frase-nota:focus { border-color: var(--r-sel); }
 
 /* Dónde quedaste */
-.estudio .quedaste { font-family: "Quicksand", system-ui, sans-serif; display: inline-block; margin: 0 6px 0 2px; vertical-align: 1px; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: var(--c-acc-osc, #a8435d); background: color-mix(in srgb, var(--c-acc, #d4537e) 14%, transparent); }
+.estudio .quedaste { font-family: var(--f-ui); display: inline-block; margin: 0 6px 0 2px; vertical-align: 1px; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: var(--c-acc-osc, #a8435d); background: color-mix(in srgb, var(--c-acc, #d4537e) 14%, transparent); }
+
+/* Citas dentro del estudio */
+.estudio .cita-v { color: var(--r-acc); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--r-acc) 40%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.hoja-cita { max-height: 82dvh; overflow-y: auto; padding-top: 0; padding-bottom: 0; }
+.cita-cab { position: sticky; top: 0; z-index: 1; background: var(--r-s2); padding-top: 10px; }
+.cita-fila { display: flex; align-items: center; gap: 8px; }
+.cita-titulo { flex: 1; font-weight: 700; font-size: 1.05rem; }
+.cita-ir { font-size: .85rem; font-weight: 700; color: var(--r-acc); text-decoration: none; white-space: nowrap; }
+.cita-fila .ib { width: 34px; height: 34px; }
+.cita-nota { font-size: .78rem; color: var(--r-mu); margin: 2px 0 6px; }
+.cita-texto { font-family: var(--f-biblia); font-size: calc(var(--r-tam) * .95); line-height: 1.75; padding-bottom: 10px; }
+.cita-texto .cv { cursor: pointer; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cita-texto sup { font-family: var(--f-ui); font-weight: 700; font-size: .6em; color: var(--r-acc); margin: 0 3px 0 5px; }
+.cita-texto .cv.m0 { background: color-mix(in srgb, var(--m0) var(--m-fuerza), transparent); }
+.cita-texto .cv.m1 { background: color-mix(in srgb, var(--m1) var(--m-fuerza), transparent); }
+.cita-texto .cv.m2 { background: color-mix(in srgb, var(--m2) var(--m-fuerza), transparent); }
+.cita-texto .cv.m3 { background: color-mix(in srgb, var(--m3) var(--m-fuerza), transparent); }
+.cita-texto .cv.m4 { background: color-mix(in srgb, var(--m4) var(--m-fuerza), transparent); }
+.cita-texto .cv.elegido { text-decoration: underline dotted var(--r-acc) 2px; text-underline-offset: 5px; }
+.cita-pie { position: sticky; bottom: 0; background: var(--r-s2); padding: 8px 0 calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--r-s1); }
+.cita-pie .color:disabled { opacity: .45; }

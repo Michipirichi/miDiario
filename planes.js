@@ -373,17 +373,20 @@ async function pintarDia(plan, diaId, tab, fraseBuscada) {
         // cada frase se puede tocar para destacarla y comentarla
         const partes = Frases.dividir(t);
         reubicarFrases(`${plan.id}|${d.id}|${bi}|`, partes);
+        const estadoCitas = { libro: null };
         partes.forEach((frase, fi) => {
           const sp = document.createElement("span");
           sp.className = "fr";
           sp.dataset.k = `${plan.id}|${d.id}|${bi}|${fi}`;
-          sp.textContent = frase;
+          textoConCitas(sp, frase, estadoCitas);
           e.appendChild(sp);
           decorarFrase(sp);
         });
         art.appendChild(e);
       });
       art.addEventListener("click", (ev) => {
+        const cita = ev.target.closest(".cita-v");
+        if (cita) { ev.preventDefault(); ev.stopPropagation(); abrirCita(cita.dataset); return; }
         const globo = ev.target.closest(".globo");
         if (globo) {
           const com = globo.nextElementSibling;
@@ -627,3 +630,182 @@ function tarjetaLectura(r) {
 // sincroniza el avance una vez por plan abierto
 const sincronizados = new Set();
 window.addEventListener("hashchange", () => { const r = ruta(); if (r.plan && !sincronizados.has(r.plan)) { sincronizados.add(r.plan); sincronizar(r.plan); } });
+
+// ---------- Citas dentro del estudio: «Jn 3:16», «Romanos 8», «Mt 5:3-10; 6:33» ----------
+// Tocarlas abre el capítulo encima del estudio, con los versículos citados elegidos para destacarlos.
+const RE_CITA = /((?:\b[123]\s*)?\b[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}\.?\s*\d{1,3}(?:\s*:\s*\d{1,3}(?:\s*[-–—]\s*\d{1,3}(?!\s*:))?)?)|((?<=[;,]\s{0,2})\d{1,3}:\d{1,3}(?:\s*[-–—]\s*\d{1,3}(?!\s*:))?)/g;
+function textoConCitas(el, txt, estado) {
+  el.textContent = "";
+  let pos = 0, m;
+  RE_CITA.lastIndex = 0;
+  while ((m = RE_CITA.exec(txt))) {
+    let r = null, t = m[0];
+    if (m[1]) {
+      const x = (Refs.parse(m[1]).refs || [])[0];
+      const soloCap = !/:/.test(m[1]);
+      // sin versículo («Romanos 8») solo si el libro va con mayúscula, para no confundir palabras comunes
+      if (x && (!soloCap || /^(?:[123]\s*)?[A-ZÁÉÍÓÚÑ]/.test(m[1].trim()))) { r = x; estado.libro = x.b; }
+    } else if (m[2] && estado.libro) {
+      const x = (Refs.parse(`${NOMBRE[estado.libro]} ${m[2]}`).refs || [])[0];
+      if (x) r = x;
+    }
+    if (!r || r.c1 > 150) continue;
+    if (m.index > pos) el.appendChild(document.createTextNode(txt.slice(pos, m.index)));
+    const a = document.createElement("a");
+    a.className = "cita-v";
+    a.dataset.b = r.b; a.dataset.c = r.c1; a.dataset.v1 = r.v1 || ""; a.dataset.v2 = r.c2 === r.c1 ? (r.v2 || r.v1 || "") : "";
+    a.textContent = t;
+    el.appendChild(a);
+    pos = m.index + t.length;
+  }
+  if (pos < txt.length) el.appendChild(document.createTextNode(txt.slice(pos)));
+}
+
+// Texto de un capítulo: en la versión que usas en la Biblia (NTV, NBLA o WEB con internet) o la RV 1909 guardada
+const VERSIONES = { rv: "RV 1909", ntv: "NTV", nbla: "NBLA", web: "WEB" };
+const capitulos = {};
+async function textoCapitulo(b, c) {
+  const pref = localStorage.getItem("miDiario.biblia.version") || "rv";
+  const clave = `${pref}|${b}.${c}`;
+  if (capitulos[clave]) return capitulos[clave];
+  if (pref !== "rv" && Nube.activa() && navigator.onLine) {
+    try {
+      const d = await Nube.llamar("biblia.pasaje", { v: pref, ids: [`${b}.${c}`] });
+      if (d.fums && d.fums.length) contarLectura(d.fums);
+      const v = d.partes.filter(p => +p[0] === +c).map(p => [+p[1], String(p[2]).replace(/\s+/g, " ").trim()]).filter(x => x[0] && x[1]);
+      if (v.length) return (capitulos[clave] = { v, ver: VERSIONES[pref] || pref.toUpperCase() });
+    } catch (e) {}
+  }
+  if (!biblia) { try { biblia = await dbLeer("rv1909-v1"); } catch (e) {} }
+  const cap = biblia && biblia[b] && biblia[b][c];
+  if (!cap) return null;
+  const v = [];
+  for (let n = 1; n < cap.length; n++) if (cap[n]) v.push([n, cap[n]]);
+  return (capitulos[clave] = { v, ver: "RV 1909" });
+}
+let fumsListo = false;
+function contarLectura(tokens) {
+  (tokens || []).forEach(tk => {
+    if (!fumsListo) {
+      fumsListo = true;
+      window.fums = window.fums || function () { (window.fums.q = window.fums.q || []).push(arguments); };
+      const sc = document.createElement("script"); sc.src = "https://pkg.api.bible/fumsV3.min.js"; sc.async = true; document.body.appendChild(sc);
+    }
+    try { window.fums("trackView", tk); } catch (e) {}
+  });
+}
+
+// Destacados de la Biblia (los mismos de biblia.html, con sus colores y su respaldo)
+const CLAVE_MARCAS = "miDiario.biblia.marcas";
+const NOMBRES_COLORES = ["Promesas", "Oración", "Enseñanza", "Me encanta", "Rhema"];
+function marcasBiblia() { return leerLS(CLAVE_MARCAS, {}); }
+function nombresColores() { const l = leerLS("miDiario.biblia.categorias", null) || []; return NOMBRES_COLORES.map((n, i) => l[i] || n); }
+function pintarVersos(b, c, vs, color) {
+  const ms = marcasBiblia(), t = Date.now();
+  vs.forEach(v => {
+    const k = `${b}.${c}.${v}`;
+    const m = Object.assign({}, ms[k], { c: color, t });
+    if (m.c == null && !m.n && !(m.e || m.e2 || m.e3)) ms[k] = { borrado: true, t };
+    else { delete m.borrado; ms[k] = m; }
+  });
+  guardarLS(CLAVE_MARCAS, ms);
+  programarSyncMarcas();
+}
+let tMarcas = null, avisoMarcas = false;
+function programarSyncMarcas() {
+  if (!Nube.activa()) return;
+  clearTimeout(tMarcas);
+  tMarcas = setTimeout(async () => {
+    try {
+      const antes = marcasBiblia();
+      const r = await Nube.llamar("marcas.sincronizar", { marcas: antes });
+      const nuevo = r.marcas || {}, ahora = marcasBiblia();   // lo que pintaste mientras tanto se mantiene
+      Object.keys(ahora).forEach(k => { if (!nuevo[k] || (ahora[k].t || 0) > (nuevo[k].t || 0)) nuevo[k] = ahora[k]; });
+      guardarLS(CLAVE_MARCAS, nuevo);
+      avisoMarcas = false;
+    } catch (e) {
+      if (!avisoMarcas) { aviso(e.sinConexion ? "Sin conexión: el destacado se respaldará después" : "No se pudo respaldar el destacado"); avisoMarcas = true; }
+    }
+  }, 1500);
+}
+window.addEventListener("online", () => { if (Object.keys(marcasBiblia()).length) programarSyncMarcas(); });
+
+let citaAbierta = null;   // { b, c, elegidos:Set }
+async function abrirCita(ds) {
+  const b = ds.b, c = +ds.c, v1 = +ds.v1 || 0, v2 = +ds.v2 || v1;
+  cerrarHojaFrase();
+  const elegidos = new Set();
+  for (let v = v1; v && v <= v2 && v - v1 < 60; v++) elegidos.add(v);
+  citaAbierta = { b, c, elegidos };
+  $("cita-titulo").textContent = Refs.formato({ b, c1: c, v1: v1 || null, c2: c, v2: v1 ? v2 : null });
+  $("cita-biblia").href = `biblia.html#${b}.${c}.${v1 || 1}`;
+  $("cita-texto").innerHTML = '<p class="cita-nota">Cargando…</p>';
+  $("cita-nota").textContent = "";
+  $("velo-cita").hidden = false; $("panel-cita").hidden = false;
+  $("panel-cita").scrollTop = 0;
+  const d = await textoCapitulo(b, c);
+  if (!citaAbierta || citaAbierta.b !== b || citaAbierta.c !== c) return;
+  if (!d) { $("cita-texto").innerHTML = '<p class="cita-nota">No pude cargar el capítulo. Con internet se ve en tu versión; sin internet, abre la Biblia una vez para guardar la RV 1909.</p>'; pintarBarraColores(); return; }
+  $("cita-nota").textContent = `${NOMBRE[b]} ${c} · ${d.ver}`;
+  $("cita-texto").innerHTML = "";
+  d.v.forEach(([n, t]) => {
+    const s = document.createElement("span");
+    s.className = "cv";
+    s.dataset.v = n;
+    s.innerHTML = `<sup>${n}</sup>`;
+    s.appendChild(document.createTextNode(t + " "));
+    s.addEventListener("click", () => {
+      if (elegidos.has(n)) elegidos.delete(n); else elegidos.add(n);
+      pintarVersosCita();
+    });
+    $("cita-texto").appendChild(s);
+  });
+  pintarVersosCita();
+  const primero = $("cita-texto").querySelector(".cv.elegido");
+  if (primero) setTimeout(() => {
+    const h = $("panel-cita"), rp = h.getBoundingClientRect(), r = primero.getBoundingClientRect();
+    h.scrollTop += r.top - rp.top - 90;
+  }, 40);
+}
+function pintarVersosCita() {
+  if (!citaAbierta) return;
+  const { b, c, elegidos } = citaAbierta, ms = marcasBiblia();
+  $("cita-texto").querySelectorAll(".cv").forEach(s => {
+    const m = ms[`${b}.${c}.${s.dataset.v}`];
+    s.className = "cv" + (m && !m.borrado && m.c != null ? " m" + m.c : "") + (elegidos.has(+s.dataset.v) ? " elegido" : "");
+  });
+  pintarBarraColores();
+}
+function pintarBarraColores() {
+  const cont = $("cita-colores"), ms = marcasBiblia();
+  const { b, c, elegidos } = citaAbierta;
+  const vs = [...elegidos];
+  const colores = vs.map(v => { const m = ms[`${b}.${c}.${v}`]; return m && !m.borrado && m.c != null ? m.c : null; });
+  const activo = vs.length && colores.every(x => x === colores[0]) ? colores[0] : null;
+  $("cita-pista").textContent = vs.length ? `${vs.length === 1 ? "1 versículo elegido" : vs.length + " versículos elegidos"} · toca un color para destacar` : "Toca los versículos que quieres destacar";
+  cont.innerHTML = "";
+  nombresColores().forEach((nombre, i) => {
+    const btn = document.createElement("button");
+    btn.className = "color" + (activo === i ? " activo" : "");
+    btn.disabled = !vs.length;
+    btn.innerHTML = `<i style="background:var(--m${i})"></i><span></span>`;
+    btn.querySelector("span").textContent = nombre;
+    btn.addEventListener("click", () => {
+      const todos = colores.every(x => x === i);   // si ya tenían ese color, tocarlo lo quita
+      pintarVersos(b, c, vs, todos ? null : i);
+      aviso(todos ? "Destacado quitado" : `Destacado en «${nombre}»`);
+      pintarVersosCita();
+    });
+    cont.appendChild(btn);
+  });
+  const q = document.createElement("button");
+  q.className = "color quitar";
+  q.disabled = !vs.length || colores.every(x => x == null);
+  q.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></i><span>Quitar</span>';
+  q.addEventListener("click", () => { pintarVersos(b, c, vs, null); aviso("Destacado quitado"); pintarVersosCita(); });
+  cont.appendChild(q);
+}
+function cerrarCita() { citaAbierta = null; $("panel-cita").hidden = true; $("velo-cita").hidden = true; }
+$("velo-cita").addEventListener("click", cerrarCita);
+$("cita-cerrar").addEventListener("click", cerrarCita);
+window.addEventListener("hashchange", cerrarCita);
