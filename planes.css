@@ -115,3 +115,6 @@
   font: inherit; font-size: 1rem; padding: 10px 12px; resize: none; outline: none;
 }
 #frase-nota:focus { border-color: var(--r-sel); }
+
+/* Dónde quedaste */
+.estudio .quedaste { font-family: "Quicksand", system-ui, sans-serif; display: inline-block; margin: 0 6px 0 2px; vertical-align: 1px; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; color: var(--c-acc-osc, #a8435d); background: color-mix(in srgb, var(--c-acc, #d4537e) 14%, transparent); }

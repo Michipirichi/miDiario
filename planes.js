@@ -94,6 +94,27 @@ function avancePlan(plan) {
   return { total, completos };
 }
 
+// ---------- Dónde quedaste en el estudio ----------
+// Se guarda como «pos|<día>|<párrafo>.<frase>» dentro del avance (así viaja entre el celular y la tablet).
+// Vale la más reciente; las anteriores se borran (también en la planilla).
+function marcaLectura(id) {
+  let mejor = null;
+  Object.entries(prog(id)).forEach(([k, v]) => {
+    if (!k.startsWith("pos|") || !v.h) return;
+    if (!mejor || (v.t || 0) > mejor.t) { const [, d, bf] = k.split("|"); mejor = { k, d, bf, t: v.t || 0 }; }
+  });
+  return mejor;
+}
+function guardarMarca(id, diaId, bf) {
+  const k = `pos|${diaId}|${bf}`, p = prog(id);
+  if (p[k] && p[k].h) { const m = marcaLectura(id); if (m && m.k === k) return; }
+  const t = Date.now();
+  Object.keys(p).forEach(x => { if (x.startsWith("pos|") && x !== k) delete p[x]; });
+  p[k] = { h: true, t };
+  guardarLS(claveProg(id), p);
+  programarSync(id);
+}
+
 const syncs = {};
 function programarSync(id) {
   if (!Nube.activa()) return;
@@ -128,7 +149,7 @@ function ir(params, reemplazar) {
   if (reemplazar) history.replaceState(null, "", h); else location.hash = h;
   if (reemplazar) render();
 }
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", () => { anotarLectura(); lectura = null; render(); });
 $("btn-atras").addEventListener("click", () => {
   const r = ruta();
   if (r.dia) ir({ p: r.plan });
@@ -205,15 +226,20 @@ function pintarPlan(plan) {
   v.querySelector(".datos").textContent = `${a.completos} de ${a.total} días completados`;
   v.querySelector(".barra-prog div").style.width = (a.total ? a.completos / a.total * 100 : 0) + "%";
 
-  const sig = siguienteDia(plan);
+  let sig = siguienteDia(plan), enMarca = false;
+  const m = marcaLectura(plan.id);
+  if (m) {
+    const u = ubicarDia(plan, m.d);
+    if (u.i >= 0 && !estadoDia(plan, u.todos[u.i][0], u.todos[u.i][1]).completo) { sig = u.todos[u.i]; enMarca = true; }
+  }
   if (sig) {
     const [g, d] = sig;
     const b = document.createElement("button");
     b.className = "btn-continuar";
     b.innerHTML = `<span><small></small><span class="t"></span></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>`;
-    b.querySelector("small").textContent = (a.completos ? "Continuar · " : "Empezar · ") + g.titulo;
+    b.querySelector("small").textContent = (enMarca ? "Seguir donde quedaste · " : a.completos ? "Continuar · " : "Empezar · ") + g.titulo;
     b.querySelector(".t").textContent = d.titulo;
-    b.addEventListener("click", () => ir({ p: plan.id, d: d.id }));
+    b.addEventListener("click", () => ir(enMarca ? { p: plan.id, d: d.id, t: "est" } : { p: plan.id, d: d.id }));
     v.appendChild(b);
     if (!(plan.id in gruposAbiertos)) gruposAbiertos[plan.id] = g.id;
   }
@@ -242,7 +268,7 @@ function pintarPlan(plan) {
       f.querySelector(".marca").textContent = e.completo ? "✓" : n;
       f.querySelector(".d-titulo").textContent = d.titulo;
       f.querySelector(".d-sec").textContent = d.seccion && d.seccion !== d.titulo ? d.seccion : "";
-      f.querySelector(".d-min").textContent = `${Planes.minutos(d.bloques)} min`;
+      f.querySelector(".d-min").textContent = (m && m.d === d.id && !e.completo ? "🔖 " : "") + `${Planes.minutos(d.bloques)} min`;
       f.addEventListener("click", () => ir({ p: plan.id, d: d.id }));
       lista.appendChild(f);
     });
@@ -294,7 +320,7 @@ async function pintarDia(plan, diaId, tab, fraseBuscada) {
         : hecho(plan.id, `${d.id}|${k}`);
       b.innerHTML = `<span></span>` + (completa ? '<span class="ok">✓</span>' : "");
       b.firstChild.textContent = nombre;
-      b.addEventListener("click", () => { tab = k; history.replaceState(null, "", "#" + new URLSearchParams({ p: plan.id, d: d.id, t: k })); pintarCabecera(); pintarTab(); window.scrollTo(0, 0); });
+      b.addEventListener("click", () => { anotarLectura(); tab = k; history.replaceState(null, "", "#" + new URLSearchParams({ p: plan.id, d: d.id, t: k })); pintarCabecera(); pintarTab(); window.scrollTo(0, 0); });
       tabs.appendChild(b);
     });
   };
@@ -374,6 +400,26 @@ async function pintarDia(plan, diaId, tab, fraseBuscada) {
         });
       });
       sec.appendChild(art);
+      const mk = marcaLectura(plan.id);
+      let aMarca = null;
+      if (mk && mk.d === d.id) {
+        const [bi, fi] = mk.bf.split(".");
+        aMarca = art.querySelector(`.fr[data-k="${CSS.escape(`${plan.id}|${d.id}|${bi}|${fi}`)}"]`);
+        if (aMarca && aMarca === art.querySelector(".fr")) aMarca = null;   // estaba al comienzo: nada que recordar
+        if (aMarca) {
+          const cinta = document.createElement("span");
+          cinta.className = "quedaste"; cinta.textContent = "🔖 Quedaste aquí";
+          aMarca.before(cinta);
+        }
+      }
+      if (aMarca && !fraseBuscada) {
+        setTimeout(() => {
+          window.scrollTo(0, window.scrollY + aMarca.getBoundingClientRect().top - altoCabecera() - 24);
+          aviso("Seguiste donde quedaste 🔖");
+        }, 80);
+        saltoHecho = true;
+      }
+      vigilarLectura(plan.id, d.id, art);
       if (fraseBuscada) {
         const obj = art.querySelector(`.fr[data-k="${CSS.escape(fraseBuscada)}"]`);
         if (obj) setTimeout(() => {
@@ -409,9 +455,34 @@ async function pintarDia(plan, diaId, tab, fraseBuscada) {
 
   pintarCabecera();
   const irAFrase = !!fraseBuscada;
+  saltoHecho = false;
   await pintarTab();
-  if (!irAFrase) window.scrollTo(0, 0);
+  if (!irAFrase && !saltoHecho) window.scrollTo(0, 0);
 }
+let saltoHecho = false;
+function altoCabecera() {
+  const c = document.querySelector(".dia-cab");
+  return c ? c.getBoundingClientRect().bottom : 120;
+}
+// Mientras lees, anota la primera frase visible bajo la cabecera (un momento después de dejar de desplazarte)
+let lectura = null, tLectura;
+function vigilarLectura(planId, diaId, art) { lectura = { planId, diaId, art, listo: false }; setTimeout(() => { if (lectura && lectura.art === art) lectura.listo = true; }, 700); }
+function anotarLectura() {
+  const L = lectura;
+  if (!L || !L.listo || !document.body.contains(L.art) || $("tab-est").hidden) return;
+  const tope = altoCabecera() + 8;
+  const frs = L.art.querySelectorAll(".fr");
+  if (!frs.length) return;
+  let vista = null;
+  for (const f of frs) { const r = f.getBoundingClientRect(); if (r.bottom > tope) { vista = f; break; } }
+  if (!vista) return;   // pasó el final: se queda la última marca
+  const [, , bi, fi] = vista.dataset.k.split("|");
+  if (vista === frs[0] && window.scrollY < 40) return;   // arriba del todo: no cambia la marca
+  guardarMarca(L.planId, L.diaId, `${bi}.${fi}`);
+}
+window.addEventListener("scroll", () => { clearTimeout(tLectura); tLectura = setTimeout(anotarLectura, 1200); }, { passive: true });
+document.addEventListener("visibilitychange", () => { if (document.hidden) anotarLectura(); });
+window.addEventListener("pagehide", anotarLectura);
 // ---------- Frases: destacar y comentar ----------
 // Si cambió la forma de dividir un párrafo, mueve cada frase guardada a la frase que coincide con su texto
 function reubicarFrases(prefijo, partes) {

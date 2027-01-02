@@ -18,7 +18,7 @@
  *  - Lista tus libros (PDF y EPUB) de "Mi Diario/Libros" y se los pasa a la app.
  */
 
-const VERSION_API = 37;
+const VERSION_API = 38;
 const PROPS = PropertiesService.getScriptProperties();
 
 /* =====================================================================
@@ -377,6 +377,12 @@ function sincronizarProgreso_(d) {
     const p = delCelular[k];
     if (!actual[k] || (p.t || 0) > actual[k].t) actual[k] = { h: !!p.h, t: Number(p.t) || 0 };
   });
+  // «Dónde quedaste» (pos|…): solo se guarda la más reciente
+  const pos = Object.keys(actual).filter(k => k.indexOf('pos|') === 0);
+  if (pos.length > 1) {
+    const ultima = pos.reduce((a, b) => (actual[b].t > actual[a].t ? b : a));
+    pos.forEach(k => { if (k !== ultima) delete actual[k]; });
+  }
   const nuevas = otras.concat(Object.keys(actual).sort().map(k => [plan, k, actual[k].h, actual[k].t]));
   if (hoja.getLastRow() > 1) hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_PROGRESO.length).clearContent();
   if (nuevas.length) hoja.getRange(2, 1, nuevas.length, COLUMNAS_PROGRESO.length).setValues(nuevas);
