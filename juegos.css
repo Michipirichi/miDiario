@@ -144,3 +144,17 @@ body.juegos { font-family: var(--f-ui); background: var(--r-bg); color: var(--r-
 .jg-pasaje { display: block; margin-top: 2px; font-weight: 600; opacity: .85; }
 
 a.jg-versos, a.jg-versos:visited { text-decoration: none; color: var(--r-tx); }
+
+/* buscador y vista previa del capítulo */
+.jg-buscar { margin: 12px 0 2px; }
+button.jg-pers-n { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--r-tx); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--r-tx) 25%, transparent); text-underline-offset: 3px; }
+.jg-cap-cab { position: sticky; top: -10px; z-index: 1; background: var(--r-s2); padding: 6px 0 4px; margin-top: -10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.jg-cap-cab .jg-link { text-decoration: none; font-size: .85rem; white-space: nowrap; }
+.jg-cap { margin-top: 6px; line-height: 1.55; font-size: .98rem; }
+.jg-cap-v { margin: 0 0 6px; padding: 4px 6px; border-radius: 8px; }
+.jg-cap-v sup { font-size: .68rem; font-weight: 700; color: var(--r-mu); }
+.jg-cap-v.en { background: color-mix(in srgb, var(--c-acc, #d4537e) 14%, transparent); }
+.jg-cap-v.memo { background: color-mix(in srgb, #4caf7a 14%, transparent); }
+.jg-cap-acc { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.jg-cap-acc small { color: var(--r-mu); font-size: .76rem; }
+.jg-cap-quitar { border: 0; border-radius: 999px; background: var(--r-bg); color: var(--r-tx); font: 700 .8rem inherit; padding: 5px 12px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.12); }

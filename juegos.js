@@ -459,11 +459,29 @@ function jMemoria(x, tx) {
 
 // ======================= Mis versículos =======================
 const ORIGEN = { dest: "Destacado", apu: "De un apunte", dia: "Versículo del día", cita: "Escrito por ti", biblia: "Desde la Biblia" };
+// Buscador: por cita («Sal 23», «jn 3:16») o por parte del nombre («corin»)
+const sinTildes = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function coincide(v, q) {
+  if (!q) return true;
+  const r = (Refs.parse(q).refs || [])[0];
+  if (r) {
+    const [b, c, n] = v.pid.split(".");
+    return b === r.b && (+c >= r.c1 && +c <= (r.c2 || r.c1)) && (r.v1 == null || (+n >= r.v1 && +n <= (r.v2 || r.v1)));
+  }
+  if (!/\d\s*$/.test(q) || /^[123]\s*$/.test(q)) {   // solo el libro, abreviado: «jn», «1 co», «fil»
+    const l = (Refs.parse(q + " 1").refs || [])[0];
+    if (l && v.pid.split(".")[0] === l.b) return true;
+  }
+  return sinTildes(v.ref).replace(/\s+/g, " ").includes(sinTildes(q).replace(/\s+/g, " ").trim());
+}
 function pintarVersos() {
   const aj = Juegos.ajustes();
   $("auto-dest").checked = aj.dest; $("auto-apu").checked = aj.apu; $("auto-dia").checked = aj.dia;
-  const l = Juegos.versiculos();
-  $("versos-lista").innerHTML = l.length ? `<p class="jg-grupo">${l.length} para practicar</p>` + l.map(v => `<div class="jg-pers"><span class="jg-pers-n">${esc(v.ref)}</span><small>${esc(ORIGEN[v.o] || "")}${v.f ? " · " + esc(v.f.split("-").reverse().join("/")) : ""}</small><span class="jg-pers-et">${Juegos.etapa(v.id) === "nuevo" ? "" : ETAPA[Juegos.etapa(v.id)]}<button class="jg-ya" data-pid="${esc(v.pid)}" aria-label="Ya lo memoricé" title="Ya lo memoricé">✓</button><button class="jg-quitar" data-pid="${esc(v.pid)}" aria-label="Quitar">×</button></span></div>`).join("")
+  const todos = Juegos.versiculos(), q = $("versos-buscar").value.trim();
+  $("versos-buscar").hidden = todos.length + Juegos.versiculos(true).length < 6;
+  const l = todos.filter(v => coincide(v, q));
+  $("versos-lista").innerHTML = l.length ? `<p class="jg-grupo">${q ? `${l.length} de ${todos.length}` : `${l.length} para practicar`}</p>` + l.map(v => `<div class="jg-pers"><button class="jg-pers-n jg-ver-cap" data-pid="${esc(v.pid)}" title="Ver el capítulo">${esc(v.ref)}</button><small>${esc(ORIGEN[v.o] || "")}${v.f ? " · " + esc(v.f.split("-").reverse().join("/")) : ""}</small><span class="jg-pers-et">${Juegos.etapa(v.id) === "nuevo" ? "" : ETAPA[Juegos.etapa(v.id)]}<button class="jg-ya" data-pid="${esc(v.pid)}" aria-label="Ya lo memoricé" title="Ya lo memoricé">✓</button><button class="jg-quitar" data-pid="${esc(v.pid)}" aria-label="Quitar">×</button></span></div>`).join("")
+    : q ? '<p class="jg-nota">Ningún versículo para practicar coincide con la búsqueda.</p>'
     : '<p class="jg-nota">Todavía no tienes versículos. Activa «Agregar solos», agrégalos a mano, o toca «🧩 Memorizar» en un versículo de la Biblia.</p>';
   $("versos-lista").querySelectorAll(".jg-quitar").forEach(b => b.addEventListener("click", () => {
     if (!confirm("¿Quitar este versículo de tus juegos? No volverá a agregarse solo.")) return;
@@ -472,10 +490,11 @@ function pintarVersos() {
   $("versos-lista").querySelectorAll(".jg-ya").forEach(b => b.addEventListener("click", () => {
     Juegos.memorizado(b.dataset.pid, true); aviso("¡Bien! Lo pasé a Memorizados 🌳"); pintarVersos();
   }));
-  const m = Juegos.versiculos(true);
+  const m = Juegos.versiculos(true).filter(v => coincide(v, q));
   $("versos-mem").hidden = !m.length;
+  if (q && m.length) $("versos-mem").open = true;
   $("versos-mem-tit").textContent = `Memorizados (${m.length})`;
-  $("versos-mem-lista").innerHTML = m.map(v => `<div class="jg-pers"><span class="jg-pers-n">${esc(v.ref)}</span><small>${esc(ORIGEN[v.o] || "")}</small><span class="jg-pers-et"><button class="jg-olvide" data-pid="${esc(v.pid)}">Lo olvidé</button></span></div>`).join("");
+  $("versos-mem-lista").innerHTML = m.map(v => `<div class="jg-pers"><button class="jg-pers-n jg-ver-cap" data-pid="${esc(v.pid)}" title="Ver el capítulo">${esc(v.ref)}</button><small>${esc(ORIGEN[v.o] || "")}</small><span class="jg-pers-et"><button class="jg-olvide" data-pid="${esc(v.pid)}">Lo olvidé</button></span></div>`).join("");
   $("versos-mem-lista").querySelectorAll(".jg-olvide").forEach(b => b.addEventListener("click", () => {
     Juegos.memorizado(b.dataset.pid, false); aviso("Volvió a tus juegos"); pintarVersos();
   }));
@@ -487,6 +506,53 @@ function pintarVersos() {
   pintarVersos();
 }));
 $("versos-agregar").addEventListener("click", abrirAgregar);
+$("versos-buscar").addEventListener("input", pintarVersos);
+document.addEventListener("click", (e) => { const b = e.target.closest(".jg-ver-cap"); if (b) verCapitulo(b.dataset.pid); });
+
+// ---------- Vista previa del capítulo: se ven tus versículos marcados y se pueden quitar ahí mismo ----------
+const capitulos = {};   // "JHN.3" → { v: [[n, texto]], ver }
+async function textoCapitulo(bc) {
+  if (capitulos[bc]) return capitulos[bc];
+  if (typeof Nube !== "undefined" && Nube.activa && Nube.activa() && navigator.onLine) {
+    try {
+      const d = await Nube.llamar("biblia.pasaje", { v: "ntv", ids: [bc] });
+      contarLectura(d.fums);
+      const v = d.partes.map(p => [+p[1], String(p[2]).replace(/\s+/g, " ").trim()]).filter(x => x[0] && x[1]);
+      if (v.length) return (capitulos[bc] = { v, ver: "NTV" });
+    } catch (e) {}
+  }
+  if (!rv) rv = await dbLeer("rv1909-v1");
+  const [b, c] = bc.split("."), cap = rv && rv[b] && rv[b][+c];
+  if (!cap) return null;
+  const v = Object.keys(cap).map(Number).filter(n => n && cap[n]).sort((a, b2) => a - b2).map(n => [n, cap[n]]);
+  return (capitulos[bc] = { v, ver: "RV 1909" });
+}
+let capAbierto = null, capFoco = null;
+async function verCapitulo(pid, sinMover) {
+  const [b, c] = pid.split("."), bc = `${b}.${c}`;
+  capAbierto = bc; if (!sinMover) capFoco = pid;
+  $("cap-tit").textContent = Refs.formato({ b, c1: +c, v1: null, c2: +c });
+  $("cap-biblia").href = `biblia.html#${pid}`;
+  $("velo").hidden = false; $("hoja-cap").hidden = false;
+  if (!sinMover) { $("cap-texto").innerHTML = '<p class="jg-nota">Cargando el capítulo…</p>'; $("cap-nota").textContent = ""; }
+  const d = await textoCapitulo(bc);
+  if (capAbierto !== bc) return;
+  if (!d) { $("cap-texto").innerHTML = '<p class="jg-nota">No pude cargar el capítulo. Con internet se ve en NTV; sin internet, descarga la RV 1909 en la Biblia.</p>'; return; }
+  const practica = new Set(Juegos.versiculos().map(v => v.pid)), memo = new Set(Juegos.versiculos(true).map(v => v.pid));
+  const n = [...practica, ...memo].filter(p => p.startsWith(bc + ".")).length;
+  $("cap-nota").textContent = `${d.ver} · ${n ? `${n} versículo${n === 1 ? "" : "s"} de este capítulo en tus juegos` : "Ningún versículo de este capítulo en tus juegos"}`;
+  $("cap-texto").innerHTML = d.v.map(([num, t]) => {
+    const p = `${bc}.${num}`, en = practica.has(p), mm = memo.has(p);
+    return `<p class="jg-cap-v${en ? " en" : ""}${mm ? " memo" : ""}" data-pid="${p}"><sup>${num}</sup> ${esc(t)}${en || mm ? `<span class="jg-cap-acc">${mm ? "<small>🌳 Memorizado</small>" : ""}<button class="jg-cap-quitar" data-pid="${p}">Quitar</button></span>` : ""}</p>`;
+  }).join("");
+  $("cap-texto").querySelectorAll(".jg-cap-quitar").forEach(bt => bt.addEventListener("click", () => {
+    Juegos.quitarVersiculo(bt.dataset.pid);
+    aviso("Quitado de tus juegos");
+    verCapitulo(bt.dataset.pid, true);
+    pintarVersos();
+  }));
+  if (!sinMover && capFoco) { const f = $("cap-texto").querySelector(`[data-pid="${capFoco}"]`); if (f) setTimeout(() => f.scrollIntoView({ block: "center" }), 60); }
+}
 
 // Cita → versículos sueltos (de a uno). Si la cita abarca más de «max» versículos
 // (o pasa a otro capítulo) se toma como pasaje de estudio y no se agrega.
@@ -663,7 +729,7 @@ function abrirEditor(p) {
   $("hp-error").hidden = true;
   $("velo").hidden = false; $("hoja-pers").hidden = false;
 }
-function cerrarHojas() { $("velo").hidden = true; $("hoja-pers").hidden = true; $("hoja-agregar").hidden = true; }
+function cerrarHojas() { $("velo").hidden = true; $("hoja-pers").hidden = true; $("hoja-agregar").hidden = true; $("hoja-cap").hidden = true; capAbierto = null; }
 $("velo").addEventListener("click", cerrarHojas);
 $("hp-guardar").addEventListener("click", () => {
   const n = $("hp-n").value.trim();

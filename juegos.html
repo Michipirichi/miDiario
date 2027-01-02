@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="biblia.css?v=20261226d">
-  <link rel="stylesheet" href="juegos.css?v=20261228x">
+  <link rel="stylesheet" href="juegos.css?v=20270101a">
   <script src="tema.js"></script>
 </head>
 <body class="juegos">
@@ -76,6 +76,7 @@
         <p class="jg-nota">Lo que destaques o cites después también se suma solo. Igual entran máximo 5 nuevos por día al repaso.</p>
       </div>
       <button id="versos-agregar" class="jg-btn">+ Agregar a mano</button>
+      <input id="versos-buscar" class="jg-campo jg-buscar" type="search" placeholder="Buscar: Juan, Sal 23, Fil 4:13…" autocomplete="off" hidden>
       <div id="versos-lista"></div>
       <details id="versos-mem" class="jg-mem" hidden><summary id="versos-mem-tit"></summary><div id="versos-mem-lista"></div></details>
     </section>
@@ -107,6 +108,12 @@
     </div>
   </section>
 
+  <section id="hoja-cap" class="hoja jg-hoja" hidden aria-label="Vista previa del capítulo">
+    <div class="hoja-asa"></div>
+    <div class="jg-cap-cab"><p class="hoja-titulo" id="cap-tit"></p><a id="cap-biblia" class="jg-link">Abrir en la Biblia ›</a></div>
+    <p class="jg-nota" id="cap-nota"></p>
+    <div id="cap-texto" class="jg-cap"></div>
+  </section>
   <section id="hoja-agregar" class="hoja jg-hoja" hidden aria-label="Agregar versículos">
     <div class="hoja-asa"></div>
     <p class="hoja-titulo">Agregar versículos</p>
@@ -124,6 +131,6 @@
   <script src="personajes.js"></script>
   <script src="juegos-comun.js?v=20261228g"></script>
   <script src="cuqui-ropa.js?v=20261228zm"></script>
-  <script src="juegos.js?v=20261228x"></script>
+  <script src="juegos.js?v=20270101a"></script>
 </body>
 </html>

@@ -114,3 +114,4 @@
 - [x] Cuadernos y PDF anotados: zoom pellizcando, grosor con barra deslizante, aro de la goma y botón del S Pen para borrar
 - [ ] Inglés: más ropa para Cuqui y su precio. Michi dibuja la prenda sola (PNG transparente, mismo encuadre que el Cuqui de guía). Celebrando y saludando: vestido dibujado por Michi y extraído
 - [x] Inglés: memorice aparte del camino (7 mazos, 175 pares de vocabulario coloquial, chat, slang, phrasal verbs, abreviaciones académicas y falsos amigos; 2 gemas cada 20 pares)
+- [x] Mis versículos: buscador por libro o cita, y vista previa del capítulo (tocando la cita) con tus versículos marcados y «Quitar» ahí mismo
